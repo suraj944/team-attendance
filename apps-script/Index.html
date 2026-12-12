@@ -216,6 +216,61 @@
   .tag.opt{background:#e4eae8;color:#5d6b66}
   .colrow .chip{font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
   .vhide{position:absolute;width:1px;height:1px;opacity:0}
+  /* ================= admin shell ================= */
+  :root{--nav:#1b2430;--nav-2:#263243;--nav-ink:#c3ccd8;--nav-dim:#8b97a6}
+  .shell{display:flex;align-items:stretch;width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;box-shadow:none;border-radius:0;min-height:100vh}
+  body.adminShell{padding:0;display:block;background:#f4f7f6;align-items:stretch}
+  .side{width:236px;flex:0 0 236px;background:var(--nav);color:var(--nav-ink);display:flex;flex-direction:column;padding:18px 0 14px;min-height:100vh}
+  .side .brand{display:flex;align-items:center;gap:10px;padding:0 18px 20px;color:#fff;font-weight:700;font-size:16px;letter-spacing:-.01em}
+  .side .brand i{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#3f5068,#222c3a);display:grid;place-items:center;flex:0 0 32px}
+  .side .grp{padding:14px 18px 6px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--nav-dim)}
+  .side .nav{display:flex;flex-direction:column;gap:1px;padding:0 10px}
+  .side .nav button{display:flex;align-items:center;gap:11px;width:100%;margin:0;height:auto;padding:9px 11px;border:0;border-radius:9px;
+       background:transparent;color:var(--nav-ink);font:inherit;font-size:13.5px;font-weight:500;text-align:left;box-shadow:none;cursor:pointer}
+  .side .nav button svg{width:17px;height:17px;flex:0 0 17px;opacity:.85}
+  .side .nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .side .nav button.on{background:#fff;color:var(--nav);font-weight:650}
+  .side .nav button.on svg{opacity:1}
+  .side .chip{margin-left:auto;background:#d93025;color:#fff;font-size:10.5px;font-weight:700;border-radius:20px;padding:1px 7px;min-width:19px;text-align:center}
+  .side .pro{margin-left:auto;background:rgba(255,255,255,.14);color:#bcc8d6;font-size:10px;font-weight:700;border-radius:5px;padding:2px 6px}
+  .side .nav button.on .pro{background:#eef2f6;color:#5c6b7a}
+  .side .plan{margin:auto 12px 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 14px}
+  .side .plan h4{margin:0 0 2px;font-size:12.5px;color:#fff;font-weight:650}
+  .side .plan p{margin:0 0 9px;font-size:11.5px;color:var(--nav-dim)}
+  .side .bar{height:5px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:5px}
+  .side .bar i{display:block;height:100%;background:#5b8fb0;border-radius:4px}
+  .side .plan small{font-size:11px;color:var(--nav-dim)}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(244,247,246,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+       padding:11px 24px;display:flex;align-items:center;gap:13px}
+  .topbar .search{flex:1;max-width:400px;position:relative}
+  .topbar .search input{width:100%;margin:0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px 9px 35px;font-size:13.5px;height:auto}
+  .topbar .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45}
+  .topbar .spacer{flex:1}
+  .topbar .who{font-size:13px;color:var(--muted);white-space:nowrap}
+  .topbar .who b{color:var(--ink)}
+  .topbar .link{margin:0;width:auto}
+  .av{width:34px;height:34px;border-radius:50%;background:#166b5d;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 34px;text-transform:uppercase}
+  .page{padding:20px 24px 44px}
+  @media (max-width:900px){
+    .shell{display:block;min-height:0}
+    .side{width:auto;flex:none;min-height:0;flex-direction:row;align-items:center;overflow-x:auto;padding:10px;gap:8px}
+    .side .brand,.side .grp,.side .plan{display:none}
+    .side .nav{flex-direction:row;padding:0;gap:6px}
+    .side .nav button{white-space:nowrap;padding:8px 12px}
+    .topbar{flex-wrap:wrap;padding:10px 14px}
+    .topbar .search{max-width:none;flex:1 1 100%;order:3}
+    .page{padding:14px 14px 40px}
+  }
+
+
+  .adminShell .wa{background:#166b5d}
+  .page .toolbar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:0}
+  .page .tablewrap{background:#fff}
+  .page .summary{margin-top:14px}
+  .ph{margin:0 0 16px}
+  .ph h1{margin:0 0 3px;font-size:23px;letter-spacing:-.02em}
+  .ph p{margin:0;color:var(--muted);font-size:13.5px}
   /* ---- public plans page ---- */
   #plansView{width:100%}
   .plwrap{max-width:1120px;margin:0 auto;padding:36px 18px 56px}
@@ -590,22 +645,54 @@
 </div>
 
 <!-- ================= ADMIN ================= -->
-<div class="card wide hidden" id="adminView">
-  <div class="top">
-    <div><h1 style="margin:0">Admin panel</h1><div class="who">Signed in as <b id="adminName"></b></div></div>
-    <button class="link" data-signout>Sign out</button>
-  </div>
+<div class="shell hidden" id="adminView">
+  <aside class="side">
+    <div class="brand">
+      <i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>
+      Team Attendance
+    </div>
 
-  <div class="seg seven">
-    <button type="button" data-atab="report" class="on">Today</button>
-    <button type="button" data-atab="reports">Reports</button>
-    <button type="button" data-atab="attendance">Attendance</button>
-    <button type="button" data-atab="callers">Callers</button>
-    <button type="button" data-atab="lists">Settings</button>
-    <button type="button" data-atab="requests">Requests <span class="badge hidden" id="reqBadge" style="background:var(--err);color:#fff;margin-left:2px">0</span></button>
-    <button type="button" data-atab="transfers">Branch history</button>
-    <button type="button" data-atab="billing">Billing</button>
-  </div>
+    <div class="grp">Daily</div>
+    <nav class="nav">
+      <button type="button" data-atab="report" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Today</button>
+      <button type="button" data-atab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Reports</button>
+      <button type="button" data-atab="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 11l2.5 2.5L16 8"/></svg>Attendance</button>
+    </nav>
+
+    <div class="grp">Team</div>
+    <nav class="nav">
+      <button type="button" data-atab="callers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M17 11a3 3 0 100-6M18.5 20c0-2.5-1-4-2.5-4.6"/></svg>Callers<span class="pro" id="navCallers"></span></button>
+      <button type="button" data-atab="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Requests<span class="chip hidden" id="reqBadge">0</span></button>
+      <button type="button" data-atab="transfers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h12l-3-3M20 17H8l3 3"/></svg>Branch history</button>
+    </nav>
+
+    <div class="grp">Account</div>
+    <nav class="nav">
+      <button type="button" data-atab="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2L5.4 5.4"/></svg>Settings</button>
+      <button type="button" data-atab="billing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Billing</button>
+    </nav>
+
+    <div class="plan" id="navPlan">
+      <h4 id="navPlanName">Team Attendance</h4>
+      <p id="navPlanSub">—</p>
+      <div class="bar"><i id="navPlanBar" style="width:0"></i></div>
+      <small id="navPlanFoot">Open Billing for the plan</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16201e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="navSearch" placeholder="Search a caller by name, phone or Login ID…">
+      </div>
+      <div class="spacer"></div>
+      <span class="who">Signed in as <b id="adminName"></b></span>
+      <button class="link" data-signout>Sign out</button>
+      <div class="av" id="navAv">A</div>
+    </div>
+    <div class="page">
+      <div class="ph"><h1 id="pgTitle">Today</h1><p id="pgSub"></p></div>
 
   <!-- Attendance report -->
   <section id="a_report">
@@ -849,6 +936,8 @@
       <tbody id="bPays"></tbody>
     </table></div>
   </section>
+    </div>
+  </main>
 </div>
 
 <!-- ================= MODALS ================= -->
@@ -1195,6 +1284,7 @@ function signOut(){
 function show(st){
   setAuth(false);
   $("signInView").classList.add("hidden");
+  document.body.classList.toggle("adminShell", !!st.isAdmin);
   if (st.isAdmin){ $("callerView").classList.add("hidden"); $("adminView").classList.remove("hidden"); startAdmin(st); }
   else { $("adminView").classList.add("hidden"); $("callerView").classList.remove("hidden"); startCaller(st); }
 }
@@ -1520,12 +1610,58 @@ async function loadAdmin(){
 document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-atab]").forEach(x => x.classList.toggle("on", x === b));
   ["report","reports","attendance","callers","lists","requests","transfers","billing"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
+  setPageHead(b.dataset.atab);
   if (b.dataset.atab === "requests") loadRequests();
   if (b.dataset.atab === "billing") loadBilling();
   if (b.dataset.atab === "report") loadReport();
   if (b.dataset.atab === "reports" && !PR) setRange("month");
   if (b.dataset.atab === "attendance" && !AR) setARange("month");
 });
+
+const PAGE_HEAD = {
+  report:     ["Today", "Who is in, who is late and who has not posted — live from your Google Sheet"],
+  reports:    ["Reports", "Calls, connects, leads and visits over any period you choose"],
+  attendance: ["Attendance", "Present, absent and late, day by day"],
+  callers:    ["Callers", "Add, edit and upload the people who post attendance"],
+  lists:      ["Settings", "Branches, sales managers, locations, CP firms and the daily timings"],
+  requests:   ["Requests", "Missed-logout requests waiting for your approval"],
+  transfers:  ["Branch history", "Every branch change, who made it and when"],
+  billing:    ["Billing", "Your plan, what is due and the payments received"],
+};
+function setPageHead(tab){
+  const h = PAGE_HEAD[tab] || PAGE_HEAD.report;
+  $("pgTitle").textContent = h[0];
+  $("pgSub").textContent = h[1];
+}
+
+function renderSidebar(){
+  const callers = (A.users || []).filter(u => u.role === "caller" && u.active !== "no").length;
+  $("navCallers").textContent = callers || "";
+  const nm = (A.user && A.user.name) || "Admin";
+  $("navAv").textContent = nm.trim().charAt(0) || "A";
+  if (B && B.plan){
+    $("navPlanName").textContent = B.plan + " plan";
+    $("navPlanSub").textContent = B.billable + " caller" + (B.billable === 1 ? "" : "s") + " · " + rupee(B.amount);
+    const left = B.daysLeft, span = B.months * 30;
+    $("navPlanBar").style.width = (left > 0 ? Math.max(4, Math.min(100, Math.round(left / span * 100))) : 0) + "%";
+    $("navPlanFoot").textContent = B.paidTill
+      ? (left >= 0 ? "Paid till " + niceDate(B.paidTill) + " · " + left + " days left" : niceDate(B.paidTill) + " · " + Math.abs(left) + " days overdue")
+      : "No payment recorded yet";
+  } else {
+    $("navPlanName").textContent = callers + " active caller" + (callers === 1 ? "" : "s");
+    $("navPlanSub").textContent = (A.branches || []).length + " branches";
+    $("navPlanBar").style.width = "0";
+    $("navPlanFoot").textContent = "Open Billing for the plan";
+  }
+}
+$("navSearch").oninput = () => {
+  const q = v("navSearch");
+  if (!q) return;
+  const tab = document.querySelector('[data-atab="callers"]');
+  if (!tab.classList.contains("on")) tab.click();
+  $("cSearch").value = q;
+  renderCallers();
+};
 
 function renderAdmin(){
   fill($("rBranch"), A.branches, $("rBranch").value, "All branches");
@@ -1544,6 +1680,8 @@ function renderAdmin(){
     "<tr><td>"+esc(t.changedOn)+"</td><td>"+esc(t.name)+"</td><td>"+esc(t.from||"—")+"</td><td>"+esc(t.to)+"</td><td>"+esc(niceDate(t.effective))+"</td><td>"+esc(t.by)+"</td></tr>"
   ).join("") : '<tr><td colspan="6" style="color:var(--muted)">No branch changes yet.</td></tr>';
   setReqBadge(A.pendingRequests || 0);
+  renderSidebar();
+  setPageHead((document.querySelector('[data-atab].on') || {}).dataset ? document.querySelector('[data-atab].on').dataset.atab : 'report');
 }
 
 /* ---- attendance report ---- */
@@ -2337,6 +2475,7 @@ function renderBilling(){
   $("bRateM").value = B.rates.Monthly; $("bRateQ").value = B.rates.Quarterly; $("bRateY").value = B.rates.Yearly;
   $("bCount").value = B.billedCallers; $("bFree").value = B.freeCallers; $("bTo").value = B.billedTo; $("bBy").value = B.billedBy; $("bUpi").value = B.upi;
 
+  renderSidebar();
   $("bPays").innerHTML = B.payments.length ? B.payments.map(p =>
     "<tr><td>" + esc(niceDate(p.received)) + "</td><td>" + esc(niceDate(p.from)) + " – " + esc(niceDate(p.to)) +
     "</td><td>" + esc(p.plan || "") + '</td><td class="num">' + esc(p.callers || "") + '</td><td class="num">' + rupee(p.rate) +
