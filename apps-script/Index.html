@@ -316,7 +316,20 @@
   .adminShell .datefield{padding-left:32px;background-position:10px center !important}
   .adminShell td button{padding:4px 10px;font-size:11.5px;width:auto;margin:0 2px 0 0}
   .adminShell td{white-space:nowrap}
-  .adminShell .tablewrap{max-height:calc(100vh - 232px);overflow:auto}
+  .scopebadge{margin:0 10px 6px;padding:7px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:9px}
+.scopebadge span{display:block;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#8b97a6;font-weight:700}
+.scopebadge b{display:block;font-size:12.5px;color:#fff;font-weight:650;margin-top:1px}
+.adminShell td .pw{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f4f3;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11.5px;letter-spacing:.3px}
+.adminShell td .muted{color:var(--muted);font-size:12px}
+.adminShell tr.staffrow td{background:#f6faf9}
+.adminShell .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:650}
+.adminShell .tag.admin{background:#e9eef7;color:#2f4f8f}
+.adminShell .tag.mgr{background:#e7f1ec;color:#1c6b53}
+.ticks{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;max-height:168px;overflow:auto}
+.ticks label{display:flex;align-items:center;gap:9px;font-weight:500;font-size:13px;margin:0 0 7px;cursor:pointer}
+.ticks label:last-child{margin-bottom:0}
+.ticks input{width:15px;height:15px;accent-color:var(--brand);margin:0;padding:0}
+.adminShell .tablewrap{max-height:calc(100vh - 232px);overflow:auto}
   .adminShell .tablewrap thead th{position:sticky;top:0;z-index:3;background:#f7f9f8;box-shadow:inset 0 -1px 0 var(--line)}
   /* ---- public plans page ---- */
   #plansView{width:100%}
@@ -698,6 +711,7 @@
       <i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>
       Team Attendance
     </div>
+    <div class="scopebadge hidden" id="navScope"><span>Branch manager</span><b></b></div>
 
     <div class="grp">Daily</div>
     <nav class="nav">
@@ -848,7 +862,7 @@
       <button type="button" id="cIssue" class="ghost">🔑 Issue passwords</button>
     </div>
     <div class="tablewrap"><table>
-      <thead><tr><th>Name</th><th>Phone</th><th>Login ID</th><th>Branch</th><th>Joining date</th><th>Role</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Phone</th><th>Login ID</th><th>Password</th><th>Branch</th><th>Joining date</th><th>Role</th><th>Status</th><th></th></tr></thead>
       <tbody id="cBody"></tbody>
     </table></div>
   </section>
@@ -1034,14 +1048,16 @@
       </div>
       <div id="uAutoNote" class="alert ok" style="font-size:13px">🔑 Login ID and password will be created automatically after you press Save.</div>
       <div id="uBranchBox"><label for="uBranch">Branch / project</label><select id="uBranch"></select></div>
-      <div class="row">
-        <div><label for="uSm">SM name</label><select id="uSm"></select></div>
-        <div><label for="uCp">CP firm</label><select id="uCp"></select></div>
+      <div id="uCallerBox">
+        <div class="row">
+          <div><label for="uSm">SM name</label><select id="uSm"></select></div>
+          <div><label for="uCp">CP firm</label><select id="uCp"></select></div>
+        </div>
+        <label for="uLoc">Location</label><select id="uLoc"></select>
+        <p class="hint" style="text-align:left;margin:8px 0 12px">All three are needed. They are filled in on the caller's Login every day, and only you can change them.</p>
+        <div id="uBranchNow" class="hint hidden"></div>
+        <label for="uJoin">Joining date <span style="font-weight:400;color:var(--muted)">(tap to open calendar)</span></label><input id="uJoin" type="date">
       </div>
-      <label for="uLoc">Location</label><select id="uLoc"></select>
-      <p class="hint" style="text-align:left;margin:8px 0 12px">All three are needed. They are filled in on the caller's Login every day, and only you can change them.</p>
-      <div id="uBranchNow" class="hint hidden"></div>
-      <label for="uJoin">Joining date <span style="font-weight:400;color:var(--muted)">(tap to open calendar)</span></label><input id="uJoin" type="date">
       <details id="uIdBlock" style="margin:6px 0 10px">
         <summary style="cursor:pointer;font-size:14px;font-weight:600;color:var(--brand)">Documents (optional)</summary>
         <div style="margin-top:10px">
@@ -1053,13 +1069,34 @@
         </div>
       </details>
       <div class="row">
-        <div><label for="uRole">Role</label><select id="uRole"><option value="caller">Caller</option><option value="admin">Admin</option></select></div>
+        <div><label for="uRole">Role</label><select id="uRole"><option value="caller">Caller</option><option value="branch">Branch manager</option><option value="admin">Admin</option></select></div>
         <div><label for="uActive">Status</label><select id="uActive"><option value="yes">Active</option><option value="no">Inactive (left)</option></select></div>
+      </div>
+      <div id="uManagesBox" class="hidden">
+        <label>Branches this manager handles</label>
+        <div class="ticks" id="uManages"></div>
+        <p class="hint" style="text-align:left;margin:6px 0 0">They see only these branches — in Today, Reports, Attendance, Callers and Requests. Nothing from any other branch.</p>
       </div>
       <button type="submit">Save</button>
       <button type="button" class="ghost" data-close="userModal">Cancel</button>
       <button type="button" class="ghost danger hidden" id="uDelete">Delete this caller</button>
       <div class="err" id="uErr"></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="pwModal">
+  <div class="modal">
+    <div class="icon">🔑</div>
+    <h2>Set a password</h2>
+    <p class="sub" id="pwWho"></p>
+    <form id="pwForm" autocomplete="off">
+      <label for="pwNew">New password</label>
+      <input id="pwNew" maxlength="24" autocomplete="off" placeholder="4 to 24 characters, no spaces">
+      <p class="hint" style="text-align:left">They sign in with their Login ID and this password. It is saved in the Password column of your sheet, so you can read it back any time.</p>
+      <button type="submit">Save password</button>
+      <button type="button" class="ghost" data-close="pwModal">Cancel</button>
+      <div class="err" id="pwErr"></div>
     </form>
   </div>
 </div>
@@ -1684,8 +1721,24 @@ function setPageHead(tab){
 function renderSidebar(){
   const callers = (A.users || []).filter(u => u.role === "caller" && u.active !== "no").length;
   $("navCallers").textContent = callers || "";
+  // a branch manager has no Settings, no Billing and no branch history
+  const owner = A.isOwner !== false;
+  ["lists", "billing", "transfers"].forEach(t => {
+    const b = document.querySelector('[data-atab="' + t + '"]');
+    if (b) b.classList.toggle("hidden", !owner);
+  });
+  document.querySelectorAll(".side .grp").forEach(g => {
+    if (g.textContent.trim().toLowerCase() === "account") g.classList.toggle("hidden", !owner);
+  });
+  $("cIssue").classList.toggle("hidden", !owner);
+  $("cBulk").classList.toggle("hidden", !owner);
+  const badge = $("navScope");
+  badge.classList.toggle("hidden", owner);
+  if (!owner) badge.querySelector("b").textContent = (A.scope || []).join(", ") || "—";
+  $("cAdd").textContent = owner ? "+ Add caller" : "+ Add caller to " + ((A.scope || [])[0] || "my branch");
   const nm = (A.user && A.user.name) || "Admin";
   $("navAv").textContent = nm.trim().charAt(0) || "A";
+  if (A.user && A.user.name) $("adminName").textContent = A.user.name;
   if (B && B.plan){
     $("navPlanName").textContent = B.plan + " plan";
     $("navPlanSub").textContent = B.billable + " caller" + (B.billable === 1 ? "" : "s") + " · " + rupee(B.amount);
@@ -1696,9 +1749,9 @@ function renderSidebar(){
       : "No payment recorded yet";
   } else {
     $("navPlanName").textContent = callers + " active caller" + (callers === 1 ? "" : "s");
-    $("navPlanSub").textContent = (A.branches || []).length + " branches";
+    $("navPlanSub").textContent = (A.branches || []).length + " branch" + ((A.branches || []).length === 1 ? "" : "es");
     $("navPlanBar").style.width = "0";
-    $("navPlanFoot").textContent = "Open Billing for the plan";
+    $("navPlanFoot").textContent = owner ? "Open Billing for the plan" : "Other branches are not shown";
   }
 }
 $("navSearch").oninput = () => {
@@ -1712,7 +1765,7 @@ $("navSearch").oninput = () => {
 
 function renderAdmin(){
   fill($("rBranch"), A.branches, $("rBranch").value, "All branches");
-  fill($("cBranch"), A.branches, $("cBranch").value, "All branches");
+  fill($("cBranch"), A.branches, $("cBranch").value, A.branches.length > 1 ? "All branches" : "All");
   fill($("pBranch"), A.branches, $("pBranch").value, "All branches");
   fill($("atBranch"), A.branches, $("atBranch").value, "All branches");
   renderCallers();
@@ -2123,19 +2176,35 @@ function renderCallers(){
   const q = v("cSearch").toLowerCase(), b = $("cBranch").value;
   const list = A.users.filter(u => (!b || u.branch === b) &&
     (!q || u.name.toLowerCase().includes(q) || u.username.includes(q) || (u.phone||"").includes(q)));
+  // admins and branch managers first, then the callers
+  const rank = u => u.role === "admin" ? 0 : u.role === "branch" ? 1 : 2;
+  list.sort((x, y) => rank(x) - rank(y));
   $("cBody").innerHTML = list.length ? list.map(u =>
-    "<tr><td>"+esc(u.name)+"</td><td>"+esc(u.phone||"—")+"</td><td>"+esc(u.username)+"</td><td>"+esc(u.branch||"—")+"</td><td>"+esc(niceDate(u.joining)||"—")+
-    "</td><td>"+(u.role==="admin"?"Admin":"Caller")+'</td><td><span class="pill '+(u.active==="yes"?"done":"bad")+'">'+
+    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td>"+esc(u.name)+"</td><td>"+esc(u.phone||"—")+"</td><td>"+esc(u.username)+
+    "</td><td>"+(u.password ? '<span class="pw">'+esc(u.password)+"</span>" : '<span class="muted">not set</span>')+
+    "</td><td>"+esc(branchText(u))+"</td><td>"+esc(niceDate(u.joining)||"—")+
+    "</td><td>"+roleTag(u.role)+'</td><td><span class="pill '+(u.active==="yes"?"done":"bad")+'">'+
     (u.active==="yes"?"Active":"Inactive")+'</span></td><td><div class="acts">'+
     '<button class="small ghost" data-edit="'+esc(u.username)+'">Edit</button>'+
-    (u.role==="caller" ? '<button class="small" data-move="'+esc(u.username)+'">Change branch</button>' : "")+
+    (A.isOwner ? '<button class="small ghost" data-pw="'+esc(u.username)+'">Password</button>' : "")+
+    (u.role==="caller" && A.isOwner ? '<button class="small" data-move="'+esc(u.username)+'">Change branch</button>' : "")+
     "</div></td></tr>"
-  ).join("") : '<tr><td colspan="8" style="color:var(--muted)">No callers found.</td></tr>';
+  ).join("") : '<tr><td colspan="9" style="color:var(--muted)">No callers found.</td></tr>';
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openUser(b.dataset.edit));
   document.querySelectorAll("[data-move]").forEach(b => b.onclick = () => openTransfer(b.dataset.move));
+  document.querySelectorAll("[data-pw]").forEach(b => b.onclick = () => openPw(b.dataset.pw));
   CLIST = list;
 }
 let CLIST = [];
+function roleTag(r){
+  if (r === "admin") return '<span class="tag admin">Admin</span>';
+  if (r === "branch") return '<span class="tag mgr">Branch manager</span>';
+  return "Caller";
+}
+function branchText(u){
+  if (u.role === "branch") return (u.branches && u.branches.length ? u.branches : [u.branch]).filter(Boolean).join(", ") || "—";
+  return u.branch || "—";
+}
 function callerSheetRows(list){
   return [["First name", "Last name", "Phone", "Login ID", "Password", "Branch", "Joining date", "SM", "CP firm",
            "Location", "PAN", "Aadhaar", "Role", "Status", "Added on"],
@@ -2191,21 +2260,65 @@ function openUser(username){
   $("uPan").value = editing ? (editing.pan || "") : "";
   $("uAadhaar").value = editing ? String(editing.aadhaar || "").replace(/\D/g, "") : "";
   $("uIdBlock").open = !!(editing && (editing.pan || editing.aadhaar));
+  // only the main admin hands out admin and branch-manager logins
+  [...$("uRole").options].forEach(o => { if (o.value !== "caller") o.hidden = !A.isOwner; });
   $("uRole").value = editing ? editing.role : "caller";
   $("uActive").value = editing ? editing.active : "yes";
+  const held = editing ? (editing.branches && editing.branches.length ? editing.branches : (editing.role === "branch" ? [editing.branch] : [])) : [];
+  $("uManages").innerHTML = (A.allBranches || A.branches || []).map((b, i) =>
+    '<label><input type="checkbox" value="'+esc(b)+'"'+(held.indexOf(b) >= 0 ? " checked" : "")+"> "+esc(b)+"</label>").join("")
+    || '<p class="hint" style="text-align:left;margin:0">Add a branch under Settings first.</p>';
+  applyRole();
+  $("uTitle").textContent = editing ? "Edit " + editing.name : ($("uRole").value === "branch" ? "Add branch manager" : "Add caller");
   $("uDelete").classList.toggle("hidden", !editing);
   $("uErr").textContent = "";
   $("userModal").classList.remove("hidden");
 }
+/* A caller needs a branch, SM, CP firm, location and joining date. A manager needs none of
+   those — just the branches they run — so the form changes with the role. */
+function applyRole(){
+  const r = $("uRole").value, caller = r === "caller";
+  $("uManagesBox").classList.toggle("hidden", r !== "branch");
+  $("uCallerBox").classList.toggle("hidden", !caller);
+  $("uBranchBox").classList.toggle("hidden", !caller || !!editing);
+  if (!editing) $("uTitle").textContent = caller ? "Add caller" : r === "branch" ? "Add branch manager" : "Add admin";
+  $("uDelete").textContent = caller ? "Delete this caller" : "Delete this login";
+}
+$("uRole").onchange = applyRole;
 $("userForm").addEventListener("submit", async e => {
   e.preventDefault();
   const user = { isNew: !editing, firstName: v("uFirst"), lastName: v("uLast"), phone: v("uPhone"), username: editing ? editing.username : "",
     branch: $("uBranch").value, joining: $("uJoin").value, role: $("uRole").value, active: $("uActive").value,
+    branches: [...$("uManages").querySelectorAll("input:checked")].map(c => c.value),
     pan: v("uPan"), aadhaar: v("uAadhaar"), sm: $("uSm").value, cp: $("uCp").value, loc: $("uLoc").value };
   busy(true);
   try{ const res = await call("saveUser", { user }); A = res || A; renderAdmin(); $("userModal").classList.add("hidden");
        if (res && res.credentials) showCredentials(res.credentials); else toast("Saved"); }
   catch(err){ $("uErr").textContent = err.message; }
+  busy(false);
+});
+
+/* Change anyone's password to one you choose, so you can read it out over the phone. */
+let pwFor = null;
+function openPw(username){
+  pwFor = A.users.find(u => u.username === username);
+  if (!pwFor) return;
+  $("pwWho").textContent = pwFor.name + " · Login ID " + pwFor.username;
+  $("pwNew").value = pwFor.password || "";
+  $("pwErr").textContent = "";
+  $("pwModal").classList.remove("hidden");
+  setTimeout(() => $("pwNew").focus(), 60);
+}
+$("pwForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const password = v("pwNew").trim();
+  if (password.length < 4) { $("pwErr").textContent = "A password needs at least 4 characters."; return; }
+  if (/\s/.test(password)) { $("pwErr").textContent = "A password cannot have spaces in it."; return; }
+  busy(true);
+  try{ const res = await call("setPassword", { username: pwFor.username, password });
+       A = res || A; renderAdmin(); $("pwModal").classList.add("hidden");
+       if (res && res.credentials) showCredentials(res.credentials); else toast("Password saved"); }
+  catch(err){ $("pwErr").textContent = err.message; }
   busy(false);
 });
 

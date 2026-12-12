@@ -27,7 +27,8 @@ function ss_() { return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.
 
 const COLS = {
   'Employees': ['Employee ID', 'First Name', 'Last Name', 'Full Name', 'Phone', 'Branch', 'Joining Date',
-                'Role', 'Status', 'Created On', 'Password Hash', 'PAN', 'Aadhaar', 'SM', 'CP Firm', 'Location', 'Password'],
+                'Role', 'Status', 'Created On', 'Password Hash', 'PAN', 'Aadhaar', 'SM', 'CP Firm', 'Location', 'Password',
+                'Branches'],
   'Attendance': ['Date', 'Day', 'Employee ID', 'Employee Name', 'Branch', 'SM', 'CP Firm', 'Location',
                  'Login Time', 'Late', 'Logout Time', 'Hours Worked', 'Total Calls', 'Connect Calls', 'Connect %',
                  'Lead of the Day', 'Site Visit Done', 'Tomorrow Site Visit', 'Booking', 'Site Visit Confirmed WTD', 'Status',
@@ -412,12 +413,48 @@ function hash_(username, password) {
   const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(username).toLowerCase() + ':' + password);
   return bytes.map(function (b) { return ((b + 256) % 256).toString(16).padStart(2, '0'); }).join('');
 }
+/* Three roles. A branch manager runs one or more branches: they see, add and edit only the
+   people in those branches, and nothing from any other branch. */
+function role_(v) {
+  const r = String(v || 'Caller').toLowerCase().trim();
+  if (r === 'admin') return 'admin';
+  if (r === 'branch' || r === 'branch manager' || r === 'manager') return 'branch';
+  return 'caller';
+}
+function roleLabel_(role) { return role === 'admin' ? 'Admin' : role === 'branch' ? 'Branch Manager' : 'Caller'; }
+
+/* What this signed-in person is allowed to see. Admin sees everything. */
+function scopeOf_(u) {
+  if (u.role === 'admin') return { all: true, branches: [] };
+  const set = {};
+  (u.branches && u.branches.length ? u.branches : [u.branch]).forEach(function (b) {
+    if (String(b || '').trim()) set[String(b).trim().toLowerCase()] = true;
+  });
+  return { all: false, branches: Object.keys(set), set: set };
+}
+function inScope_(sc, branch) {
+  if (sc.all) return true;
+  return !!sc.set[String(branch || '').trim().toLowerCase()];
+}
+/* A branch manager may touch this person only if they sit in one of their branches,
+   and may never touch an admin or another manager. */
+function canManage_(me, sc, target) {
+  if (sc.all) return true;
+  if (target.role !== 'caller') return false;
+  return inScope_(sc, target.branch);
+}
+function branchOf_(username) { const u = findUser_(username); return u ? u.branch : ''; }
+function guardScope_(me, sc, target) {
+  if (!canManage_(me, sc, target)) throw new Error(target.name + ' is not in your branch, so you cannot change them.');
+}
+
 function users_() {
   return table_('Employees').rows.map(function (o) {
     const name = o['Full Name'] || [o['First Name'], o['Last Name']].filter(String).join(' ');
     return { username: String(o['Employee ID'] || '').trim().toLowerCase(), hash: o['Password Hash'], name: name,
              first: o['First Name'], last: o['Last Name'], phone: o['Phone'] || '', branch: o['Branch'], joining: o['Joining Date'],
-             role: String(o['Role'] || 'Caller').toLowerCase() === 'admin' ? 'admin' : 'caller',
+             role: role_(o['Role']),
+             branches: String(o['Branches'] || '').split(',').map(function (s) { return s.trim(); }).filter(String),
              active: String(o['Status'] || 'Active').toLowerCase() === 'inactive' ? 'no' : 'yes',
              pan: o['PAN'] || '', aadhaar: o['Aadhaar'] || '', password: o['Password'] || '',
              sm: o['SM'] || '', cp: o['CP Firm'] || '', loc: o['Location'] || '',
@@ -441,7 +478,7 @@ function publicUser_(u) {
   return { username: u.username, name: u.name, first: u.first, last: u.last,
            phone: u.phone, branch: u.branch, joining: u.joining, role: u.role,
            active: u.active, created: u.created, pan: u.pan, aadhaar: u.aadhaar, sm: u.sm, cp: u.cp, loc: u.loc,
-           password: u.password };
+           password: u.password, branches: u.branches || [] };
 }
 function newToken_(username) {
   const props = PropertiesService.getScriptProperties(), today = todayKey_(), all = props.getProperties();
@@ -457,7 +494,12 @@ function auth_(token, needAdmin) {
   if (!v || v.split('|')[1] !== todayKey_()) throw new Error('SESSION_EXPIRED');
   const u = findUser_(v.split('|')[0]);
   if (!u || u.active !== 'yes') throw new Error('SESSION_EXPIRED');
-  if (needAdmin && u.role !== 'admin') throw new Error('Only admin can do this.');
+  // needAdmin: true = admin only; 'manage' = admin or branch manager
+  if (needAdmin === 'manage') {
+    if (u.role !== 'admin' && u.role !== 'branch') throw new Error('Only admin can do this.');
+  } else if (needAdmin && u.role !== 'admin') {
+    throw new Error('Only the main admin can do this. Ask your admin.');
+  }
   return u;
 }
 
@@ -590,7 +632,13 @@ function requestableDays_(u, byDay, days, today) {
     return d >= since && byDay[d].login && !byDay[d].logout && (d < today || byDay[d].login.status === 'Logout missed');
   }).map(function (d) { return { date: d, login: byDay[d].login.time, pending: !!pending[d] }; });
 }
-function stateFor_(u) { return u.role === 'admin' ? { user: publicUser_(u), isAdmin: true } : callerState_(u); }
+function stateFor_(u) {
+  if (u.role === 'admin' || u.role === 'branch') {
+    const sc = scopeOf_(u);
+    return { user: publicUser_(u), isAdmin: true, isOwner: u.role === 'admin', scope: sc.branches };
+  }
+  return callerState_(u);
+}
 
 /* ================= API (called from the web page) ================= */
 function api(action, p) {
@@ -715,8 +763,8 @@ const API = {
 
   /* ---------- Admin ---------- */
   adminRequests: function (p) {
-    auth_(p.token, true);
-    const all = requests_();
+    const me = auth_(p.token, 'manage'), sc = scopeOf_(me);
+    const all = requests_().filter(function (r) { return sc.all || inScope_(sc, branchOf_(r.username)); });
     const pend = all.filter(function (r) { return r.status === 'Pending'; });
     const done = all.filter(function (r) { return r.status !== 'Pending'; }).slice(-50).reverse();
     const strip = function (r) { const o = Object.assign({}, r); delete o.raw; delete o.row; return o; };
@@ -727,9 +775,10 @@ const API = {
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      const admin = auth_(p.token, true);
+      const admin = auth_(p.token, 'manage'), sc = scopeOf_(admin);
       const r = requests_().filter(function (x) { return x.id === p.id; })[0];
       if (!r) throw new Error('Request not found.');
+      if (!inScope_(sc, branchOf_(r.username))) throw new Error('This request is not from your branch.');
       if (r.status !== 'Pending') throw new Error('This request was already ' + r.status.toLowerCase() + '.');
       const note = String(p.note || '').trim();
       const decided = now_('dd-MM-yyyy HH:mm');
@@ -751,32 +800,50 @@ const API = {
   },
 
   adminData: function (p) {
-    auth_(p.token, true);
+    const me = auth_(p.token, 'manage'), sc = scopeOf_(me);
+    const mine = function (u) { return sc.all || (u.role === 'caller' && inScope_(sc, u.branch)) || u.username === me.username; };
     return {
-      users: users_().map(publicUser_),
-      branches: list_('Branches'), sms: list_('SMs'), locations: list_('Locations'), cpFirms: list_('CP Firms'),
+      isOwner: sc.all, scope: sc.branches,
+      users: users_().filter(mine).map(publicUser_),
+      branches: sc.all ? list_('Branches') : sc.branches,
+      allBranches: list_('Branches'),
+      sms: list_('SMs'), locations: list_('Locations'), cpFirms: list_('CP Firms'),
       reminderAt: setting_('Logout reminder time', '19:00'),
       lateAfter: setting_('Late after', '10:00'),
       weeklyOff: setting_('Weekly off', 'Monday'),
-      transfers: table_('Branch Transfers').rows.slice(-100).reverse().map(function (o) {
+      transfers: sc.all ? table_('Branch Transfers').rows.slice(-100).reverse().map(function (o) {
         return { changedOn: o['Changed On'], username: o['Employee ID'], name: o['Employee Name'], from: o['From Branch'],
                  to: o['To Branch'], effective: o['Effective Date'], by: o['Changed By'] };
-      }),
+      }) : [],
       today: todayKey_(),
       appUrl: appUrl_(),
-      pendingRequests: requests_().filter(function (r) { return r.status === 'Pending'; }).length,
+      pendingRequests: requests_().filter(function (r) {
+        return r.status === 'Pending' && (sc.all || inScope_(sc, branchOf_(r.username)));
+      }).length,
     };
   },
 
   saveUser: function (p) {
-    const admin = auth_(p.token, true), x = p.user || {};
+    const admin = auth_(p.token, 'manage'), sc = scopeOf_(admin), x = p.user || {};
     const first = String(x.firstName || '').trim().replace(/\s+/g, ' ');
     const last = String(x.lastName || '').trim().replace(/\s+/g, ' ');
     if (!first) throw new Error('Please enter the first name.');
     if (!last) throw new Error('Please enter the last name.');
     const name = first + ' ' + last;
-    const role = x.role === 'admin' ? 'admin' : 'caller';
+    const role = role_(x.role);
     const active = x.active === 'no' ? 'no' : 'yes';
+    // Only the main admin hands out admin and branch-manager logins.
+    if (!sc.all && role !== 'caller') throw new Error('Only the main admin can create an admin or a branch manager.');
+    // A branch manager runs the branches ticked for them; the main admin picks those branches.
+    const allB = list_('Branches'), bset = {};
+    allB.forEach(function (b) { bset[b.toLowerCase()] = b; });
+    const manages = (role === 'branch' ? (x.branches || []) : []).map(function (b) {
+      const hit = bset[String(b || '').trim().toLowerCase()];
+      if (!hit) throw new Error('"' + b + '" is not one of your branches. Add it under Settings first.');
+      return hit;
+    });
+    if (role === 'branch' && !manages.length) throw new Error('Please tick at least one branch for this manager.');
+    if (!sc.all && x.branch && !inScope_(sc, x.branch)) throw new Error('You can only add people to your own branch.');
     // phone: 10-digit mobile number, saved as +91 9876543210
     let phone = String(x.phone || '').replace(/\D/g, '');
     if (phone.length === 12 && phone.indexOf('91') === 0) phone = phone.slice(2);
@@ -800,7 +867,8 @@ const API = {
       const username = makeUsername_(name, digits);
       const password = makePassword_();
       appendObj_('Employees', Object.assign({ 'Employee ID': username, 'First Name': first, 'Last Name': last, 'Full Name': name,
-        'Phone': phone, 'Branch': x.branch || '', 'Joining Date': x.joining || '', 'Role': role === 'admin' ? 'Admin' : 'Caller',
+        'Phone': phone, 'Branch': role === 'branch' ? manages[0] : (x.branch || ''), 'Joining Date': x.joining || '',
+        'Role': roleLabel_(role), 'Branches': manages.join(', '),
         'Status': active === 'no' ? 'Inactive' : 'Active', 'Created On': now_('yyyy-MM-dd HH:mm'),
         'Password Hash': hash_(username, password), 'Password': password }, idFields_(x)));
       const out = API.adminData(p);
@@ -810,12 +878,15 @@ const API = {
 
     const existing = findUser_(x.username);
     if (!existing) throw new Error('User not found.');
-    if (existing.username === admin.username && (active === 'no' || role !== 'admin'))
-      throw new Error('You cannot deactivate or demote your own admin account.');
+    guardScope_(admin, sc, existing);
+    if (existing.username === admin.username && (active === 'no' || role !== existing.role))
+      throw new Error('You cannot deactivate or change the role of the account you are signed in with.');
     if (digits && users_().some(function (u) { return u.username !== existing.username && u.phone.replace(/\D/g, '').slice(-10) === digits; }))
       throw new Error('This phone number is already added for another caller.');
     updateObj_('Employees', existing.row, Object.assign({}, existing.raw, { 'First Name': first, 'Last Name': last,
-      'Full Name': name, 'Phone': phone, 'Joining Date': x.joining || '', 'Role': role === 'admin' ? 'Admin' : 'Caller',
+      'Full Name': name, 'Phone': phone, 'Joining Date': x.joining || '', 'Role': roleLabel_(role),
+      'Branches': role === 'branch' ? manages.join(', ') : '',
+      'Branch': role === 'branch' ? manages[0] : existing.branch,
       'Status': active === 'no' ? 'Inactive' : 'Active' }, idFields_(x)));
     return API.adminData(p);
   },
@@ -826,7 +897,7 @@ const API = {
     const lock = LockService.getScriptLock();
     lock.waitLock(30000);
     try {
-      auth_(p.token, true);
+      const admin = auth_(p.token, 'manage'), sc = scopeOf_(admin);
       const rows = (p.rows || []).slice(0, 300);
       if (!rows.length) throw new Error('There are no rows to add.');
       const taken = {}, phones = {};
@@ -859,6 +930,7 @@ const API = {
           : !joining ? 'Joining date missing'
           : !/^\d{4}-\d{2}-\d{2}$/.test(joining) ? 'Joining date not understood'
           : phones[phone] ? 'Phone already used by ' + phones[phone]
+          : !inScope_(sc, branchIn) ? branchIn + ' is not your branch'
           : '';
         if (bad) { skipped.push({ no: no, name: name || ('Row ' + no), phone: phone, reason: bad }); return; }
         let branch = bmap[branchIn.toLowerCase()];
@@ -894,9 +966,10 @@ const API = {
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      const admin = auth_(p.token, true);
+      const admin = auth_(p.token, 'manage'), sc = scopeOf_(admin);
       const u = findUser_(p.username);
       if (!u) throw new Error('This caller was not found. The list may already be updated.');
+      guardScope_(admin, sc, u);
       if (u.username === admin.username) throw new Error('You cannot delete the admin account you are signed in with.');
       if (u.role === 'admin' && users_().filter(function (x) { return x.role === 'admin'; }).length < 2)
         throw new Error('This is the only admin account. Add another admin first.');
@@ -948,13 +1021,30 @@ const API = {
   },
 
   resetPassword: function (p) {
-    auth_(p.token, true);
+    const admin = auth_(p.token, 'manage'), sc = scopeOf_(admin);
     const u = findUser_(p.username);
     if (!u) throw new Error('User not found.');
+    guardScope_(admin, sc, u);
     const password = makePassword_();
     updateObj_('Employees', u.row, Object.assign({}, u.raw, { 'Password Hash': hash_(u.username, password), 'Password': password }));
     const out = API.adminData(p);
     out.credentials = { name: u.name, username: u.username, password: password, phone: u.phone, isNew: false };
+    return out;
+  },
+
+  /* Give one person a password you choose, so you can read it out or send it on WhatsApp.
+     Only the main admin does this; a branch manager uses Reset password instead. */
+  setPassword: function (p) {
+    auth_(p.token, true);
+    const u = findUser_(p.username);
+    if (!u) throw new Error('User not found.');
+    const pw = String(p.password || '').trim();
+    if (pw.length < 4) throw new Error('A password needs at least 4 characters.');
+    if (pw.length > 24) throw new Error('A password can be at most 24 characters.');
+    if (/\s/.test(pw)) throw new Error('A password cannot have spaces in it.');
+    updateObj_('Employees', u.row, Object.assign({}, u.raw, { 'Password Hash': hash_(u.username, pw), 'Password': pw }));
+    const out = API.adminData(p);
+    out.credentials = { name: u.name, username: u.username, password: pw, phone: u.phone, isNew: false };
     return out;
   },
 
@@ -993,7 +1083,7 @@ const API = {
 
   /* Period report: branch summary + every employee's attendance & calls between two dates */
   periodReport: function (p) {
-    auth_(p.token, true);
+    const me = auth_(p.token, 'manage'), sc = scopeOf_(me);
     const today = todayKey_(), re = /^\d{4}-\d{2}-\d{2}$/;
     let from = p.from, to = p.to;
     if (!re.test(from || '') || !re.test(to || '')) throw new Error('Please choose From and To dates.');
@@ -1013,7 +1103,7 @@ const API = {
     });
 
     const employees = users_().filter(function (u) {
-      return u.role === 'caller' && (u.active === 'yes' || by[u.username]);
+      return u.role === 'caller' && (u.active === 'yes' || by[u.username]) && inScope_(sc, u.branch);
     }).map(function (u) {
       const mine = by[u.username] || {};
       const start = u.joining && u.joining > from ? u.joining : from;
@@ -1067,10 +1157,12 @@ const API = {
   },
 
   report: function (p) {
-    auth_(p.token, true);
+    const me = auth_(p.token, 'manage'), sc = scopeOf_(me);
     const date = p.date || todayKey_();
     const att = attendance_().filter(function (a) { return a.date === date; });
-    const callers = users_().filter(function (u) { return u.role === 'caller' && u.active === 'yes'; });
+    const callers = users_().filter(function (u) {
+      return u.role === 'caller' && u.active === 'yes' && inScope_(sc, u.branch);
+    });
     return {
       date: date,
       isToday: date === todayKey_(),

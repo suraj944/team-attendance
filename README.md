@@ -1,5 +1,13 @@
 # Team Attendance
 
+**Live site:** https://script.google.com/macros/s/AKfycbxfXepAIDKrn9HnV0vjmKcffBUxQ8c5HZRXIoceMOjmSBBO7cMf2V7teI2y1y9RHsy2/exec
+
+| | |
+|---|---|
+| Admin panel | the same link — sign in with the admin Login ID |
+| Subscription plans page | add `?page=plans` to the link |
+| Database (Google Sheet) | `13NcJsjTp8ECfZ9iocGIQaAXtrkzfF5Ai_STyYir4ADU` |
+
 A daily Login / Logout website for calling teams. Callers sign in, post their Login and Logout once a day, and the message opens in WhatsApp in the team's format so they can send it to their group. Admins manage callers and branches and see attendance reports. All data is stored in a Google Sheet.
 
 ## Features
