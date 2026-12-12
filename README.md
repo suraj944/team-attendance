@@ -1,6 +1,8 @@
 # Team Attendance
 
-**Live site:** https://script.google.com/macros/s/AKfycbxfXepAIDKrn9HnV0vjmKcffBUxQ8c5HZRXIoceMOjmSBBO7cMf2V7teI2y1y9RHsy2/exec
+**Live site (GitHub Pages):** https://suraj944.github.io/team-attendance/
+
+**Backend (Apps Script web app):** https://script.google.com/macros/s/AKfycbxfXepAIDKrn9HnV0vjmKcffBUxQ8c5HZRXIoceMOjmSBBO7cMf2V7teI2y1y9RHsy2/exec
 
 | | |
 |---|---|
@@ -8,6 +10,19 @@
 | Subscription plans page | add `?page=plans` to the link |
 | Database (Google Sheet) | https://docs.google.com/spreadsheets/d/13NcJsjTp8ECfZ9iocGIQaAXtrkzfF5Ai_STyYir4ADU/edit |
 | Apps Script project | https://script.google.com/home/projects/1gkdgckbAqcpocuBOBY29Ot4ScqKRNQup_td7SGUzEuXc0lmBiwwPmJXC/edit |
+
+## How it is hosted
+
+The page lives twice, from one source file:
+
+- `apps-script/Index.html` — served by the Apps Script web app itself, talking to the server
+  over `google.script.run`.
+- `docs/index.html` — a copy of the same file, served by GitHub Pages, talking to the same
+  server by posting JSON to the web app's URL (`doPost` in `Code.gs`).
+
+The page picks its route at run time, so the two behave identically. **After changing
+`apps-script/Index.html`, copy it over:** `cp apps-script/Index.html docs/index.html`.
+The web app must stay deployed with *Who has access: Anyone*, or the Pages copy cannot reach it.
 
 The sheet is the database. `SHEET_ID` at the top of `apps-script/Code.gs` points at it, and
 every tab in it (Employees, Attendance, Logout Requests, Payments, Settings, Branches, SMs,

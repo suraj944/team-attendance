@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Attendance</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f5f4; --card:#fff; --ink:#1b2420; --muted:#66736d; --line:#dde3e0;
+    --brand:#128c7e; --brand-dark:#0b6b60; --wa:#25d366; --err:#c0392b;
+    --warn-bg:#fff4e0; --warn-line:#f0b45a; --warn-ink:#7a4a00;
+    --bad-bg:#fdecea; --bad-line:#e8a39b; --bad-ink:#8a1f14;
+    --ok-bg:#e7f6ef; --ok-ink:#0b6b45;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:16px 12px;font-size:13.5px}
+  .card{background:var(--card);width:100%;max-width:412px;border-radius:14px;
+    box-shadow:0 4px 20px rgba(0,0,0,.07);padding:20px}
+  .card.wide{max-width:980px}
+
+  /* ===== Modern sign-in page (only while signed out) ===== */
+  body.auth{padding:0;align-items:stretch;background:#0b3f39}
+  .auth-wrap{display:none}
+  body.auth .auth-wrap{display:grid;grid-template-columns:1.1fr 1fr;width:100%;min-height:100vh}
+  .auth-hero{position:relative;overflow:hidden;color:#fff;padding:34px 38px 26px;display:flex;flex-direction:column;justify-content:space-between;
+    background:
+      radial-gradient(600px 400px at 85% 15%, rgba(37,211,102,.35), transparent 60%),
+      radial-gradient(500px 500px at 0% 100%, rgba(240,180,90,.22), transparent 60%),
+      linear-gradient(150deg,#0b5f55 0%,#0f7a6d 45%,#128c7e 100%)}
+  .auth-hero::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='2' cy='2' r='1.4' fill='%23ffffff' fill-opacity='.18'/%3E%3C/svg%3E")}
+  .auth-hero .ring{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.12)}
+  .auth-hero .r1{width:420px;height:420px;right:-140px;top:-120px}
+  .auth-hero .r2{width:260px;height:260px;right:-40px;top:-20px;border-color:rgba(255,255,255,.08)}
+  .auth-hero .r3{width:300px;height:300px;left:-120px;bottom:-140px;background:rgba(255,255,255,.05);border:0}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;position:relative}
+  .logo i{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;backdrop-filter:blur(4px)}
+  .hero-text{position:relative;max-width:440px}
+  .hero-text h2{font-size:38px;line-height:1.15;margin:0 0 14px;font-weight:700;letter-spacing:-.5px}
+  .hero-text p{font-size:16px;line-height:1.55;margin:0 0 26px;color:rgba(255,255,255,.82)}
+  .feat{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  .feat li{display:flex;gap:12px;align-items:center;font-size:15px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+    padding:11px 14px;border-radius:12px;backdrop-filter:blur(4px)}
+  .feat li b{width:30px;height:30px;flex:none;border-radius:9px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:15px}
+  .hero-foot{position:relative;font-size:12px;color:rgba(255,255,255,.6)}
+  .auth-side{position:relative;z-index:2;background:#f6f8f7;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+  body.auth #signInView{box-shadow:0 20px 50px rgba(11,63,57,.12);border-radius:20px;padding:34px 30px;max-width:400px}
+  #signInView .hello{display:none}
+  body.auth #signInView .hello{display:block;font-size:13px;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+  body.auth #signInView h1{font-size:26px;letter-spacing:-.3px}
+  .field{position:relative}
+  .field svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#8a9690;pointer-events:none}
+  .field input{padding-left:42px;height:48px;border-radius:12px;background:#f7f9f8;border-color:#e3e9e6}
+  .field input:focus{background:#fff}
+  .field .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 10px;background:none;color:var(--muted);font-size:13px;font-weight:600}
+  .field .eye:hover{background:#eef2f0}
+  body.auth #signInForm button[type=submit]{height:50px;border-radius:12px;font-size:16px;margin-top:24px;
+    background:linear-gradient(135deg,#0f7a6d,#128c7e 60%,#1fa874);box-shadow:0 8px 20px rgba(18,140,126,.28);display:flex;align-items:center;justify-content:center;gap:8px}
+  body.auth #signInForm button[type=submit]:hover{filter:brightness(1.05)}
+  .help{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+  @media (max-width:860px){
+    body.auth .auth-wrap{grid-template-columns:1fr}
+    .auth-hero{padding:28px 22px 70px;min-height:auto}
+    .hero-text h2{font-size:26px}.hero-text p{margin-bottom:0;font-size:14px}
+    .feat,.hero-foot,.auth-hero .r2{display:none}
+    .auth-side{padding:0 14px 30px;margin-top:-46px;align-items:flex-start;background:transparent}
+    body.auth{background:#f6f8f7}
+  }
+  h1{font-size:18.5px;margin:0 0 3px} h2{font-size:15px;margin:0 0 8px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  label{display:block;font-size:12px;font-weight:600;margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+    font:inherit;font-size:13.5px;background:#fff;color:var(--ink)}
+  .datefield{cursor:pointer;padding-left:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23128c7e' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") no-repeat 12px center !important}
+  .cal{position:fixed;z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px}
+  .cal button{width:auto;margin:0;padding:0;background:none;color:var(--ink);font-size:14px;border-radius:8px}
+  .cal-head{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+  .cal-head select{padding:6px 8px;font-size:14px;border-radius:8px}
+  .cal-head [data-nav]{font-size:22px;line-height:1;padding:4px 10px;color:var(--brand)}
+  .cal-head [data-nav]:hover{background:#eef2f0}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .cal-dow{font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+  .cal-day{height:36px}
+  .cal-day:hover{background:#eef2f0}
+  .cal-day.today{outline:1px solid var(--brand)}
+  .cal-day.sel{background:var(--brand) !important;color:#fff}
+  .cal-day:disabled{color:#c9d1cd;cursor:not-allowed;background:none}
+  .cal-foot{display:flex;justify-content:space-between;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+  .cal-foot button{color:var(--brand);font-weight:600;padding:6px 10px}
+  .cal-foot button:hover{background:#eef2f0}
+  textarea{min-height:104px;resize:vertical;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+  input[readonly],select:disabled,input:disabled{background:#f7f9f8;color:var(--ink);opacity:1}
+  .phone{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .phone:focus-within{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+  .phone span{background:#eef2f0;color:var(--ink);font-weight:600;padding:11px 12px;border-right:1px solid var(--line);user-select:none}
+  .phone input{border:0;border-radius:0;outline:none !important}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row.one{grid-template-columns:1fr}
+  .t3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  button,.btn{display:block;text-align:center;text-decoration:none;width:100%;margin-top:13px;padding:9px 13px;border:0;border-radius:9px;font:inherit;
+    font-size:13.5px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+  button:hover{background:var(--brand-dark)}
+  button:disabled{background:#c9d1cd;color:#fff;cursor:not-allowed}
+  .wa{background:var(--wa) !important;color:#0b2e17 !important}
+  .ghost{background:transparent !important;color:var(--muted) !important;border:1px solid var(--line) !important;margin-top:10px}
+  .small{width:auto;display:inline-block;margin:0;padding:7px 11px;font-size:13px;border-radius:8px}
+  .err{color:var(--err);font-size:13px;margin-top:10px;min-height:16px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
+  .who{font-size:14px;color:var(--muted)} .who b{color:var(--ink)}
+  .link{background:none !important;border:0;color:var(--brand);font-weight:600;width:auto;margin:0;padding:0;font-size:14px}
+  .link:hover{text-decoration:underline}
+  .badge{display:inline-block;font-size:12px;font-weight:600;background:#eef2f0;color:var(--muted);padding:3px 9px;border-radius:999px;margin-left:6px}
+
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#eef2f0;border-radius:12px;padding:4px;gap:4px;margin-bottom:6px}
+  .seg.five{grid-template-columns:repeat(5,1fr)}
+  .seg.six{grid-template-columns:repeat(6,1fr)}
+  .seg.seven{grid-template-columns:repeat(8,1fr)}
+  .seg.seven button{padding:10px 4px;font-size:13px}
+  table.reg{font-size:12px}
+  table.reg th,table.reg td{padding:6px 4px;text-align:center;white-space:nowrap}
+  table.reg td.nm,table.reg th.nm{text-align:left;padding-left:10px;position:sticky;left:0;background:#fff;z-index:1}
+  table.reg td:nth-child(2),table.reg th:nth-child(2){text-align:left}
+  .rc{display:inline-block;min-width:24px;padding:3px 2px;border-radius:5px;font-weight:600;font-size:11px}
+  .rc.P{background:var(--ok-bg);color:var(--ok-ink)} .rc.L{background:var(--warn-bg);color:var(--warn-ink)}
+  .rc.M{background:#fbe3d6;color:#7a3210} .rc.A{background:var(--bad-bg);color:var(--bad-ink)}
+  .rc.WO{background:#eef2f0;color:var(--muted)} .rc.X{color:#b9c3be}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px;align-items:center}
+  .fixgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .fixgrid label{margin-top:10px}
+  .fixgrid input{background:#f3f6f5;color:#44524d;font-weight:600}
+  .fixgrid input.unset{background:var(--warn-bg);color:#8a5a00;font-weight:500;font-style:italic}
+  @media (max-width:520px){ .fixgrid{grid-template-columns:1fr} }
+  .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .quick button{width:auto;margin:0;padding:6px 12px;font-size:13px;background:#eef2f0;color:var(--ink);border-radius:999px}
+  .quick button:hover{background:#dfe7e3}
+  .sechead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+  .sechead h2{margin:0}
+  .sechead .tools{display:flex;gap:8px;align-items:center}
+  .sechead select,.sechead input{width:auto;padding:7px 10px;font-size:13px}
+  .tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+  .top3{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .top3 h3{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:0 0 8px}
+  .top3 ol{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
+  .top3 ol span{color:var(--muted)}
+  tr.click{cursor:pointer} tr.click:hover td{background:#f7f9f8}
+  td.num,th.num{text-align:right}
+  .bar{display:inline-block;width:46px;height:6px;background:#eef2f0;border-radius:3px;vertical-align:middle;margin-left:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--brand)}
+  .bar i.low{background:var(--err)}
+  .modal.wide{max-width:900px}
+  .seg button{margin:0;padding:10px;background:transparent;color:var(--muted);border-radius:9px;font-size:14px}
+  .seg button:hover{background:rgba(255,255,255,.6)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .tick{color:var(--ok-ink);margin-left:4px}
+  .status{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+  .pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#eef2f0;color:var(--muted)}
+  .pill.done{background:var(--ok-bg);color:var(--ok-ink)}
+  .pill.bad{background:var(--bad-bg);color:var(--bad-ink)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+
+  .alert{border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45;margin-top:14px;border:1px solid}
+  .alert b{display:block;margin-bottom:2px}
+  .alert.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+  .alert.bad{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad-ink)}
+  .alert.ok{background:var(--ok-bg);border-color:#9fd8bd;color:var(--ok-ink)}
+  .alert button{margin-top:10px;padding:9px;font-size:14px}
+
+  .preview{background:#0b141a;color:#e9edef;border-radius:10px;padding:12px 14px;margin-top:18px;
+    font-size:14px;line-height:1.55;white-space:pre-wrap;text-align:left}
+  .preview .h{color:#f7c35f;font-weight:600}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .hidden{display:none !important}
+  .history{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+  .history h3{font-size:14px;margin:0 0 8px}
+  .history ul{list-style:none;padding:0;margin:0;font-size:13px;color:var(--muted)}
+  .history li{padding:6px 0;border-bottom:1px dashed var(--line)}
+  .miss{color:var(--err);font-weight:600}
+
+  /* tables */
+  .tablewrap{overflow:auto;max-height:68vh;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+  .tablewrap thead th{position:sticky;top:0;z-index:2}
+  .tablewrap table.reg th.nm{z-index:3}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:#f7f9f8;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  td .acts{display:flex;gap:6px}
+  .toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:14px}
+  .toolbar > div{min-width:170px}
+  .toolbar label{margin-top:0}
+  .toolbar button{width:auto;margin:0;padding:11px 16px}
+  .summary{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .stat{background:#f7f9f8;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:700px){ .grid3{grid-template-columns:1fr} .seg.five,.seg.six,.seg.seven{grid-template-columns:1fr 1fr} .tops{grid-template-columns:1fr 1fr} }
+
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+  .modal.big{max-width:760px}
+  .modal.big h2,.modal.big p{text-align:left}
+  button.danger{background:var(--err);color:#fff}
+  button.ghost.danger{background:#fff;color:var(--err);border:1px solid var(--err)}
+  .chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin:12px 0;text-align:left}
+  .chk input{width:18px;height:18px;margin:1px 0 0;flex:none}
+  .modal.big .lead{text-align:left;color:var(--muted);font-size:14px;line-height:1.55;margin:6px 0 0}
+  .colbox{border:1px solid var(--line);border-radius:12px;background:#f7f9f8;padding:14px 16px;margin:14px 0 18px;display:flex;flex-direction:column;gap:10px}
+  .colrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .colrow .tag{flex:none;width:76px;text-align:center;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 0;border-radius:999px}
+  .tag.req{background:var(--brand);color:#fff}
+  .tag.opt{background:#e4eae8;color:#5d6b66}
+  .colrow .chip{font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+  .vhide{position:absolute;width:1px;height:1px;opacity:0}
+  /* ================= admin shell ================= */
+  :root{--nav:#1b2430;--nav-2:#263243;--nav-ink:#c3ccd8;--nav-dim:#8b97a6}
+  .shell{display:flex;align-items:stretch;width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;box-shadow:none;border-radius:0;min-height:100vh}
+  body.adminShell{padding:0;display:block;background:#f4f7f6;align-items:stretch}
+  .side{width:236px;flex:0 0 236px;background:var(--nav);color:var(--nav-ink);display:flex;flex-direction:column;padding:18px 0 14px;min-height:100vh}
+  .side .brand{display:flex;align-items:center;gap:10px;padding:0 18px 20px;color:#fff;font-weight:700;font-size:16px;letter-spacing:-.01em}
+  .side .brand i{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#3f5068,#222c3a);display:grid;place-items:center;flex:0 0 32px}
+  .side .grp{padding:14px 18px 6px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--nav-dim)}
+  .side .nav{display:flex;flex-direction:column;gap:1px;padding:0 10px}
+  .side .nav button{display:flex;align-items:center;gap:11px;width:100%;margin:0;height:auto;padding:9px 11px;border:0;border-radius:9px;
+       background:transparent;color:var(--nav-ink);font:inherit;font-size:13.5px;font-weight:500;text-align:left;box-shadow:none;cursor:pointer}
+  .side .nav button svg{width:17px;height:17px;flex:0 0 17px;opacity:.85}
+  .side .nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .side .nav button.on{background:#fff;color:var(--nav);font-weight:650}
+  .side .nav button.on svg{opacity:1}
+  .side .chip{margin-left:auto;background:#d93025;color:#fff;font-size:10.5px;font-weight:700;border-radius:20px;padding:1px 7px;min-width:19px;text-align:center}
+  .side .pro{margin-left:auto;background:rgba(255,255,255,.14);color:#bcc8d6;font-size:10px;font-weight:700;border-radius:5px;padding:2px 6px}
+  .side .nav button.on .pro{background:#eef2f6;color:#5c6b7a}
+  .side .plan{margin:auto 12px 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 14px}
+  .side .plan h4{margin:0 0 2px;font-size:12.5px;color:#fff;font-weight:650}
+  .side .plan p{margin:0 0 9px;font-size:11.5px;color:var(--nav-dim)}
+  .side .bar{height:5px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:5px}
+  .side .bar i{display:block;height:100%;background:#5b8fb0;border-radius:4px}
+  .side .plan small{font-size:11px;color:var(--nav-dim)}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(244,247,246,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+       padding:11px 24px;display:flex;align-items:center;gap:13px}
+  .topbar .search{flex:1;max-width:400px;position:relative}
+  .topbar .search input{width:100%;margin:0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px 9px 35px;font-size:13.5px;height:auto}
+  .topbar .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45}
+  .topbar .spacer{flex:1}
+  .topbar .who{font-size:13px;color:var(--muted);white-space:nowrap}
+  .topbar .who b{color:var(--ink)}
+  .topbar .link{margin:0;width:auto}
+  .av{width:34px;height:34px;border-radius:50%;background:#166b5d;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 34px;text-transform:uppercase}
+  .page{padding:20px 24px 44px}
+  @media (max-width:900px){
+    .shell{display:block;min-height:0}
+    .side{width:auto;flex:none;min-height:0;flex-direction:row;align-items:center;overflow-x:auto;padding:10px;gap:8px}
+    .side .brand,.side .grp,.side .plan{display:none}
+    .side .nav{flex-direction:row;padding:0;gap:6px}
+    .side .nav button{white-space:nowrap;padding:8px 12px}
+    .topbar{flex-wrap:wrap;padding:10px 14px}
+    .topbar .search{max-width:none;flex:1 1 100%;order:3}
+    .page{padding:14px 14px 40px}
+  }
+
+
+  .adminShell .wa{background:#166b5d}
+  .page .toolbar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:0}
+  .page .tablewrap{background:#fff}
+  .page .summary{margin-top:14px}
+  .ph{margin:0 0 16px}
+  .ph h1{margin:0 0 3px;font-size:23px;letter-spacing:-.02em}
+  .ph p{margin:0;color:var(--muted);font-size:13.5px}
+
+  @media (max-width:600px){
+    input,select,textarea{font-size:16px;padding:10px 11px}
+    button,.btn{padding:11px 14px;font-size:14.5px}
+    .card{padding:18px}
+  }
+  /* ---- compact admin ---- */
+  body.adminShell{font-size:13px}
+  .side{width:208px;flex:0 0 208px;padding:14px 0 12px}
+  .side .brand{font-size:14.5px;padding:0 15px 15px;gap:9px}
+  .side .brand i{width:28px;height:28px;flex:0 0 28px;border-radius:8px}
+  .side .grp{padding:11px 15px 5px;font-size:10px}
+  .side .nav{padding:0 8px}
+  .side .nav button{padding:7px 10px;font-size:12.5px;gap:10px}
+  .side .nav button svg{width:15px;height:15px;flex:0 0 15px}
+  .side .plan{padding:10px 12px;margin:auto 10px 0}
+  .side .plan h4{font-size:11.5px}
+  .side .plan p{font-size:10.5px;margin-bottom:7px}
+  .side .plan small{font-size:10px}
+  .topbar{padding:8px 18px;gap:10px}
+  .topbar .search input{padding:7px 10px 7px 31px;font-size:12.5px}
+  .topbar .who{font-size:12px}
+  .av{width:28px;height:28px;flex:0 0 28px;font-size:11.5px}
+  .page{padding:14px 18px 32px}
+  .ph{margin:0 0 12px}
+  .ph h1{font-size:19px}
+  .ph p{font-size:12.5px}
+  .adminShell .toolbar{padding:11px 13px;gap:10px}
+  .adminShell label{font-size:11.5px;margin-bottom:3px}
+  .adminShell input,.adminShell select,.adminShell textarea{font-size:12.5px;padding:7px 10px;height:auto}
+  .adminShell button{font-size:12.5px;padding:8px 13px;height:auto}
+  .adminShell .seg button{padding:6px 11px;font-size:12.5px}
+  .adminShell table th{padding:7px 12px;font-size:10px}
+  .adminShell table td{padding:7px 12px;font-size:12.5px}
+  .adminShell .badge,.adminShell .pill{font-size:10.5px;padding:2px 8px}
+  .adminShell .summary{gap:8px}
+  .adminShell .summary > *{padding:10px 12px}
+  .adminShell .sechead h2{font-size:14px}
+  .adminShell .bcards{gap:8px}
+  .adminShell .bcard{padding:10px 12px}
+  .adminShell .bbig{font-size:19px}
+  .adminShell .hint{font-size:11.5px}
+  .adminShell .datefield{padding-left:32px;background-position:10px center !important}
+  .adminShell td button{padding:4px 10px;font-size:11.5px;width:auto;margin:0 2px 0 0}
+  .adminShell td{white-space:nowrap}
+  .scopebadge{margin:0 10px 6px;padding:7px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:9px}
+.scopebadge span{display:block;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#8b97a6;font-weight:700}
+.scopebadge b{display:block;font-size:12.5px;color:#fff;font-weight:650;margin-top:1px}
+.adminShell td .pw{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f4f3;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11.5px;letter-spacing:.3px}
+.adminShell td .muted{color:var(--muted);font-size:12px}
+.adminShell tr.staffrow td{background:#f6faf9}
+.adminShell .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:650}
+.adminShell .tag.admin{background:#e9eef7;color:#2f4f8f}
+.adminShell .tag.mgr{background:#e7f1ec;color:#1c6b53}
+.ticks{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;max-height:168px;overflow:auto}
+.ticks label{display:flex;align-items:center;gap:9px;font-weight:500;font-size:13px;margin:0 0 7px;cursor:pointer}
+.ticks label:last-child{margin-bottom:0}
+.ticks input{width:15px;height:15px;accent-color:var(--brand);margin:0;padding:0}
+.adminShell .tablewrap{max-height:calc(100vh - 232px);overflow:auto}
+  .adminShell .tablewrap thead th{position:sticky;top:0;z-index:3;background:#f7f9f8;box-shadow:inset 0 -1px 0 var(--line)}
+  /* ---- public plans page ---- */
+  #plansView{width:100%}
+  .plwrap{max-width:1120px;margin:0 auto;padding:36px 18px 56px}
+  .plhead{text-align:center;margin-bottom:26px}
+  .plkicker{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+  .plhead h1{margin:0 0 10px;font-size:32px;line-height:1.15;letter-spacing:-.02em}
+  .pllead{margin:0 auto;max-width:620px;color:var(--muted);font-size:16px;line-height:1.55}
+  .pltoggle{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;margin:24px auto 0;gap:4px}
+  .pltoggle button{width:auto;margin:0;border:0;background:transparent;border-radius:999px;padding:9px 20px;
+       font-size:14px;font-weight:600;color:var(--muted);line-height:1.2;height:auto;box-shadow:none}
+  .pltoggle button.on{background:var(--brand);color:#fff}
+  .pltoggle button small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:1px}
+  .plnow{max-width:560px;margin:24px auto 0;background:#fff;border:1px solid var(--line);border-radius:12px;
+       padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left}
+  .plnow span{display:block;font-size:12px;color:var(--muted)}
+  .plnow b{font-size:17px}
+  .plamt{font-size:22px;font-weight:800;color:var(--brand);white-space:nowrap}
+  .plgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+  .plcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;position:relative}
+  .plcard.pick{border:2px solid var(--brand);box-shadow:0 10px 30px -12px rgba(11,63,57,.3)}
+  .pltag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;
+       font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 12px;border-radius:999px;white-space:nowrap}
+  .plcard h2{margin:0;font-size:17px}
+  .plseats{margin:3px 0 16px;font-size:13px;color:var(--muted)}
+  .plprice{font-size:29px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--brand)}
+  .plprice em{font-size:14px;font-weight:600;color:var(--muted);font-style:normal}
+  .plper{font-size:13px;color:var(--muted);margin-top:3px}
+  .plsave{align-self:flex-start;margin-top:9px;background:var(--ok-bg);color:#0c7a4a;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+  .plsave:empty{display:none}
+  .plrate{margin-top:15px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .plrate b{color:var(--ink)}
+  .plcard ul,.plfeats ul{list-style:none;margin:13px 0 0;padding:0;font-size:13.5px;line-height:1.5}
+  .plcard li,.plfeats li{position:relative;padding-left:21px;margin-bottom:8px;color:#2c3a37}
+  .plcard li:before,.plfeats li:before{content:"";position:absolute;left:3px;top:6px;width:5px;height:9px;
+       border:solid var(--brand);border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .plnote{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .plnote h3{margin:0 0 10px;font-size:15px}
+  .plnote p{margin:0 0 9px;font-size:14px;line-height:1.6;color:#36433f}
+  .pltab{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px}
+  .pltab th,.pltab td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  .pltab th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .pltab .num{text-align:right}
+  .pltab tr.us td{background:#f3f8f6;font-weight:700}
+  .plfine{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .plfeats{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 34px;margin-top:14px}
+  .plfeats h4{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+  .plfeats ul{margin:0 0 18px}
+  .plfoot{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+  @media (max-width:980px){ .plgrid{grid-template-columns:1fr 1fr} .plhead h1{font-size:27px} }
+  @media (max-width:760px){ .plfeats{grid-template-columns:1fr} }
+  @media (max-width:560px){ .plgrid{grid-template-columns:1fr} .plnow{flex-direction:column;align-items:flex-start} }
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:18px}
+  .panelhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .panelhead h2{margin:0;font-size:16px}
+  .panelhead .hint{margin:2px 0 0;text-align:left}
+  .panelhead .btnrow{flex-wrap:nowrap}
+  .panelhead .btnrow button{flex:0 0 auto;width:auto;padding:0 16px;margin:0}
+  .deflist{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .deflist div span{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .deflist div b{font-size:15px}
+  .deflist div.on b{color:var(--brand)}
+  .deflist div.on span:after{content:" \2022 in use";color:var(--brand);letter-spacing:0}
+  @media (max-width:900px){ .deflist{grid-template-columns:1fr 1fr} }
+  .bcards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  .bcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .bcard.accent{background:#f3f8f6;border-color:#cfe3dc}
+  .blabel{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .bbig{font-size:22px;font-weight:800;color:var(--brand);line-height:1.25}
+  .bsub{font-size:12px;color:var(--muted)}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px}
+  .plan{position:relative;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;transition:.15s}
+  .plan:hover{border-color:#9ec5b8}
+  .plan.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(11,63,57,.08)}
+  .plan h3{margin:0 0 2px;font-size:15px}
+  .plan .price{font-size:26px;font-weight:800;color:var(--brand);line-height:1.2}
+  .plan .per{font-size:12px;color:var(--muted)}
+  .plan .tot{font-size:13px;font-weight:700;margin-top:8px}
+  .plan .save{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;color:#0c7a4a;background:#e4f5ec;border-radius:20px;padding:3px 9px}
+  @media (max-width:900px){ .bcards{grid-template-columns:1fr 1fr} .plans{grid-template-columns:1fr} }
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button{flex:1 1 0;min-width:0;padding:0 10px;white-space:nowrap}
+  .filebtn{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}
+  .filebtn:hover{border-color:var(--brand);color:var(--brand)}
+  .filebtn em{min-width:0;font-style:normal;font-weight:400;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #bkFile:focus + .filebtn,.filebtn:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(18,140,126,.15)}
+  .colnote{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:left}
+  @media (max-width:560px){ .colrow .tag{width:100%} }
+  .gridtop{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:16px}
+  .gcount{font-size:12px;color:var(--muted)}
+  .xl{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin-top:6px}
+  .xlscroll{overflow:auto;max-height:46vh}
+  .xltab{border-collapse:separate;border-spacing:0;font-size:13px;min-width:900px;margin:0;width:auto}
+  .xltab th,.xltab td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;white-space:nowrap}
+  .xltab th{background:#f7f9f8;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);padding:8px 9px;text-align:left;position:sticky;top:0;z-index:2}
+  .req{color:var(--err)}
+  .xltab th.rn,.xltab td.rn{position:sticky;left:0;background:#f7f9f8;color:#9aa7a1;text-align:center;width:36px;min-width:36px;font-size:11px;padding:0;z-index:1}
+  .xltab th.rn{z-index:3}
+  .xltab td input{width:100%;box-sizing:border-box;border:0;background:transparent;height:36px;margin:0;padding:0 9px;font:inherit;font-size:13px;color:var(--ink);border-radius:0}
+  .xltab td input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--brand);background:#fff}
+  .xltab tr:last-child td{border-bottom:0}
+  .xltab th:last-child,.xltab td:last-child{border-right:0}
+  .xlbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border-top:1px solid var(--line);background:#f7f9f8}
+  .xlbar button{width:auto;margin:0}
+  .ghint{font-size:12px;color:var(--muted);margin-left:auto}
+  @media (max-width:560px){ .ghint{display:none} }
+  .bkrow td{font-size:13px}
+  .bkrow.bad td{background:#fdeeee;color:#7a2a24}
+  .bkrow.bad td:last-child{font-weight:600}
+  .bkrow.ok td:last-child{color:var(--ok-ink)}
+  .bkscroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+  .bkscroll table{margin:0}
+  .bkscroll td{white-space:normal}
+  .bkscroll td:last-child{min-width:150px}
+  .bkscroll th{position:sticky;top:0;background:#f7f9f8;z-index:1}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .modal .icon{font-size:34px;line-height:1;text-align:center}
+  .modal h2{font-size:18px;margin:10px 0 6px;text-align:center}
+  .modal p{font-size:14px;color:var(--muted);margin:0;text-align:center}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1b2420;color:#fff;
+    padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;z-index:20}
+  .toast.show{opacity:1}
+  .loading{position:fixed;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;z-index:30;font-weight:600;color:var(--muted)}
+</style>
+</head>
+<body class="auth">
+
+<div class="loading hidden" id="loading">Please wait…</div>
+
+<!-- ================= SIGN IN ================= -->
+<div class="auth-wrap">
+  <section class="auth-hero">
+    <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+    <div class="logo"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Team Attendance</div>
+    <div class="hero-text">
+      <h2>Start your day in a few seconds.</h2>
+      <p>Post your Login and Logout, and send the update to your WhatsApp group in the team format.</p>
+      <ul class="feat">
+        <li><b>⏱</b>Login and Logout once a day, with the correct time</li>
+        <li><b>💬</b>Message ready for WhatsApp, you choose the group</li>
+        <li><b>📊</b>Your attendance and calls saved for your SM</li>
+      </ul>
+    </div>
+    <div class="hero-foot">Your Login ID and password are given by your admin.</div>
+  </section>
+  <section class="auth-side" id="authSide"></section>
+</div>
+
+<div class="hidden" id="plansView">
+  <div class="plwrap">
+    <header class="plhead">
+      <p class="plkicker">Team Attendance</p>
+      <h1>Subscription plans</h1>
+      <p class="pllead">Attendance, call numbers, leads and site visits for a telecalling team — logged by the callers themselves, straight into your own Google Sheet.</p>
+      <div class="pltoggle" id="plToggle">
+        <button type="button" data-cycle="m" class="on">Monthly</button>
+        <button type="button" data-cycle="q">Quarterly<small>save 16%</small></button>
+        <button type="button" data-cycle="y">Annual<small>save 30%</small></button>
+      </div>
+      <div class="plnow">
+        <div><span>Your team right now</span><b id="plSeats">—</b></div>
+        <div class="plamt" id="plAmt">—</div>
+      </div>
+    </header>
+
+    <div class="plgrid" id="plGrid"></div>
+
+    <div class="plnote">
+      <h3>How the price is worked out</h3>
+      <p>One rate per caller, per period — <b id="plRates">—</b>. Nothing is charged for admin logins, and a caller marked inactive stops counting from that day. The cards above are that same rate shown at four common team sizes.</p>
+      <p>Quarterly saves about 16% against paying monthly; annual saves about 30%. Payment is by UPI or bank transfer against an invoice generated inside the admin panel.</p>
+      <h3 style="margin-top:20px">What the same thing costs elsewhere</h3>
+      <table class="pltab">
+        <thead><tr><th>Option</th><th class="num">Per caller / month</th><th class="num" id="plYrHead">Per year</th></tr></thead>
+        <tbody id="plCompare"></tbody>
+      </table>
+      <p class="plfine">Outside prices are list rates before 18% GST, from each vendor's published pricing in November 2026. Attendance tracking sits on their mid tier, not the entry one.</p>
+    </div>
+
+    <div class="plnote">
+      <h3>Everything included, on every plan</h3>
+      <p>The price only follows how many callers you have. No feature is held back for a bigger plan.</p>
+      <div class="plfeats">
+        <div>
+          <h4>What the caller does</h4>
+          <ul>
+            <li>Posts login with SM, CP firm, location and branch — all set by the admin, so the caller cannot change them</li>
+            <li>Posts logout with total calls, connected calls, lead of the day, site visits done, tomorrow's visits and visits confirmed week to date</li>
+            <li>Picks their own logout time from a 12-hour dropdown, for when they leave early and post late</li>
+            <li>Gets the ready-made WhatsApp message for the group, and can reopen it if WhatsApp was closed by mistake</li>
+            <li>Sees a reminder after your set time if the logout has not been posted</li>
+            <li>Raises a missed-logout request when a day was skipped</li>
+          </ul>
+        </div>
+        <div>
+          <h4>What the admin gets</h4>
+          <ul>
+            <li>Today tab — who is in, who is late, who has not posted, live</li>
+            <li>Approves or rejects missed-logout requests</li>
+            <li>Adds callers one by one, or uploads the whole list from Excel through a spreadsheet-style grid</li>
+            <li>Downloads the caller list as Excel, filtered by branch or search</li>
+            <li>Deletes a caller, with or without their attendance history</li>
+            <li>Resets any caller's password</li>
+            <li>Moves a caller to another branch, with the full transfer history kept</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Reports</h4>
+          <ul>
+            <li>Attendance report by day, caller, branch or SM</li>
+            <li>Monthly report of calls, connected, leads and visits per caller</li>
+            <li>Any date range you choose</li>
+            <li>Employee Summary and Branch Summary sheets that keep themselves up to date — working days, present, absent, late</li>
+            <li>Branch history of every transfer</li>
+            <li>Everything exports to Excel</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Your setup and your data</h4>
+          <ul>
+            <li>Your own lists — branches, sales managers, locations, CP firms</li>
+            <li>Your own rules — late-after time, logout reminder time, weekly off, the date absence starts counting</li>
+            <li>Optional PAN and Aadhaar against each caller</li>
+            <li>Billing built in — plan, caller count, payment record and printable invoice</li>
+            <li><b>All of it sits in your own Google Sheet.</b> No other company holds your attendance data, and it stays yours if you ever stop paying</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer class="plfoot">
+      Prices in Indian rupees. Billed to the company, collected by UPI or bank transfer.<br>
+      Changing plan takes effect from the next period — the current paid period always runs to its end date.
+    </footer>
+  </div>
+</div>
+
+<div class="card" id="signInView">
+  <div class="hello">Welcome back</div>
+  <h1>Sign in</h1>
+  <p class="sub">Use the Login ID and password from your admin.</p>
+  <form id="signInForm">
+    <label for="uname">Login ID</label>
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <input id="uname" autocomplete="username" autocapitalize="none" placeholder="e.g. vivekjadhao3210" required>
+    </div>
+    <label for="pwd">Password</label>
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <input id="pwd" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button type="button" class="eye" id="pwdEye">Show</button>
+    </div>
+    <button type="submit">Sign in <span aria-hidden="true">→</span></button>
+    <div class="err" id="signInErr"></div>
+  </form>
+  <div class="help">Forgot your password? Ask your admin to reset it.</div>
+</div>
+
+<!-- ================= CALLER ================= -->
+<div class="card hidden" id="callerView">
+  <div class="top">
+    <div class="who">Signed in as <b id="whoName"></b><span class="badge" id="whoBranch"></span></div>
+    <button class="link" data-signout>Sign out</button>
+  </div>
+
+  <div class="seg">
+    <button type="button" id="tabLogin" class="on">Login</button>
+    <button type="button" id="tabLogout">Logout</button>
+  </div>
+  <div class="status">
+    <span class="pill" id="pillLogin"></span>
+    <span class="pill" id="pillLogout"></span>
+  </div>
+
+  <div class="alert bad hidden" id="remindToday">
+    <b>⏰ Kindly post the logout</b>
+    You posted your Login today at <span id="rtLoginTime"></span> but have not posted your Logout yet.
+    <button type="button" class="wa" id="rtGo">Post Logout now</button>
+  </div>
+  <div class="alert warn hidden" id="remindPast"></div>
+  <div class="alert hidden" id="doneBox"></div>
+
+  <form id="attForm">
+    <div class="row" id="dtRow">
+      <div><label>Date</label><input id="fDate" readonly></div>
+      <div id="timeCol"><label id="timeLabel">Logout time</label><input id="fTime" readonly></div>
+    </div>
+    <div id="loginTimeBox">
+      <label for="lHour">Login time</label>
+      <div class="t3">
+        <select id="lHour" aria-label="Hour"></select>
+        <select id="lMin" aria-label="Minute"></select>
+        <select id="lAp" aria-label="AM or PM"><option>AM</option><option>PM</option></select>
+      </div>
+      <p class="hint" style="text-align:left;margin-top:6px">Put the time you actually started, not the time you are posting.</p>
+    </div>
+    <div id="logoutTimeBox" class="hidden">
+      <label for="oHour">Logout time</label>
+      <div class="t3">
+        <select id="oHour" aria-label="Hour"></select>
+        <select id="oMin" aria-label="Minute"></select>
+        <select id="oAp" aria-label="AM or PM"><option>AM</option><option>PM</option></select>
+      </div>
+      <p class="hint" style="text-align:left;margin-top:6px">Now is filled in for you. If you left earlier, change it to the time you actually left.</p>
+    </div>
+
+    <label>Caller name</label>
+    <input id="fCaller" readonly>
+
+    <div id="smBox">
+      <label for="fSm">SM name <span id="smLock" class="hidden" style="font-weight:400;color:var(--muted)">🔒 from today's Login</span></label>
+      <select id="fSm"></select>
+    </div>
+
+    <div id="loginFields">
+      <div id="cpBox">
+        <label for="fCp">CP firm</label>
+        <select id="fCp"></select>
+        <input id="fCpOther" class="hidden" placeholder="Type CP firm" style="margin-top:8px">
+      </div>
+      <div id="locBox">
+        <label for="fLoc">Location</label>
+        <select id="fLoc"></select>
+        <input id="fLocOther" class="hidden" placeholder="Type location" style="margin-top:8px">
+      </div>
+    </div>
+    <div id="fixedBox" class="hidden">
+      <div class="fixgrid">
+        <div><label>SM name</label><input id="fxSm" readonly></div>
+        <div><label>CP firm</label><input id="fxCp" readonly></div>
+        <div><label>Location</label><input id="fxLoc" readonly></div>
+        <div style="grid-column:1/-1"><label>Branch</label><input id="fxBranch" readonly></div>
+      </div>
+      <p class="hint" style="text-align:left;margin:8px 0 2px">Set by your admin. Ask them if any of this is wrong.</p>
+    </div>
+
+    <div id="logoutFields" class="hidden">
+      <div class="row">
+        <div><label for="oTotal">Total calls</label><input id="oTotal" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+        <div><label for="oConnect">Connect calls</label><input id="oConnect" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <label for="oLead">Lead of the day</label>
+      <input id="oLead" type="number" min="0" inputmode="numeric" placeholder="e.g. 2">
+      <div class="row">
+        <div><label for="oVisitToday">Site visit done today</label><input id="oVisitToday" placeholder="e.g. 1"></div>
+        <div><label for="oVisitTom">Tomorrow site visit</label><input id="oVisitTom" placeholder="e.g. 2"></div>
+      </div>
+      <div class="row">
+        <div><label for="oBooking">Booking</label><input id="oBooking" type="number" min="0" inputmode="numeric" placeholder="e.g. 0"></div>
+        <div><label for="oWtd">Site visit confirmed WTD</label><input id="oWtd" placeholder="e.g. 4"></div>
+      </div>
+    </div>
+
+    <div class="preview" id="preview"></div>
+    <p class="hint">This is exactly what will be pasted into WhatsApp. Choose your group there and send.</p>
+
+    <button type="submit" class="wa" id="submitBtn">Submit</button>
+    <div class="err" id="formErr"></div>
+  </form>
+
+  <div class="history" id="reqSection">
+    <div class="top" style="margin-bottom:8px"><h3 style="margin:0">Missed logout requests</h3>
+      <button type="button" class="small" id="reqOpen">+ Request missed logout</button></div>
+    <p class="hint" id="reqHint" style="margin-top:0">Forgot to post a Logout? Send the details to your admin. When the admin approves, it is added to your attendance.</p>
+    <ul id="reqList"></ul>
+  </div>
+
+  <div class="history">
+    <h3>Your last 10 days</h3>
+    <ul id="histList"></ul>
+  </div>
+</div>
+
+<!-- ================= ADMIN ================= -->
+<div class="shell hidden" id="adminView">
+  <aside class="side">
+    <div class="brand">
+      <i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>
+      Team Attendance
+    </div>
+    <div class="scopebadge hidden" id="navScope"><span>Branch manager</span><b></b></div>
+
+    <div class="grp">Daily</div>
+    <nav class="nav">
+      <button type="button" data-atab="report" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Today</button>
+      <button type="button" data-atab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Reports</button>
+      <button type="button" data-atab="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 11l2.5 2.5L16 8"/></svg>Attendance</button>
+    </nav>
+
+    <div class="grp">Team</div>
+    <nav class="nav">
+      <button type="button" data-atab="callers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M17 11a3 3 0 100-6M18.5 20c0-2.5-1-4-2.5-4.6"/></svg>Callers<span class="pro" id="navCallers"></span></button>
+      <button type="button" data-atab="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Requests<span class="chip hidden" id="reqBadge">0</span></button>
+      <button type="button" data-atab="transfers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h12l-3-3M20 17H8l3 3"/></svg>Branch history</button>
+    </nav>
+
+    <div class="grp">Account</div>
+    <nav class="nav">
+      <button type="button" data-atab="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2L5.4 5.4"/></svg>Settings</button>
+      <button type="button" data-atab="billing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Billing</button>
+    </nav>
+
+    <div class="plan" id="navPlan">
+      <h4 id="navPlanName">Team Attendance</h4>
+      <p id="navPlanSub">—</p>
+      <div class="bar"><i id="navPlanBar" style="width:0"></i></div>
+      <small id="navPlanFoot">Open Billing for the plan</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16201e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="navSearch" placeholder="Search a caller by name, phone or Login ID…">
+      </div>
+      <div class="spacer"></div>
+      <span class="who">Signed in as <b id="adminName"></b></span>
+      <button class="link" data-signout>Sign out</button>
+      <div class="av" id="navAv">A</div>
+    </div>
+    <div class="page">
+      <div class="ph"><h1 id="pgTitle">Today</h1><p id="pgSub"></p></div>
+
+  <!-- Attendance report -->
+  <section id="a_report">
+    <div class="toolbar">
+      <div><label for="rDate">Date</label><input id="rDate" type="date"></div>
+      <div><label for="rBranch">Branch</label><select id="rBranch"></select></div>
+      <button type="button" class="wa" id="rRemind">Send logout reminder to group</button>
+    </div>
+    <div class="summary" id="rSummary"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Caller</th><th>Branch</th><th>SM</th><th>Login</th><th>Logout</th><th>Calls (conn.)</th><th>Bookings</th><th>Status</th></tr></thead>
+      <tbody id="rBody"></tbody>
+    </table></div>
+    <p class="hint">Full details of every entry are saved in the "Attendance" tab of your Google Sheet.</p>
+  </section>
+
+  <!-- Reports -->
+  <section id="a_reports" class="hidden">
+    <div class="toolbar">
+      <div><label for="pFrom">From</label><input id="pFrom" type="date"></div>
+      <div><label for="pTo">To</label><input id="pTo" type="date"></div>
+      <div><label for="pBranch">Branch</label><select id="pBranch"></select></div>
+      <button type="button" id="pLoad">Show report</button>
+      <button type="button" id="pExcel" class="wa">⬇ Download Excel</button>
+    </div>
+    <div class="quick">
+      <button type="button" data-range="today">Today</button>
+      <button type="button" data-range="7">Last 7 days</button>
+      <button type="button" data-range="month">This month</button>
+      <button type="button" data-range="lastmonth">Last month</button>
+    </div>
+    <div id="pOut" class="hidden">
+      <div class="summary" id="pSummary"></div>
+      <p class="hint" id="pRules"></p>
+
+      <div class="sechead"><h2>Branch summary</h2><div class="tools"><button type="button" class="small ghost" data-copy="pBranchTable">Copy table</button></div></div>
+      <div class="tablewrap"><table id="pBranchTable">
+        <thead><tr><th>Branch</th><th class="num">Callers</th><th class="num">Present days</th><th class="num">Absent days</th><th class="num">Attendance</th><th class="num">Late</th><th class="num">Logout missed</th><th class="num">Total calls</th><th class="num">Connect</th><th class="num">Leads</th><th class="num">Site visits</th><th class="num">Bookings</th></tr></thead>
+        <tbody id="pBranches"></tbody>
+      </table></div>
+
+      <div class="sechead"><h2>Top performers</h2></div>
+      <div class="tops" id="pTops"></div>
+
+      <div class="sechead"><h2>Employee attendance</h2>
+        <div class="tools">
+          <input id="pSearch" placeholder="Search name">
+          <select id="pSort">
+            <option value="attPct">Lowest attendance first</option>
+            <option value="name">Name A–Z</option>
+            <option value="connect">Most connect calls</option>
+            <option value="visits">Most site visits</option>
+            <option value="booking">Most bookings</option>
+            <option value="late">Most late logins</option>
+            <option value="missed">Most missed logouts</option>
+          </select>
+          <button type="button" class="small ghost" data-copy="pEmpTable">Copy table</button>
+        </div>
+      </div>
+      <div class="tablewrap"><table id="pEmpTable">
+        <thead><tr><th>Caller</th><th>Branch</th><th class="num">Present</th><th class="num">Absent</th><th class="num">Attendance</th><th class="num">Late</th><th class="num">Logout missed</th><th>Avg login</th><th class="num">Total calls</th><th class="num">Connect</th><th class="num">Leads</th><th class="num">Site visits</th><th class="num">Bookings</th></tr></thead>
+        <tbody id="pEmps"></tbody>
+      </table></div>
+      <p class="hint">Tap a caller to see their day-by-day attendance.</p>
+    </div>
+  </section>
+
+  <!-- Attendance reports -->
+  <section id="a_attendance" class="hidden">
+    <div class="toolbar">
+      <div><label for="atType">Attendance report</label><select id="atType">
+        <option value="register">Monthly attendance register</option>
+        <option value="daily">Daily attendance</option>
+        <option value="late">Late and missed logout</option>
+        <option value="perf">Caller performance</option>
+      </select></div>
+      <div><label for="atFrom">From</label><input id="atFrom" type="date"></div>
+      <div><label for="atTo">To</label><input id="atTo" type="date"></div>
+      <div><label for="atBranch">Branch</label><select id="atBranch"></select></div>
+      <button type="button" id="atLoad">Show report</button>
+      <button type="button" id="atExcel" class="wa">⬇ Download Excel</button>
+    </div>
+    <div class="quick">
+      <button type="button" data-arange="today">Today</button>
+      <button type="button" data-arange="7">Last 7 days</button>
+      <button type="button" data-arange="month">This month</button>
+      <button type="button" data-arange="lastmonth">Last month</button>
+    </div>
+    <div id="pAlt" class="hidden">
+      <div class="summary" id="aSummary"></div>
+      <p class="hint" id="aRules"></p>
+      <div class="sechead"><h2 id="aTitle"></h2><div class="tools" id="aTools"></div></div>
+      <div class="tablewrap"><table id="aTable"></table></div>
+      <div class="legend" id="aLegend"></div>
+    </div>
+  </section>
+
+  <!-- Callers -->
+  <section id="a_callers" class="hidden">
+    <div class="toolbar">
+      <div><label for="cSearch">Search</label><input id="cSearch" placeholder="Name, phone or Login ID"></div>
+      <div><label for="cBranch">Branch</label><select id="cBranch"></select></div>
+      <button type="button" id="cAdd">+ Add caller</button>
+      <button type="button" id="cBulk" class="ghost">⬆ Upload list</button>
+      <button type="button" id="cDown" class="ghost">⬇ Download list</button>
+      <button type="button" id="cIssue" class="ghost">🔑 Issue passwords</button>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Phone</th><th>Login ID</th><th>Password</th><th>Branch</th><th>Joining date</th><th>Role</th><th>Status</th><th></th></tr></thead>
+      <tbody id="cBody"></tbody>
+    </table></div>
+  </section>
+
+  <!-- Lists -->
+  <section id="a_lists" class="hidden">
+    <p class="sub" style="margin-top:14px">One per line. These lists appear in the callers' dropdowns.</p>
+    <div class="grid3">
+      <div><label for="lBranches">Branches / projects</label><textarea id="lBranches"></textarea></div>
+      <div><label for="lSms">SM names</label><textarea id="lSms"></textarea></div>
+      <div><label for="lLocs">Locations</label><textarea id="lLocs"></textarea></div>
+    </div>
+    <div class="grid3" style="margin-top:6px">
+      <div><label for="lCps">CP firm names</label><textarea id="lCps"></textarea></div>
+    </div>
+    <div class="grid3" style="margin-top:6px">
+      <div><label for="lRemind">Logout reminder time (24-hour)</label><input id="lRemind" placeholder="19:00"></div>
+      <div><label for="lLate">Login counted late after (24-hour)</label><input id="lLate" placeholder="10:00"></div>
+      <div><label for="lOff">Weekly off day</label><select id="lOff"><option>Monday</option><option>Sunday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option value="None">No weekly off</option></select></div>
+    </div>
+    <button type="button" id="lSave" style="max-width:220px">Save settings</button>
+    <div class="err" id="lErr"></div>
+  </section>
+
+  <!-- Missed logout requests -->
+  <section id="a_requests" class="hidden">
+    <div class="sechead"><h2>Waiting for approval</h2></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Requested on</th><th>Caller</th><th>Branch</th><th>Date</th><th>Login</th><th>Logout asked</th><th class="num">Calls (conn.)</th><th class="num">Booking</th><th>Reason</th><th></th></tr></thead>
+      <tbody id="qPending"></tbody>
+    </table></div>
+    <div class="sechead"><h2>Decided</h2></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Date</th><th>Caller</th><th>Logout</th><th>Status</th><th>Decided on</th><th>By</th><th>Note</th></tr></thead>
+      <tbody id="qDone"></tbody>
+    </table></div>
+    <p class="hint">Approving fills the Logout into that day's row in the Attendance sheet and marks the day Complete. Requests are also saved in the "Logout Requests" sheet.</p>
+  </section>
+
+  <!-- Transfers -->
+  <section id="a_transfers" class="hidden">
+    <div class="tablewrap"><table>
+      <thead><tr><th>Changed on</th><th>Caller</th><th>From</th><th>To</th><th>Effective</th><th>By</th></tr></thead>
+      <tbody id="tBody"></tbody>
+    </table></div>
+  </section>
+
+  <!-- Billing -->
+  <section id="a_billing" class="hidden">
+    <div class="alert hidden" id="bStatus" style="margin-top:14px"></div>
+
+    <div class="bcards">
+      <div class="bcard">
+        <span class="blabel">Plan</span>
+        <b class="bbig" id="bPlanName">—</b>
+        <span class="bsub" id="bPlanRate"></span>
+      </div>
+      <div class="bcard">
+        <span class="blabel">Callers billed</span>
+        <b class="bbig" id="bCallers">—</b>
+        <span class="bsub" id="bCallersSub"></span>
+      </div>
+      <div class="bcard accent">
+        <span class="blabel">Amount this period</span>
+        <b class="bbig" id="bAmount">—</b>
+        <span class="bsub" id="bAmountSub"></span>
+      </div>
+      <div class="bcard">
+        <span class="blabel">Paid till</span>
+        <b class="bbig" id="bPaidTill">—</b>
+        <span class="bsub" id="bDaysLeft"></span>
+      </div>
+      <div class="bcard">
+        <span class="blabel">Collected so far</span>
+        <b class="bbig" id="bCollected">—</b>
+        <span class="bsub">across all payments</span>
+      </div>
+    </div>
+
+    <div class="sechead"><h2>Choose the plan</h2></div>
+    <div class="plans" id="bPlans"></div>
+
+    <div class="panel">
+      <div class="panelhead">
+        <div>
+          <h2>Rate card</h2>
+          <p class="hint">Locked so the price cannot be changed by accident. Press Edit to change it.</p>
+        </div>
+        <div class="btnrow" style="flex:0 0 auto">
+          <button type="button" class="primary" id="pyOpen">Record a payment</button>
+          <button type="button" class="ghost" id="bInvoice">⬇ Invoice</button>
+          <button type="button" class="ghost" id="bPlansPage">↗ Plans page</button>
+          <button type="button" class="ghost" id="bEdit">✎ Edit</button>
+        </div>
+      </div>
+
+      <div id="bView" class="deflist"></div>
+
+      <div id="bForm" class="hidden">
+        <div class="row">
+          <div><label for="bRateM">Monthly (₹ per caller)</label><input id="bRateM" inputmode="numeric"></div>
+          <div><label for="bRateQ">Quarterly (₹ per caller)</label><input id="bRateQ" inputmode="numeric"></div>
+          <div><label for="bRateY">Yearly (₹ per caller)</label><input id="bRateY" inputmode="numeric"></div>
+        </div>
+        <div class="row">
+          <div><label for="bCount">Callers to bill</label><input id="bCount" inputmode="numeric" placeholder="Blank = all active">
+            <p class="hint" style="text-align:left;margin:4px 0 0">Leave it blank and the bill follows however many callers are active. Put a number to bill for exactly that many.</p></div>
+          <div><label for="bFree">Callers not charged</label><input id="bFree" inputmode="numeric">
+            <p class="hint" style="text-align:left;margin:4px 0 0">Taken off the live count. Ignored when you set a number above.</p></div>
+          <div></div>
+        </div>
+        <div class="row">
+          <div><label for="bTo">Bill to (company)</label><input id="bTo" placeholder="Company name"></div>
+          <div><label for="bBy">Bill from (you)</label><input id="bBy" placeholder="Your name or firm"></div>
+          <div></div>
+        </div>
+        <div class="row">
+          <div><label for="bUpi">UPI ID shown on the invoice</label><input id="bUpi" placeholder="name@bank"></div>
+          <div></div><div></div>
+        </div>
+        <div class="btnrow">
+          <button type="button" id="bSave">Save the rate card</button>
+          <button type="button" class="ghost" id="bCancel">Cancel</button>
+        </div>
+        <div class="err" id="bErr"></div>
+      </div>
+    </div>
+
+    <div class="sechead"><h2>Payments received</h2></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Received</th><th>Period</th><th>Plan</th><th class="num">Callers</th><th class="num">Rate</th><th class="num">Amount</th><th>Mode</th><th>Reference</th><th>Recorded by</th></tr></thead>
+      <tbody id="bPays"></tbody>
+    </table></div>
+  </section>
+    </div>
+  </main>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal-bg hidden" id="modal">
+  <div class="modal">
+    <div class="icon" id="mIcon">⚠️</div>
+    <h2 id="mTitle"></h2>
+    <p id="mText"></p>
+    <button type="button" id="mOk">OK</button>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="confirm">
+  <div class="modal">
+    <div id="cStep1">
+      <div class="icon">⚠️</div>
+      <h2 id="cTitle"></h2>
+      <div class="alert bad">
+        <b>This cannot be changed later.</b>
+        Once posted, you cannot edit or post it again today. Kindly reconfirm your details before posting.
+      </div>
+      <div class="preview" id="cMsg" style="margin-top:12px"></div>
+      <button type="button" class="wa" id="cOk">Yes, details are correct – Post</button>
+      <button type="button" class="ghost" id="cEdit">No, go back and edit</button>
+    </div>
+    <div id="cStep2" class="hidden">
+      <div class="icon">✅</div>
+      <h2 id="c2Title">Saved</h2>
+      <p>Now open WhatsApp, choose your group and press send.</p>
+      <div class="preview" id="c2Msg"></div>
+      <a class="btn wa" id="c2Wa" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
+      <button type="button" class="ghost" id="c2Copy">Copy message</button>
+      <button type="button" class="ghost" id="c2Close">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="userModal">
+  <div class="modal">
+    <h2 id="uTitle">Add caller</h2>
+    <form id="userForm">
+      <div class="row"><div><label for="uFirst">First name</label><input id="uFirst" placeholder="e.g. Vivek" autocapitalize="words"></div><div><label for="uLast">Last name</label><input id="uLast" placeholder="e.g. Jadhao" autocapitalize="words"></div></div>
+      <label for="uPhone">Phone number</label><div class="phone"><span>+91</span><input id="uPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div>
+      <div id="uIdBox" class="hidden">
+        <label>Login ID</label>
+        <div class="phone"><input id="uUser" readonly style="background:#f7f9f8"><button type="button" class="small" id="uReset" style="border-radius:0;white-space:nowrap">Reset password</button></div>
+      </div>
+      <div id="uAutoNote" class="alert ok" style="font-size:13px">🔑 Login ID and password will be created automatically after you press Save.</div>
+      <div id="uBranchBox"><label for="uBranch">Branch / project</label><select id="uBranch"></select></div>
+      <div id="uCallerBox">
+        <div class="row">
+          <div><label for="uSm">SM name</label><select id="uSm"></select></div>
+          <div><label for="uCp">CP firm</label><select id="uCp"></select></div>
+        </div>
+        <label for="uLoc">Location</label><select id="uLoc"></select>
+        <p class="hint" style="text-align:left;margin:8px 0 12px">All three are needed. They are filled in on the caller's Login every day, and only you can change them.</p>
+        <div id="uBranchNow" class="hint hidden"></div>
+        <label for="uJoin">Joining date <span style="font-weight:400;color:var(--muted)">(tap to open calendar)</span></label><input id="uJoin" type="date">
+      </div>
+      <details id="uIdBlock" style="margin:6px 0 10px">
+        <summary style="cursor:pointer;font-size:14px;font-weight:600;color:var(--brand)">Documents (optional)</summary>
+        <div style="margin-top:10px">
+          <div class="row">
+            <div><label for="uPan">PAN number</label><input id="uPan" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase"></div>
+            <div><label for="uAadhaar">Aadhaar number</label><input id="uAadhaar" inputmode="numeric" maxlength="14" placeholder="12 digits"></div>
+          </div>
+          <p class="hint" style="text-align:left;margin-top:8px">Both can be left blank.</p>
+        </div>
+      </details>
+      <div class="row">
+        <div><label for="uRole">Role</label><select id="uRole"><option value="caller">Caller</option><option value="branch">Branch manager</option><option value="admin">Admin</option></select></div>
+        <div><label for="uActive">Status</label><select id="uActive"><option value="yes">Active</option><option value="no">Inactive (left)</option></select></div>
+      </div>
+      <div id="uManagesBox" class="hidden">
+        <label>Branches this manager handles</label>
+        <div class="ticks" id="uManages"></div>
+        <p class="hint" style="text-align:left;margin:6px 0 0">They see only these branches — in Today, Reports, Attendance, Callers and Requests. Nothing from any other branch.</p>
+      </div>
+      <button type="submit">Save</button>
+      <button type="button" class="ghost" data-close="userModal">Cancel</button>
+      <button type="button" class="ghost danger hidden" id="uDelete">Delete this caller</button>
+      <div class="err" id="uErr"></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="pwModal">
+  <div class="modal">
+    <div class="icon">🔑</div>
+    <h2>Set a password</h2>
+    <p class="sub" id="pwWho"></p>
+    <form id="pwForm" autocomplete="off">
+      <label for="pwNew">New password</label>
+      <input id="pwNew" maxlength="24" autocomplete="off" placeholder="4 to 24 characters, no spaces">
+      <p class="hint" style="text-align:left">They sign in with their Login ID and this password. It is saved in the Password column of your sheet, so you can read it back any time.</p>
+      <button type="submit">Save password</button>
+      <button type="button" class="ghost" data-close="pwModal">Cancel</button>
+      <div class="err" id="pwErr"></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="issueModal">
+  <div class="modal">
+    <div class="icon">🔑</div>
+    <h2 id="isTitle">Issue passwords</h2>
+    <div class="alert bad">
+      <b>Their current password stops working at once.</b>
+      Send everyone their new password before they next sign in, or they will be locked out.
+    </div>
+    <p class="lead" id="isInfo" style="margin-top:12px"></p>
+    <div class="err" id="isErr"></div>
+    <button type="button" id="isGo">Yes, issue the passwords</button>
+    <button type="button" class="ghost" data-close="issueModal">Cancel</button>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="payModal">
+  <div class="modal">
+    <h2>Record a payment</h2>
+    <p class="lead" id="pyLead"></p>
+    <div class="row" style="margin-top:12px">
+      <div><label for="pyAmount">Amount received (₹)</label><input id="pyAmount" inputmode="numeric"></div>
+      <div><label for="pyDate">Received on</label><input id="pyDate" type="date"></div>
+    </div>
+    <div class="row">
+      <div><label for="pyFrom">Period starts</label><input id="pyFrom" type="date"></div>
+      <div><label for="pyMode">Mode</label><select id="pyMode"><option>UPI</option><option>Bank transfer</option><option>Cash</option><option>Cheque</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="pyRef">UTR / reference</label><input id="pyRef" placeholder="Optional"></div>
+      <div><label for="pyBy">Paid by</label><input id="pyBy" placeholder="Company name"></div>
+    </div>
+    <div class="err" id="pyErr"></div>
+    <div class="btnrow" style="margin-top:14px">
+      <button type="button" id="pySave">Record the payment</button>
+      <button type="button" class="ghost" data-close="payModal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="bulkModal">
+  <div class="modal big">
+    <h2>Upload a list of callers</h2>
+
+    <div id="bkStep1">
+      <p class="lead">Choose your Excel file, or type the rows into the grid below. You can also copy rows from Excel and paste them straight into a cell. Columns marked <b class="req">*</b> are needed; a file may have its heading row in any order.</p>
+      <div class="row" style="margin-top:12px">
+        <div><label for="bkFile">Excel or CSV file</label>
+          <label class="filebtn" for="bkFile"><span>Choose file</span><em id="bkFileName">No file chosen</em></label>
+          <input type="file" id="bkFile" accept=".xlsx,.xls,.csv" class="vhide"></div>
+        <div><label>Downloads</label>
+          <div class="btnrow">
+            <button type="button" class="ghost" id="bkSample">⬇ Sample file</button>
+            <button type="button" class="ghost" id="bkExport">⬇ Caller list</button>
+          </div>
+          <p class="hint" style="text-align:left;margin:6px 0 0"><b>Caller list</b> downloads everyone already on the site, in the same columns as the upload.</p>
+        </div>
+      </div>
+      <div class="gridtop"><label style="margin:0">…or fill the rows here</label><span class="gcount" id="gCount">0 rows filled</span></div>
+      <div class="xl">
+        <div class="xlscroll"><table class="xltab" id="gTab"><thead><tr id="gHead"></tr></thead><tbody id="gBody"></tbody></table></div>
+        <div class="xlbar">
+          <button type="button" class="small ghost" id="gAdd">+ Add row</button>
+          <button type="button" class="small ghost" id="gClear">Clear</button>
+          <span class="ghint">Click a cell and paste from Excel — the rows spread across by themselves.</span>
+        </div>
+      </div>
+      <button type="button" id="bkCheck">Check the list</button>
+      <button type="button" class="ghost" data-close="bulkModal">Cancel</button>
+      <div class="err" id="bkErr"></div>
+    </div>
+
+    <div id="bkStep2" class="hidden">
+      <div class="summary" id="bkStats"></div>
+      <div class="alert warn hidden" id="bkNewBr" style="font-size:13px"></div>
+      <div class="bkscroll"><table id="bkTable"></table></div>
+      <p class="hint" style="text-align:left;margin-top:10px">Rows in red are skipped. Fix them in your file and upload those again later.</p>
+      <button type="button" id="bkAdd">Add the callers</button>
+      <button type="button" class="ghost" id="bkBack">Back</button>
+      <div class="err" id="bkErr2"></div>
+    </div>
+
+    <div id="bkStep3" class="hidden">
+      <div class="alert ok" style="font-size:13px"><b id="bkDoneHead">Callers added</b>Each password is shown only now. Download or copy the list before you close this. Later you can only reset a password.</div>
+      <div class="bkscroll"><table id="bkCreds"></table></div>
+      <div class="alert warn hidden" id="bkLeft" style="font-size:13px"></div>
+      <button type="button" id="bkXls">⬇ Download login details (Excel)</button>
+      <button type="button" class="ghost" id="bkCopyAll">Copy all login details</button>
+      <button type="button" class="ghost" id="bkClose">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="delModal">
+  <div class="modal">
+    <div class="icon">🗑️</div>
+    <h2>Delete caller</h2>
+    <p id="dlWho"></p>
+    <div class="alert warn" style="font-size:13px"><b>This cannot be undone.</b><span id="dlInfo"></span></div>
+    <label class="chk"><input type="checkbox" id="dlAtt"><span id="dlAttTxt"></span></label>
+    <p class="hint" style="text-align:left">To keep a caller's record but stop the login, use <b>Status: Inactive (left)</b> in Edit instead.</p>
+    <button type="button" id="dlGo" class="danger">Delete permanently</button>
+    <button type="button" class="ghost" data-close="delModal">Cancel</button>
+    <div class="err" id="dlErr"></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="trModal">
+  <div class="modal">
+    <h2>Change branch</h2>
+    <p id="trWho"></p>
+    <label for="trBranch">New branch</label><select id="trBranch"></select>
+    <label for="trDate">Effective from</label><input id="trDate" type="date">
+    <button type="button" id="trSave">Move to new branch</button>
+    <button type="button" class="ghost" data-close="trModal">Cancel</button>
+    <div class="err" id="trErr"></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="empModal">
+  <div class="modal wide">
+    <div class="top" style="margin-bottom:6px">
+      <div><h2 id="eName" style="text-align:left;margin:0"></h2><div class="who" id="eInfo"></div></div>
+      <button type="button" class="small ghost" data-close="empModal" style="margin:0">Close</button>
+    </div>
+    <div class="summary" id="eStats"></div>
+    <div class="sechead" style="margin-top:16px"><h2>Day by day</h2><button type="button" class="small ghost" data-copy="eTable">Copy table</button></div>
+    <div class="tablewrap"><table id="eTable">
+      <thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Login</th><th>Logout</th><th>Hours</th><th>SM</th><th class="num">Calls</th><th class="num">Connect</th><th class="num">Leads</th><th class="num">Site visits</th><th class="num">Bookings</th></tr></thead>
+      <tbody id="eDays"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="reqModal">
+  <div class="modal">
+    <h2>Request missed logout</h2>
+    <p>Your admin will check this. When approved, the Logout is added to your attendance.</p>
+    <label for="rqDate">Day you forgot to log out</label><select id="rqDate"></select>
+    <label for="rqHour">Logout time on that day</label>
+    <div class="t3"><select id="rqHour" aria-label="Hour"></select><select id="rqMin" aria-label="Minute"></select>
+      <select id="rqAp" aria-label="AM or PM"><option>PM</option><option>AM</option></select></div>
+    <div class="row">
+      <div><label for="rqTotal">Total calls</label><input id="rqTotal" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+      <div><label for="rqConnect">Connect calls</label><input id="rqConnect" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <label for="rqLead">Lead of the day</label><input id="rqLead" placeholder="e.g. 2">
+    <div class="row">
+      <div><label for="rqVisitToday">Site visit done</label><input id="rqVisitToday" placeholder="e.g. 1"></div>
+      <div><label for="rqVisitTom">Tomorrow site visit</label><input id="rqVisitTom" placeholder="e.g. 2"></div>
+    </div>
+    <div class="row">
+      <div><label for="rqBooking">Booking</label><input id="rqBooking" type="number" min="0" inputmode="numeric" placeholder="e.g. 0"></div>
+      <div><label for="rqWtd">Site visit confirmed WTD</label><input id="rqWtd" placeholder="e.g. 4"></div>
+    </div>
+    <label for="rqReason">Why was the logout missed?</label>
+    <textarea id="rqReason" style="min-height:70px" placeholder="e.g. Phone battery was dead"></textarea>
+    <button type="button" class="wa" id="rqSend">Send request to admin</button>
+    <button type="button" class="ghost" data-close="reqModal">Cancel</button>
+    <div class="err" id="rqErr"></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="decModal">
+  <div class="modal">
+    <h2 id="dcTitle">Missed logout request</h2>
+    <div class="preview" id="dcInfo" style="margin-top:6px"></div>
+    <label for="dcNote">Note to the caller (optional)</label>
+    <input id="dcNote" placeholder="e.g. Approved, please log out on time">
+    <button type="button" id="dcApprove">✓ Approve and add Logout</button>
+    <button type="button" class="ghost" id="dcReject" style="color:var(--err) !important;border-color:var(--bad-line) !important">✕ Reject</button>
+    <button type="button" class="ghost" data-close="decModal">Close</button>
+    <div class="err" id="dcErr"></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="credModal">
+  <div class="modal">
+    <div class="icon">🔑</div>
+    <h2 id="crTitle">Caller added</h2>
+    <p>Share these login details with <b id="crName"></b>.</p>
+    <div class="preview" id="crBox" style="font-size:15px"></div>
+    <div class="alert warn" style="font-size:13px"><b>The password is shown only now.</b>Send it now or note it down. If it is lost, use “Reset password” in Edit.</div>
+    <a class="btn wa" id="crWa" href="#" target="_blank" rel="noopener">Send to caller on WhatsApp</a>
+    <button type="button" class="ghost" id="crCopy">Copy login details</button>
+    <button type="button" id="crDone">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const v = id => $(id).value.trim();
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,x){ try{ localStorage.setItem(k,x); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function msgDate(key){ const p = key.split("-"); return Number(p[2]) + "-" + Number(p[1]) + "-" + p[0].slice(2); }
+function niceDate(key){ if(!key) return ""; const p = key.split("-"); return p.length===3 ? p[2]+"-"+p[1]+"-"+p[0] : key; }
+function fmt12(mins){ let h=Math.floor(mins/60), m=mins%60; const ap=h>=12?"PM":"AM"; h=h%12||12; return h+":"+pad(m)+" "+ap; }
+function parse12(t){ const m=/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(String(t||"").trim()); if(!m) return null; return (Number(m[1])%12 + (/pm/i.test(m[3])?12:0))*60 + Number(m[2]); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
+function popup(title, text, icon){ $("mTitle").textContent=title; $("mText").textContent=text; $("mIcon").textContent=icon||"⚠️"; $("modal").classList.remove("hidden"); }
+$("mOk").onclick = () => $("modal").classList.add("hidden");
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.add("hidden"));
+function busy(on){ $("loading").classList.toggle("hidden", !on); }
+function fill(sel, items, selected, placeholder){
+  sel.innerHTML = (placeholder ? '<option value="">'+esc(placeholder)+'</option>' : "") +
+    items.map(x => '<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+  if (selected != null && [...sel.options].some(o => o.value === selected)) sel.value = selected;
+}
+
+/* server call */
+let token = store.get("att_token");
+/* The same page runs in two places: served by Apps Script itself, and as a plain file on
+   GitHub Pages. Inside Apps Script it talks over google.script.run; anywhere else it posts
+   to the web app's own URL. Everything above and below this point is identical either way. */
+const API_URL = "https://script.google.com/macros/s/AKfycbxfXepAIDKrn9HnV0vjmKcffBUxQ8c5HZRXIoceMOjmSBBO7cMf2V7teI2y1y9RHsy2/exec";
+const HOSTED = !!(window.google && window.google.script && window.google.script.run);
+
+function handle(r, resolve, reject){
+  if (r && r.ok) return resolve(r.data);
+  const err = (r && r.error) || "No response from server";
+  if (err === "SESSION_EXPIRED"){
+    const wasIn = $("signInView").classList.contains("hidden");
+    signOut();
+    if (wasIn) popup("Please sign in again", "Your session has ended. Please sign in again.");
+  }
+  reject(new Error(err));
+}
+function call(action, params){
+  const p = Object.assign({ token }, params || {});
+  if (HOSTED) return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(r => handle(r, resolve, reject))
+      .withFailureHandler(e => reject(new Error((e && e.message) || "Network problem. Please check internet and try again.")))
+      .api(action, p);
+  });
+  // text/plain keeps this a simple request, so the browser sends it without a preflight
+  return new Promise((resolve, reject) => {
+    fetch(API_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" },
+                     body: JSON.stringify({ action: action, params: p }) })
+      .then(r => r.text())
+      .then(t => { let j; try { j = JSON.parse(t); } catch (e) { throw new Error("The server did not answer properly. Please try again."); }
+                   handle(j, resolve, reject); })
+      .catch(e => reject(new Error(e.message === "Failed to fetch" ? "Network problem. Please check internet and try again." : e.message)));
+  });
+}
+
+/* ================= sign in / out ================= */
+$("signInForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("signInErr").textContent = "";
+  busy(true);
+  try{
+    const st = await call("login", { username: v("uname"), password: $("pwd").value });
+    token = st.token; store.set("att_token", token);
+    $("pwd").value = "";
+    show(st);
+  }catch(err){ if (err.message !== "SESSION_EXPIRED") $("signInErr").textContent = err.message; }
+  busy(false);
+});
+document.querySelectorAll("[data-signout]").forEach(b => b.onclick = signOut);
+function setAuth(on){
+  document.body.classList.toggle("auth", on);
+  const side = $("authSide"), card = $("signInView");
+  if (on) side.appendChild(card); else document.body.insertBefore(card, $("callerView"));
+}
+$("pwdEye").onclick = () => { const p = $("pwd"), sh = p.type === "password"; p.type = sh ? "text" : "password"; $("pwdEye").textContent = sh ? "Hide" : "Show"; };
+setAuth(true);
+
+function signOut(){
+  setAuth(true);
+  token = null; store.del("att_token");
+  ["callerView","adminView"].forEach(id => $(id).classList.add("hidden"));
+  $("signInView").classList.remove("hidden");
+}
+function show(st){
+  setAuth(false);
+  $("signInView").classList.add("hidden");
+  document.body.classList.toggle("adminShell", !!st.isAdmin);
+  if (st.isAdmin){ $("callerView").classList.add("hidden"); $("adminView").classList.remove("hidden"); startAdmin(st); }
+  else { $("adminView").classList.add("hidden"); $("callerView").classList.remove("hidden"); startCaller(st); }
+}
+
+/* =====================================================
+   CALLER
+   ===================================================== */
+let S = null;          // caller state from server
+let mode = "login";
+const LOGOUT_IDS = ["oTotal","oConnect","oLead","oVisitToday","oVisitTom","oBooking","oWtd"];
+
+fill($("lHour"), Array.from({length:12}, (_, i) => String(i+1)), "", "Hour");
+fill($("lMin"),  Array.from({length:60}, (_, i) => pad(i)), "", "Min");
+fill($("oHour"), Array.from({length:12}, (_, i) => String(i+1)), "", "Hour");
+fill($("oMin"),  Array.from({length:60}, (_, i) => pad(i)), "", "Min");
+
+function startCaller(st){
+  S = st;
+  $("whoName").textContent = st.user.name;
+  $("whoBranch").textContent = st.user.branch || "";
+  $("fCaller").value = st.user.name;
+  const last = JSON.parse(store.get("att_last_" + st.user.username) || "{}");
+  const fx = st.fixed || {};
+  fill($("fSm"), st.config.sms, last.sm || "", "Select SM");
+  fill($("fLoc"), [...st.config.locations, "Other…"], last.loc || st.config.locations[0]);
+  const cps = st.config.cpFirms || [], myCp = last.cp || "";
+  fill($("fCp"), [...cps, "Other…"], cps.includes(myCp) ? myCp : (myCp ? "Other…" : ""), "Select CP firm");
+  if (myCp && !cps.includes(myCp)) $("fCpOther").value = myCp;
+  // what the admin set is shown, not chosen
+  const show = (id, val) => { const el = $(id); el.value = val || "Not set"; el.classList.toggle("unset", !val); };
+  show("fxSm", fx.sm); show("fxCp", fx.cp); show("fxLoc", fx.loc); show("fxBranch", st.user.branch);
+  ["smBox", "cpBox", "locBox"].forEach(id => $(id).classList.add("hidden"));   // the admin sets these, never the caller
+  setMode(st.today.login && !st.today.logout ? "logout" : "login");
+}
+
+$("tabLogin").onclick = () => setMode("login");
+$("tabLogout").onclick = () => setMode("logout");
+$("rtGo").onclick = () => setMode("logout");
+
+function setMode(m){
+  mode = m;
+  $("tabLogin").classList.toggle("on", m === "login");
+  $("tabLogout").classList.toggle("on", m === "logout");
+  $("loginFields").classList.toggle("hidden", m !== "login");
+  $("fixedBox").classList.toggle("hidden", m !== "login");
+  $("logoutFields").classList.toggle("hidden", m !== "logout");
+  $("formErr").textContent = "";
+  refresh();
+}
+
+function nowMinutes(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(); }
+
+function refresh(){
+  if (!S) return;
+  const t = S.today, posted = t[mode];
+  $("fDate").value = msgDate(t.date);
+
+  // time: the caller chooses it until it is posted; after that it is fixed
+  const editTime = !posted;
+  $("loginTimeBox").classList.toggle("hidden", !(editTime && mode === "login"));
+  $("logoutTimeBox").classList.toggle("hidden", !(editTime && mode === "logout"));
+  $("timeCol").classList.toggle("hidden", editTime);
+  $("dtRow").classList.toggle("one", editTime);
+  $("timeLabel").textContent = mode === "login" ? "Login time" : "Logout time";
+  $("fTime").value = posted ? posted.time : fmt12(nowMinutes());
+  if (editTime && mode === "logout" && !$("oHour").value) setLogoutTime(nowMinutes());
+
+  $("pillLogin").textContent  = t.login  ? "Login: " + t.login.time   : "Login: not posted";
+  $("pillLogout").textContent = t.logout ? "Logout: " + t.logout.time : "Logout: not posted";
+  $("pillLogin").classList.toggle("done", !!t.login);
+  $("pillLogout").classList.toggle("done", !!t.logout);
+  $("tabLogin").innerHTML  = "Login"  + (t.login  ? '<span class="tick">✓</span>' : "");
+  $("tabLogout").innerHTML = "Logout" + (t.logout ? '<span class="tick">✓</span>' : "");
+
+  const box = $("doneBox"); let blocked = false;
+  box.className = "alert hidden";
+  if (posted){
+    blocked = true; box.className = "alert warn";
+    box.innerHTML = "<b>⚠️ " + (mode==="login"?"Login":"Logout") + " already posted today</b>You posted your " + mode +
+      " at " + esc(posted.time) + ". Only one " + mode + " is allowed per day. If WhatsApp closed by mistake, press <b>Open WhatsApp again</b> to send the same message.";
+  } else if (mode === "logout" && !t.login){
+    blocked = true; box.className = "alert warn";
+    box.innerHTML = "<b>⚠️ Post your Login first</b>You can post the Logout only after today's Login.";
+  } else if (mode === "login" && missingFixed().length){
+    blocked = true; box.className = "alert warn";
+    box.innerHTML = "<b>⚠️ Your details are not set yet</b>Your admin has not set your <b>" + missingFixed().join("</b>, <b>") +
+      "</b>. Ask them to set it in the admin panel, then open this page again. You cannot post your Login until then.";
+  }
+  $("submitBtn").disabled = blocked && !posted;
+  $("submitBtn").textContent = blocked ? (posted ? "Open WhatsApp again"
+      : (mode === "login" && missingFixed().length ? "Waiting for your admin" : "Login required first"))
+    : "Submit " + (mode==="login"?"Login":"Logout") + " & open WhatsApp";
+  ["fCp","fCpOther","fSm","fLoc","fLocOther","lHour","lMin","lAp","oHour","oMin","oAp",...LOGOUT_IDS].forEach(id => $(id).disabled = blocked);
+  if (mode === "logout"){
+    if (t.login) fill($("fSm"), S.config.sms.includes(t.login.sm) ? S.config.sms : [t.login.sm, ...S.config.sms], t.login.sm);
+    $("fSm").disabled = true;
+  } else if (!t.login) {
+    $("fSm").disabled = false;
+  }
+  $("smLock").classList.toggle("hidden", mode !== "logout");
+
+  // reminders
+  const [rh, rm] = (S.config.reminderAt || "19:00").split(":").map(Number);
+  const late = nowMinutes() >= rh*60 + rm;
+  const need = t.login && !t.logout && late;
+  $("remindToday").classList.toggle("hidden", !need || mode === "logout");
+  if (need) $("rtLoginTime").textContent = t.login.time;
+  const past = $("remindPast");
+  past.classList.toggle("hidden", !S.missed.length);
+  if (S.missed.length) past.innerHTML = "<b>⚠️ Logout missed</b>You did not post your Logout on " +
+    S.missed.map(msgDate).join(", ") + ". Please inform your SM." +
+    (canRequest().length ? '<button type="button" class="wa" onclick="openRequest()">Request missed logout</button>' : "");
+  renderRequests();
+
+  updatePreview();
+  renderHistory();
+}
+
+function fixedOf(k){ return ((S && S.fixed) || {})[k] || ""; }
+function missingFixed(){
+  return [["sm", "SM name"], ["cp", "CP firm"], ["loc", "Location"]].filter(x => !fixedOf(x[0])).map(x => x[1]);
+}
+function getLoc(){ return fixedOf("loc") || ($("fLoc").value === "Other…" ? v("fLocOther") : $("fLoc").value); }
+function getCp(){ return fixedOf("cp") || ($("fCp").value === "Other…" ? v("fCpOther") : $("fCp").value); }
+function getSm(){ return fixedOf("sm") || $("fSm").value; }
+function setLogoutTime(mins){
+  const h = Math.floor(mins / 60);
+  $("oHour").value = String(h % 12 || 12);
+  $("oMin").value = pad(mins % 60);
+  $("oAp").value = h >= 12 ? "PM" : "AM";
+}
+function logoutTimeText(){
+  const h = $("oHour").value, m = $("oMin").value;
+  if (!h || !m) return "";
+  return h + ":" + m + " " + $("oAp").value;
+}
+function logoutMinutes(){ return (Number($("oHour").value) % 12 + ($("oAp").value === "PM" ? 12 : 0)) * 60 + Number($("oMin").value); }
+function loginTimeText(){
+  const h = $("lHour").value, m = $("lMin").value;
+  if (!h || !m) return "";
+  return h + ":" + m + " " + $("lAp").value;
+}
+function buildMessage(){
+  const t = S.today, saved = t[mode];
+  if (saved && saved.message) return saved.message;
+  const date = msgDate(t.date);
+  if (mode === "login") return [
+    "Date : " + date,
+    "Caller name : " + S.user.name,
+    "Cp firm : " + getCp(),
+    "SM :  " + getSm(),
+    "Location:  " + getLoc(),
+    "Login time :" + loginTimeText(),
+  ].join("\n");
+  return [
+    "Date: " + date,
+    "Caller Name :- " + S.user.name,
+    "SM Name - " + (t.login ? t.login.sm : ""),
+    "Total Calls:- " + v("oTotal"),
+    "Connect Calls: " + v("oConnect"),
+    "Log out time:- " + logoutTimeText(),
+    "Lead of the day:- " + v("oLead"),
+    "Site visit done today- " + v("oVisitToday"),
+    "Tomorrow site visit: " + v("oVisitTom"),
+    "Booking: " + v("oBooking"),
+    "Site visit confirmed WTD: " + v("oWtd"),
+  ].join("\n");
+}
+function updatePreview(){
+  $("fLocOther").classList.toggle("hidden", $("fLoc").value !== "Other…");
+  $("fCpOther").classList.toggle("hidden", $("fCp").value !== "Other…");
+  $("preview").innerHTML = '<span class="h">' + esc(S.user.name) + '</span>\n' + esc(buildMessage());
+}
+["fCp","fCpOther","fSm","fLoc","fLocOther","lHour","lMin","lAp","oHour","oMin","oAp",...LOGOUT_IDS].forEach(id => {
+  $(id).addEventListener("input", updatePreview); $(id).addEventListener("change", updatePreview);
+});
+
+function validate(){
+  if (mode === "login"){
+    if (!loginTimeText()) return "Please choose the login time (hour and minute).";
+    const mins = (Number($("lHour").value) % 12 + ($("lAp").value === "PM" ? 12 : 0)) * 60 + Number($("lMin").value);
+    if (mins > nowMinutes()) return "Login time cannot be in the future.";
+    if (missingFixed().length) return "Your admin has not set your " + missingFixed().join(", ") + " yet.";
+    if (!getSm()) return "Please choose the SM.";
+    if (!getCp()) return "Please choose the CP firm.";
+    if (!getLoc()) return "Please enter the location.";
+    return "";
+  }
+  const names = { oTotal:"Total calls", oConnect:"Connect calls", oLead:"Lead of the day",
+    oVisitToday:"Site visit done today", oVisitTom:"Tomorrow site visit", oBooking:"Booking", oWtd:"Site visit confirmed WTD" };
+  if (!logoutTimeText()) return "Please choose the logout time (hour and minute).";
+  if (logoutMinutes() > nowMinutes()) return "Logout time cannot be in the future.";
+  const li = S.today.login;
+  if (li && logoutMinutes() <= parse12(li.time)) return "Logout time must be after your login time (" + li.time + ").";
+  const empty = LOGOUT_IDS.filter(id => !v(id)).map(id => names[id]);
+  if (empty.length) return "Please fill: " + empty.join(", ") + " (put 0 if none).";
+  if (Number(v("oConnect")) > Number(v("oTotal"))) return "Connect calls cannot be more than Total calls.";
+  return "";
+}
+
+/* submit -> confirm -> server -> WhatsApp */
+let pending = null;
+$("attForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const done = S && S.today[mode];
+  if (done){   // already saved today: show the same message again (no new entry is created)
+    const msg = done.message || buildMessage();
+    $("c2Title").textContent = "Your " + (mode === "login" ? "Login" : "Logout") + " message";
+    $("c2Msg").textContent = msg;
+    $("c2Wa").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+    $("cStep1").classList.add("hidden"); $("cStep2").classList.remove("hidden");
+    $("confirm").classList.remove("hidden");
+    return;
+  }
+  const err = validate(); $("formErr").textContent = err; if (err) return;
+  pending = mode === "login"
+    ? { type:"login", data:{ hour:$("lHour").value, min:$("lMin").value, ap:$("lAp").value, sm:getSm(), cp:getCp(), loc:getLoc() } }
+    : { type:"logout", data:{ hour:$("oHour").value, min:$("oMin").value, ap:$("oAp").value, total:v("oTotal"), connect:v("oConnect"), lead:v("oLead"), visitToday:v("oVisitToday"), visitTom:v("oVisitTom"), booking:v("oBooking"), wtd:v("oWtd") } };
+  $("cTitle").textContent = "Confirm your " + (mode === "login" ? "Login" : "Logout");
+  $("cMsg").textContent = buildMessage();
+  $("cStep1").classList.remove("hidden"); $("cStep2").classList.add("hidden");
+  $("confirm").classList.remove("hidden");
+});
+$("cEdit").onclick = () => { pending = null; $("confirm").classList.add("hidden"); };
+$("c2Close").onclick = () => $("confirm").classList.add("hidden");
+$("cOk").onclick = async () => {
+  if (!pending) return;
+  const p = pending; pending = null;
+  $("cOk").disabled = true; busy(true);
+  try{
+    const res = await call("post", p);
+    if (p.type === "login") store.set("att_last_" + S.user.username, JSON.stringify({ sm:p.data.sm, loc:$("fLoc").value, cp:p.data.cp }));
+    else { LOGOUT_IDS.forEach(id => $(id).value = ""); $("oHour").value = ""; $("oMin").value = ""; $("oAp").value = "AM"; }
+    $("lHour").value = ""; $("lMin").value = ""; $("lAp").value = "AM";
+    S = res.state;
+    $("c2Title").textContent = (p.type === "login" ? "Login" : "Logout") + " saved";
+    $("c2Msg").textContent = res.message;
+    $("c2Wa").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(res.message);
+    $("cStep1").classList.add("hidden"); $("cStep2").classList.remove("hidden");
+    refresh();
+  }catch(err){
+    $("confirm").classList.add("hidden");
+    if (err.message !== "SESSION_EXPIRED"){ popup("Not posted", err.message); refreshFromServer(); }
+  }
+  $("cOk").disabled = false; busy(false);
+};
+$("c2Copy").onclick = async () => {
+  try{ await navigator.clipboard.writeText($("c2Msg").textContent); toast("Message copied"); }
+  catch(e){ toast("Copy blocked – long-press the message to copy"); }
+};
+async function refreshFromServer(){ try{ S = await call("me"); refresh(); }catch(e){} }
+
+function renderHistory(){
+  const list = $("histList");
+  if (!S.history.length){ list.innerHTML = "<li>No entries yet.</li>"; return; }
+  list.innerHTML = S.history.map(h => {
+    const out = h.logout ? esc(h.logout) : (h.date < S.today.date ? '<span class="miss">missed</span>' : "pending");
+    return "<li>" + msgDate(h.date) + " · Login " + (esc(h.login) || "—") + " · Logout " + out + "</li>";
+  }).join("");
+}
+setInterval(() => { if (S && !$("callerView").classList.contains("hidden")) refresh(); }, 30000);
+
+/* ---- caller: missed logout requests ---- */
+fill($("rqHour"), Array.from({length:12}, (_, i) => String(i+1)), "", "Hour");
+fill($("rqMin"),  Array.from({length:60}, (_, i) => pad(i)), "", "Min");
+const RQ_IDS = ["rqTotal","rqConnect","rqLead","rqVisitToday","rqVisitTom","rqBooking","rqWtd","rqReason"];
+function canRequest(){ return (S && S.requestable || []).filter(d => !d.pending); }
+const reqCls = { "Pending":"warn", "Approved":"done", "Rejected":"bad" };
+function renderRequests(){
+  if (!S) return;
+  const can = canRequest();
+  $("reqOpen").classList.toggle("hidden", !can.length);
+  const list = S.requests || [];
+  $("reqSection").classList.toggle("hidden", !can.length && !list.length);
+  $("reqList").innerHTML = list.map(r => "<li>" + msgDate(r.date) + " · Logout " + esc(r.logout) + ' · <span class="pill ' + (reqCls[r.status]||"") + '">' + esc(r.status) + "</span>" +
+    (r.note ? " · " + esc(r.note) : "") + "</li>").join("") || "<li>No requests yet.</li>";
+}
+function openRequest(){
+  const can = canRequest();
+  if (!can.length){ popup("Nothing to request", "You have no missed logouts in the last 30 days, or a request is already waiting."); return; }
+  $("rqDate").innerHTML = can.map(d => '<option value="'+d.date+'">'+msgDate(d.date)+" (login "+esc(d.login)+")</option>").join("");
+  $("rqHour").value = ""; $("rqMin").value = ""; $("rqAp").value = "PM";
+  RQ_IDS.forEach(id => $(id).value = "");
+  $("rqErr").textContent = "";
+  $("reqModal").classList.remove("hidden");
+}
+$("reqOpen").onclick = openRequest;
+$("rqSend").onclick = async () => {
+  $("rqErr").textContent = "";
+  const names = { rqTotal:"Total calls", rqConnect:"Connect calls", rqLead:"Lead of the day", rqVisitToday:"Site visit done",
+    rqVisitTom:"Tomorrow site visit", rqBooking:"Booking", rqWtd:"Site visit confirmed WTD", rqReason:"Reason" };
+  if (!$("rqHour").value || !$("rqMin").value){ $("rqErr").textContent = "Please choose the logout time."; return; }
+  const empty = RQ_IDS.filter(id => !v(id)).map(id => names[id]);
+  if (empty.length){ $("rqErr").textContent = "Please fill: " + empty.join(", ") + " (put 0 if none)."; return; }
+  if (Number(v("rqConnect")) > Number(v("rqTotal"))){ $("rqErr").textContent = "Connect calls cannot be more than Total calls."; return; }
+  busy(true);
+  try{
+    const res = await call("requestLogout", { data: { date: $("rqDate").value, hour: $("rqHour").value, min: $("rqMin").value, ap: $("rqAp").value,
+      total: v("rqTotal"), connect: v("rqConnect"), lead: v("rqLead"), visitToday: v("rqVisitToday"), visitTom: v("rqVisitTom"),
+      booking: v("rqBooking"), wtd: v("rqWtd"), reason: v("rqReason") } });
+    S = res.state; refresh();
+    $("reqModal").classList.add("hidden");
+    popup("Request sent", "Your admin will check it. You will see Approved or Rejected here.", "📨");
+  }catch(err){ if (err.message !== "SESSION_EXPIRED") $("rqErr").textContent = err.message; }
+  busy(false);
+};
+
+/* =====================================================
+   ADMIN
+   ===================================================== */
+let A = null;          // admin data
+let R = null;          // report
+
+function startAdmin(st){
+  $("adminName").textContent = st.user.name;
+  loadAdmin().then(() => { $("rDate").value = A.today; loadReport(); });
+}
+async function loadAdmin(){
+  busy(true);
+  try{ A = await call("adminData"); renderAdmin(); }catch(e){ if (e.message !== "SESSION_EXPIRED") popup("Error", e.message); }
+  busy(false);
+}
+document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-atab]").forEach(x => x.classList.toggle("on", x === b));
+  ["report","reports","attendance","callers","lists","requests","transfers","billing"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
+  setPageHead(b.dataset.atab);
+  if (b.dataset.atab === "requests") loadRequests();
+  if (b.dataset.atab === "billing") loadBilling();
+  if (b.dataset.atab === "report") loadReport();
+  if (b.dataset.atab === "reports" && !PR) setRange("month");
+  if (b.dataset.atab === "attendance" && !AR) setARange("month");
+});
+
+const PAGE_HEAD = {
+  report:     ["Today", "Who is in, who is late and who has not posted — live from your Google Sheet"],
+  reports:    ["Reports", "Calls, connects, leads and visits over any period you choose"],
+  attendance: ["Attendance", "Present, absent and late, day by day"],
+  callers:    ["Callers", "Add, edit and upload the people who post attendance"],
+  lists:      ["Settings", "Branches, sales managers, locations, CP firms and the daily timings"],
+  requests:   ["Requests", "Missed-logout requests waiting for your approval"],
+  transfers:  ["Branch history", "Every branch change, who made it and when"],
+  billing:    ["Billing", "Your plan, what is due and the payments received"],
+};
+function setPageHead(tab){
+  const h = PAGE_HEAD[tab] || PAGE_HEAD.report;
+  $("pgTitle").textContent = h[0];
+  $("pgSub").textContent = h[1];
+}
+
+function renderSidebar(){
+  const callers = (A.users || []).filter(u => u.role === "caller" && u.active !== "no").length;
+  $("navCallers").textContent = callers || "";
+  // a branch manager has no Settings, no Billing and no branch history
+  const owner = A.isOwner !== false;
+  ["lists", "billing", "transfers"].forEach(t => {
+    const b = document.querySelector('[data-atab="' + t + '"]');
+    if (b) b.classList.toggle("hidden", !owner);
+  });
+  document.querySelectorAll(".side .grp").forEach(g => {
+    if (g.textContent.trim().toLowerCase() === "account") g.classList.toggle("hidden", !owner);
+  });
+  $("cIssue").classList.toggle("hidden", !owner);
+  $("cBulk").classList.toggle("hidden", !owner);
+  const badge = $("navScope");
+  badge.classList.toggle("hidden", owner);
+  if (!owner) badge.querySelector("b").textContent = (A.scope || []).join(", ") || "—";
+  $("cAdd").textContent = owner ? "+ Add caller" : "+ Add caller to " + ((A.scope || [])[0] || "my branch");
+  const nm = (A.user && A.user.name) || "Admin";
+  $("navAv").textContent = nm.trim().charAt(0) || "A";
+  if (A.user && A.user.name) $("adminName").textContent = A.user.name;
+  if (B && B.plan){
+    $("navPlanName").textContent = B.plan + " plan";
+    $("navPlanSub").textContent = B.billable + " caller" + (B.billable === 1 ? "" : "s") + " · " + rupee(B.amount);
+    const left = B.daysLeft, span = B.months * 30;
+    $("navPlanBar").style.width = (left > 0 ? Math.max(4, Math.min(100, Math.round(left / span * 100))) : 0) + "%";
+    $("navPlanFoot").textContent = B.paidTill
+      ? (left >= 0 ? "Paid till " + niceDate(B.paidTill) + " · " + left + " days left" : niceDate(B.paidTill) + " · " + Math.abs(left) + " days overdue")
+      : "No payment recorded yet";
+  } else {
+    $("navPlanName").textContent = callers + " active caller" + (callers === 1 ? "" : "s");
+    $("navPlanSub").textContent = (A.branches || []).length + " branch" + ((A.branches || []).length === 1 ? "" : "es");
+    $("navPlanBar").style.width = "0";
+    $("navPlanFoot").textContent = owner ? "Open Billing for the plan" : "Other branches are not shown";
+  }
+}
+$("navSearch").oninput = () => {
+  const q = v("navSearch");
+  if (!q) return;
+  const tab = document.querySelector('[data-atab="callers"]');
+  if (!tab.classList.contains("on")) tab.click();
+  $("cSearch").value = q;
+  renderCallers();
+};
+
+function renderAdmin(){
+  fill($("rBranch"), A.branches, $("rBranch").value, "All branches");
+  fill($("cBranch"), A.branches, $("cBranch").value, A.branches.length > 1 ? "All branches" : "All");
+  fill($("pBranch"), A.branches, $("pBranch").value, "All branches");
+  fill($("atBranch"), A.branches, $("atBranch").value, "All branches");
+  renderCallers();
+  $("lBranches").value = A.branches.join("\n");
+  $("lSms").value = A.sms.join("\n");
+  $("lLocs").value = A.locations.join("\n");
+  $("lCps").value = (A.cpFirms || []).join("\n");
+  $("lRemind").value = A.reminderAt;
+  $("lLate").value = A.lateAfter;
+  $("lOff").value = A.weeklyOff;
+  $("tBody").innerHTML = A.transfers.length ? A.transfers.map(t =>
+    "<tr><td>"+esc(t.changedOn)+"</td><td>"+esc(t.name)+"</td><td>"+esc(t.from||"—")+"</td><td>"+esc(t.to)+"</td><td>"+esc(niceDate(t.effective))+"</td><td>"+esc(t.by)+"</td></tr>"
+  ).join("") : '<tr><td colspan="6" style="color:var(--muted)">No branch changes yet.</td></tr>';
+  setReqBadge(A.pendingRequests || 0);
+  renderSidebar();
+  setPageHead((document.querySelector('[data-atab].on') || {}).dataset ? document.querySelector('[data-atab].on').dataset.atab : 'report');
+}
+
+/* ---- attendance report ---- */
+$("rDate").onchange = loadReport;
+$("rBranch").onchange = renderReport;
+async function loadReport(){
+  if (!A) return;
+  busy(true);
+  try{ R = await call("report", { date: $("rDate").value || A.today }); renderReport(); }
+  catch(e){ if (e.message !== "SESSION_EXPIRED") popup("Error", e.message); }
+  busy(false);
+}
+function statusOf(r){
+  if (!r.login) return R.isOff ? ["Weekly off",""] : R.isToday ? ["Not logged in","warn"] : ["Absent","bad"];
+  if (!r.logout){
+    const [h,m] = R.reminderAt.split(":").map(Number);
+    if (!R.isToday || r.missed) return ["Logout missed","bad"];
+    return R.serverMinutes >= h*60+m ? ["Logout pending","bad"] : ["Working","done"];
+  }
+  return ["Done","done"];
+}
+function reportRows(){ const b = $("rBranch").value; return R.rows.filter(r => !b || r.branch === b); }
+function renderReport(){
+  if (!R) return;
+  const rows = reportRows();
+  const cnt = k => rows.filter(r => statusOf(r)[0] === k).length;
+  const logged = rows.filter(r => r.login).length;
+  $("rSummary").innerHTML = [
+    ["Callers", rows.length], ["Logged in", logged], ["Logged out", rows.filter(r => r.logout).length],
+    [R.isOff ? "Weekly off" : "Not logged in", rows.length - logged], ["Logout pending", cnt("Logout pending") + cnt("Logout missed")]
+  ].map(s => '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+  $("rBody").innerHTML = rows.length ? rows.map(r => {
+    const s = statusOf(r);
+    return "<tr><td>"+esc(r.name)+"</td><td>"+esc(r.branch)+"</td><td>"+esc(r.sm||"—")+"</td><td>"+esc(r.login||"—")+
+      "</td><td>"+esc(r.logout||"—")+"</td><td>"+(r.total ? esc(r.total)+" ("+esc(r.connect)+")" : "—")+"</td><td>"+(r.booking !== "" && r.booking != null ? esc(r.booking) : "—")+
+      '</td><td><span class="pill '+s[1]+'">'+s[0]+"</span></td></tr>";
+  }).join("") : '<tr><td colspan="8" style="color:var(--muted)">No active callers. Add them in the Callers tab.</td></tr>';
+}
+$("rRemind").onclick = () => {
+  if (!R) return;
+  const pend = reportRows().filter(r => r.login && !r.logout);
+  if (!pend.length){ popup("Nobody pending", "Everyone who logged in has posted the logout.", "✅"); return; }
+  const msg = "⏰ Kindly post the logout\n\n" + pend.map((r,i) => (i+1) + ". " + r.name).join("\n") +
+    "\n\nDate: " + msgDate(R.date);
+  const a = document.createElement("a");
+  a.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+  a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ---- missed logout requests ---- */
+let RQ = null, curReq = null;
+function setReqBadge(n){ $("reqBadge").textContent = n; $("reqBadge").classList.toggle("hidden", !n); }
+async function loadRequests(){
+  busy(true);
+  try{ RQ = await call("adminRequests"); renderRequestsAdmin(); }
+  catch(e){ if (e.message !== "SESSION_EXPIRED") popup("Error", e.message); }
+  busy(false);
+}
+function renderRequestsAdmin(){
+  setReqBadge(RQ.pending.length);
+  $("qPending").innerHTML = RQ.pending.map(r => "<tr><td>"+esc(r.requestedOn)+"</td><td>"+esc(r.name)+"</td><td>"+esc(r.branch)+"</td><td>"+msgDate(r.date)+
+    "</td><td>"+esc(r.login)+"</td><td><b>"+esc(r.logout)+'</b></td><td class="num">'+esc(r.total)+" ("+esc(r.connect)+')</td><td class="num">'+esc(r.booking)+
+    '</td><td style="white-space:normal;min-width:160px">'+esc(r.reason)+'</td><td><button class="small" data-review="'+esc(r.id)+'">Review</button></td></tr>').join("") ||
+    '<tr><td colspan="10" style="color:var(--muted)">No requests waiting.</td></tr>';
+  $("qDone").innerHTML = RQ.decided.map(r => "<tr><td>"+msgDate(r.date)+"</td><td>"+esc(r.name)+"</td><td>"+esc(r.logout)+'</td><td><span class="pill '+(reqCls[r.status]||"")+'">'+esc(r.status)+
+    "</span></td><td>"+esc(r.decidedOn)+"</td><td>"+esc(r.decidedBy)+"</td><td>"+(esc(r.note)||"—")+"</td></tr>").join("") ||
+    '<tr><td colspan="7" style="color:var(--muted)">Nothing decided yet.</td></tr>';
+  document.querySelectorAll("[data-review]").forEach(b => b.onclick = () => openDecision(b.dataset.review));
+}
+function openDecision(id){
+  curReq = RQ.pending.find(r => r.id === id); if (!curReq) return;
+  const r = curReq;
+  $("dcTitle").textContent = r.name + " – " + msgDate(r.date);
+  $("dcInfo").textContent = "Branch: " + r.branch + "\nLogin: " + r.login + "\nLogout asked: " + r.logout +
+    "\nTotal calls: " + r.total + "   Connect: " + r.connect + "\nLead: " + r.lead + "   Site visit done: " + r.visitToday +
+    "\nTomorrow site visit: " + r.visitTom + "   Booking: " + r.booking + "\nSite visit confirmed WTD: " + r.wtd +
+    "\n\nReason: " + r.reason + "\nRequested on: " + r.requestedOn;
+  $("dcNote").value = ""; $("dcErr").textContent = "";
+  $("decModal").classList.remove("hidden");
+}
+async function decide(approve){
+  if (!curReq) return;
+  busy(true);
+  try{
+    RQ = await call("decideRequest", { id: curReq.id, approve, note: v("dcNote") });
+    renderRequestsAdmin(); $("decModal").classList.add("hidden");
+    toast(approve ? "Approved – Logout added to attendance" : "Request rejected");
+  }catch(e){ if (e.message !== "SESSION_EXPIRED") $("dcErr").textContent = e.message; }
+  busy(false);
+}
+$("dcApprove").onclick = () => decide(true);
+$("dcReject").onclick = () => decide(false);
+
+/* ---- period reports ---- */
+let PR = null;
+function keyOf(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function setRange(r){
+  const t = A.today, [y, m] = t.split("-").map(Number);
+  let from = t, to = t;
+  if (r === "7"){ const d = new Date(y, m-1, Number(t.slice(8))); d.setDate(d.getDate()-6); from = keyOf(d); }
+  if (r === "month") from = t.slice(0, 8) + "01";
+  if (r === "lastmonth"){ from = keyOf(new Date(y, m-2, 1)); to = keyOf(new Date(y, m-1, 0)); }
+  $("pFrom").value = from; $("pTo").value = to;
+  loadPeriod();
+}
+document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => setRange(b.dataset.range));
+$("pLoad").onclick = loadPeriod;
+$("pBranch").onchange = renderPeriod;
+
+$("pSort").onchange = renderPeriod;
+$("pSearch").oninput = renderPeriod;
+async function loadPeriod(){
+  busy(true);
+  try{ PR = await call("periodReport", { from: $("pFrom").value, to: $("pTo").value }); renderPeriod(); }
+  catch(e){ if (e.message !== "SESSION_EXPIRED") popup("Report", e.message); }
+  busy(false);
+}
+const pct = x => x == null ? "—" : x + "%";
+const bar = x => x == null ? "" : '<span class="bar"><i class="'+(x < 75 ? "low" : "")+'" style="width:'+x+'%"></i></span>';
+const n0 = x => x ? Number(x).toLocaleString("en-IN") : "0";
+function renderPeriod(){
+  if (!PR) return;
+  $("pOut").classList.remove("hidden");
+  const b = $("pBranch").value;
+  const emps = PR.employees.filter(e => !b || e.branch === b);
+  const brs = PR.branches.filter(x => !b || x.branch === b);
+  const sum = k => emps.reduce((t, e) => t + e[k], 0);
+  const pr = sum("present"), ab = sum("absent"), tot = sum("total"), con = sum("connect");
+  $("pSummary").innerHTML = [
+    ["Callers", emps.filter(e => e.active === "yes").length],
+    ["Attendance", pr + ab ? Math.round(pr*100/(pr+ab)) + "%" : "—"],
+    ["Absent days", ab], ["Late logins", sum("late")], ["Logout missed", sum("missed")],
+    ["Total calls", n0(tot)], ["Connect", n0(con) + (tot ? " (" + Math.round(con*100/tot) + "%)" : "")],
+    ["Leads", n0(sum("lead"))], ["Site visits", n0(sum("visits"))], ["Bookings", n0(sum("booking"))]
+  ].map(s => '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+  $("pRules").textContent = niceDate(PR.from) + " to " + niceDate(PR.to) + " · Late = login after " + PR.lateAfter +
+    " · Weekly off: " + (PR.weeklyOff === "None" ? "none" : PR.weeklyOff) + " (not counted as absent) · Days before a caller's joining date are not counted.";
+
+  $("pBranches").innerHTML = brs.map(x => "<tr><td>"+esc(x.branch)+'</td><td class="num">'+x.callers+'</td><td class="num">'+x.present+
+    '</td><td class="num">'+x.absent+'</td><td class="num">'+pct(x.attPct)+bar(x.attPct)+'</td><td class="num">'+x.late+'</td><td class="num">'+x.missed+
+    '</td><td class="num">'+n0(x.total)+'</td><td class="num">'+n0(x.connect)+(x.connectPct!=null?" ("+x.connectPct+"%)":"")+
+    '</td><td class="num">'+n0(x.lead)+'</td><td class="num">'+n0(x.visits)+'</td><td class="num">'+n0(x.booking)+"</td></tr>").join("") ||
+    '<tr><td colspan="12" style="color:var(--muted)">No branches.</td></tr>';
+
+  const top = (k, label, fmt) => {
+    const list = emps.filter(e => e[k] != null && e[k] > 0).sort((a, c) => c[k] - a[k]).slice(0, 3);
+    return '<div class="top3"><h3>'+label+'</h3>' + (list.length ? "<ol>" + list.map(e =>
+      "<li>"+esc(e.name)+" <span>"+fmt(e)+"</span></li>").join("") + "</ol>" : '<span class="hint">No data yet</span>') + "</div>";
+  };
+  $("pTops").innerHTML = top("connect", "Most connect calls", e => n0(e.connect)) + top("visits", "Most site visits", e => n0(e.visits)) +
+    top("lead", "Most leads", e => n0(e.lead)) + top("booking", "Most bookings", e => n0(e.booking)) +
+    top("attPct", "Best attendance", e => e.attPct + "% (" + e.present + " days)");
+
+  const q = v("pSearch").toLowerCase(), k = $("pSort").value;
+  const list = emps.filter(e => !q || e.name.toLowerCase().includes(q)).sort((a, c) =>
+    k === "name" ? a.name.localeCompare(c.name) :
+    k === "attPct" ? (a.attPct == null ? 999 : a.attPct) - (c.attPct == null ? 999 : c.attPct) : c[k] - a[k]);
+  $("pEmps").innerHTML = list.map(e => '<tr class="click" data-emp="'+esc(e.username)+'"><td>'+esc(e.name)+(e.active!=="yes"?' <span class="pill bad">Inactive</span>':"")+
+    "</td><td>"+esc(e.branch)+'</td><td class="num">'+e.present+'</td><td class="num">'+e.absent+'</td><td class="num">'+pct(e.attPct)+bar(e.attPct)+
+    '</td><td class="num">'+e.late+'</td><td class="num">'+e.missed+"</td><td>"+(e.avgLogin||"—")+
+    '</td><td class="num">'+n0(e.total)+'</td><td class="num">'+n0(e.connect)+(e.connectPct!=null?" ("+e.connectPct+"%)":"")+
+    '</td><td class="num">'+n0(e.lead)+'</td><td class="num">'+n0(e.visits)+'</td><td class="num">'+n0(e.booking)+"</td></tr>").join("") ||
+    '<tr><td colspan="13" style="color:var(--muted)">No callers for this filter.</td></tr>';
+  document.querySelectorAll("[data-emp]").forEach(r => r.onclick = () => openEmp(r.dataset.emp));
+}
+/* ---- Attendance tab (separate attendance reports) ---- */
+let AR = null;
+function setARange(r){
+  const t = A.today, [y, m] = t.split("-").map(Number);
+  let from = t, to = t;
+  if (r === "7"){ const d = new Date(y, m-1, Number(t.slice(8))); d.setDate(d.getDate()-6); from = keyOf(d); }
+  if (r === "month") from = t.slice(0, 8) + "01";
+  if (r === "lastmonth"){ from = keyOf(new Date(y, m-2, 1)); to = keyOf(new Date(y, m-1, 0)); }
+  $("atFrom").value = from; $("atTo").value = to;
+  loadAttendance();
+}
+async function loadAttendance(){
+  busy(true);
+  try{ AR = await call("periodReport", { from: $("atFrom").value, to: $("atTo").value }); aDay = AR.to; renderAttendance(); }
+  catch(e){ if (e.message !== "SESSION_EXPIRED") popup("Attendance report", e.message); }
+  busy(false);
+}
+function renderAttendance(){ if (!AR) return; $("pAlt").classList.remove("hidden"); renderAlt($("atType").value); }
+document.querySelectorAll("[data-arange]").forEach(b => b.onclick = () => setARange(b.dataset.arange));
+$("atLoad").onclick = loadAttendance;
+$("atType").onchange = renderAttendance;
+$("atBranch").onchange = renderAttendance;
+$("atExcel").onclick = async () => {
+  if (!AR){ popup("No report yet", "Choose the dates and press Show report first."); return; }
+  busy(true);
+  try{ await altExcel($("atType").value); toast("Excel report downloaded"); }catch(e){ popup("Download failed", e.message); }
+  busy(false);
+};
+const REG_CODE = { "Present":"P", "Working":"P", "Late":"L", "Logout missed":"M", "Absent":"A", "Weekly off":"WO" };
+let aDay = "";
+function periodDays(){ const out = []; for (let d = AR.from; d <= AR.to; ){ out.push(d); const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + 1); d = t.toISOString().slice(0, 10); } return out; }
+function altEmps(){
+  const b = $("atBranch").value;
+  return AR.employees.filter(e => !b || e.branch === b).slice().sort((a, c) => a.branch.localeCompare(c.branch) || a.name.localeCompare(c.name));
+}
+function mins12(t){ const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(String(t||"").trim()); if (!m) return null; let h = Number(m[1]) % 12; if (/pm/i.test(m[3])) h += 12; return h * 60 + Number(m[2]); }
+function isLateDay(d){ const lp = String(AR.lateAfter||"10:00").split(":"), lm = mins12(d.login); return lm !== null && lm > Number(lp[0]) * 60 + Number(lp[1]); }
+const dayMap = e => { const m = {}; e.daily.forEach(d => m[d.date] = d); return m; };
+const stats = a => a.map(s => '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+function altData(type){
+  const emps = altEmps(), days = periodDays(), sum = k => emps.reduce((t, e) => t + e[k], 0);
+  if (type === "register"){
+    const head = ["Caller", "Branch", ...days.map(d => Number(d.slice(8)) + " " + DAYN(d)), "Present", "Late", "Missed", "Absent", "Off"];
+    const rows = emps.map(e => {
+      const m = dayMap(e), codes = days.map(d => !m[d] ? "" : (m[d].status === "Working" && isLateDay(m[d]) ? "L" : (REG_CODE[m[d].status] || "")));
+      const cnt = c => codes.filter(x => x === c).length;
+      return { e, codes, cells: [e.name, e.branch, ...codes, cnt("P") + cnt("L") + cnt("M"), cnt("L"), cnt("M"), cnt("A"), cnt("WO")] };
+    });
+    return { title: "Attendance register", head, rows, days,
+      summary: [["Callers", emps.length], ["Present days", sum("present")], ["Late", sum("late")], ["Logout missed", sum("missed")], ["Absent days", sum("absent")]] };
+  }
+  if (type === "daily"){
+    if (!aDay || aDay < AR.from || aDay > AR.to) aDay = AR.to;
+    const head = ["Caller", "Branch", "SM", "Login", "Logout", "Hours", "Calls", "Connect", "Bookings", "Status"];
+    const rows = emps.map(e => { const d = dayMap(e)[aDay]; return d ? { e, d, cells: [e.name, e.branch, d.sm, d.login, d.logout, d.hours, numOr(d.total), numOr(d.connect), numOr(d.booking), d.status] } : null; }).filter(Boolean);
+    const c = st => rows.filter(r => st.includes(r.d.status)).length;
+    return { title: "Attendance on " + niceDate(aDay), head, rows,
+      summary: [["Present", c(["Present","Late","Working","Logout missed"]) + " of " + rows.filter(r => r.d.status !== "Weekly off" && r.d.status !== "Before start").length],
+                ["Late", rows.filter(r => r.d.login && isLateDay(r.d)).length], ["Absent", c(["Absent"])], ["Not logged in", c(["Not logged in"])],
+                ["Logout pending", c(["Working"])], ["Logout missed", c(["Logout missed"])]] };
+  }
+  if (type === "late"){
+    const head = ["Caller", "Branch", "Late days", "Late dates", "Logout missed", "Missed dates", "Avg login"];
+    const rows = emps.filter(e => e.late || e.missed).sort((a, c) => (c.late + c.missed) - (a.late + a.missed) || a.name.localeCompare(c.name)).map(e => {
+      const dl = e.daily.filter(d => d.login && isLateDay(d)).map(d => niceDate(d.date).slice(0, 5)).reverse().join(", ");
+      const dm = e.daily.filter(d => d.status === "Logout missed").map(d => niceDate(d.date).slice(0, 5)).reverse().join(", ");
+      return { e, cells: [e.name, e.branch, e.late, dl, e.missed, dm, e.avgLogin || ""] };
+    });
+    const pend = (A && A.pendingRequests) || 0;
+    return { title: "Late logins and missed logouts", head, rows,
+      summary: [["Late logins", sum("late")], ["Missed logouts", sum("missed")], ["Callers with issues", rows.length], ["Pending logout requests", pend]] };
+  }
+  // performance
+  const head = ["Caller", "Branch", "Days worked", "Total calls", "Connect calls", "Connect %", "Calls per day", "Leads", "Site visits", "Bookings"];
+  const rows = emps.slice().sort((a, c) => c.connect - a.connect || c.total - a.total).map(e => {
+    const worked = e.daily.filter(d => d.logout).length;
+    return { e, cells: [e.name, e.branch, worked, e.total, e.connect, e.total ? e.connect / e.total : "", worked ? Math.round(e.total / worked) : "", e.lead, e.visits, e.booking] };
+  });
+  const tot = sum("total"), con = sum("connect");
+  return { title: "Caller performance", head, rows, pctCol: 5,
+    summary: [["Total calls", n0(tot)], ["Connect %", tot ? Math.round(con * 100 / tot) + "%" : "—"], ["Leads", n0(sum("lead"))], ["Site visits", n0(sum("visits"))], ["Bookings", n0(sum("booking"))]] };
+}
+function DAYN(d){ return ["Su","Mo","Tu","We","Th","Fr","Sa"][new Date(d + "T00:00:00Z").getUTCDay()]; }
+function renderAlt(type){
+  const D = altData(type);
+  $("aSummary").innerHTML = stats(D.summary);
+  $("aRules").textContent = niceDate(AR.from) + " to " + niceDate(AR.to) + ($("atBranch").value ? " · " + $("atBranch").value : " · All branches") +
+    " · Late = login after " + AR.lateAfter + " · Weekly off: " + AR.weeklyOff;
+  $("aTitle").textContent = D.title;
+  $("aTools").innerHTML = (type === "daily" ? '<select id="aDay">' + periodDays().reverse().map(d => '<option value="'+d+'"'+(d===aDay?" selected":"")+'>'+niceDate(d)+" ("+DAYN(d)+")</option>").join("") + "</select>" : "") +
+    '<button type="button" class="small ghost" id="aCopy">Copy table</button>';
+  if ($("aDay")) $("aDay").onchange = () => { aDay = $("aDay").value; renderAlt(type); };
+  $("aCopy").onclick = async () => {
+    const text = [...$("aTable").querySelectorAll("tr")].map(r => [...r.children].map(c => c.innerText.trim()).join("\t")).join("\n");
+    try{ await navigator.clipboard.writeText(text); toast("Table copied – paste into Excel or Google Sheets"); } catch(e){ toast("Copy blocked by the browser"); }
+  };
+  const t = $("aTable"); t.className = type === "register" ? "reg" : "";
+  const isNum = i => type === "register" ? i >= 2 : (type === "daily" ? (i >= 6 && i <= 8) : (type === "late" ? (i === 2 || i === 4) : i >= 2));
+  t.innerHTML = "<thead><tr>" + D.head.map((h, i) => '<th class="'+(i===0&&type==="register"?"nm":"")+(isNum(i)&&type!=="register"?" num":"")+'">'+esc(h)+"</th>").join("") + "</tr></thead><tbody>" +
+    (D.rows.length ? D.rows.map(r => '<tr class="click" data-emp="'+esc(r.e.username)+'">' + r.cells.map((c, i) => {
+      if (type === "register" && i >= 2 && i < 2 + D.days.length) return "<td>" + (c ? '<span class="rc '+c+'">'+c+"</span>" : '<span class="rc X">·</span>') + "</td>";
+      if (type === "register" && i === 0) return '<td class="nm">' + esc(c) + "</td>";
+      if (type === "daily" && i === 9) return '<td><span class="pill '+(statusCls[c]||"")+'">'+esc(c)+"</span></td>";
+      if (i === D.pctCol) return '<td class="num">' + (c === "" ? "—" : Math.round(c * 100) + "%") + "</td>";
+      const val = (c === "" || c == null) ? "—" : (typeof c === "number" ? n0(c) : esc(c));
+      return '<td class="'+(isNum(i)&&type!=="register"?"num":"")+'"'+(type==="late"&&(i===3||i===5)?' style="white-space:normal;min-width:140px"':"")+">" + val + "</td>";
+    }).join("") + "</tr>").join("")
+    : '<tr><td colspan="'+D.head.length+'" style="color:var(--muted)">'+(type==="late"?"No late logins or missed logouts in this period.":"No data for this filter.")+"</td></tr>") + "</tbody>";
+  t.querySelectorAll("[data-emp]").forEach(r => r.onclick = () => openEmp(r.dataset.emp, AR));
+  $("aLegend").innerHTML = type === "register" ? [["P","Present"],["L","Late"],["M","Logout missed"],["A","Absent"],["WO","Weekly off"]].map(x => '<span><span class="rc '+x[0]+'">'+x[0]+"</span> "+x[1]+"</span>").join("") +
+    '<span><span class="rc X">·</span> Not counted (before joining or start)</span><span>Tap a caller for day-by-day details.</span>' : '<span>Tap a caller for day-by-day details.</span>';
+}
+async function altExcel(type){
+  const XLSX = await loadXLSX(), D = altData(type), b = $("atBranch").value;
+  const rows = [D.head, ...D.rows.map(r => r.cells.map(c => typeof c === "number" ? c : (c == null ? "" : String(c))))];
+  const widths = D.head.map((h, i) => i === 0 ? 22 : i === 1 ? 24 : type === "register" && i < 2 + D.days.length ? 6 : type === "late" && (i === 3 || i === 5) ? 40 : Math.max(10, h.length + 2));
+  const wb = XLSX.utils.book_new();
+  const ws = sheetFrom(XLSX, rows, widths, D.pctCol != null ? [D.pctCol] : []);
+  XLSX.utils.book_append_sheet(wb, ws, D.title.slice(0, 31).replace(/[\\\/\?\*\[\]:]/g, "-"));
+  const label = { register:"Attendance_Register", daily:"Daily_Attendance", late:"Late_and_Missed_Logout", perf:"Caller_Performance" }[type];
+  const range = type === "daily" ? niceDate(aDay) : niceDate(AR.from) + "_to_" + niceDate(AR.to);
+  XLSX.writeFile(wb, label + "_" + range + (b ? "_" + b.replace(/[^A-Za-z0-9]+/g, "_") : "") + ".xlsx");
+}
+const statusCls = { "Present":"done", "Late":"warn", "Logout missed":"bad", "Absent":"bad", "Weekly off":"", "Working":"done", "Not logged in":"warn", "Before start":"" };
+function openEmp(username, src){
+  const e = (src || PR).employees.find(x => x.username === username); if (!e) return;
+  $("eName").textContent = e.name;
+  $("eInfo").textContent = [e.branch, e.phone, e.joining ? "Joined " + niceDate(e.joining) : "", "Login ID: " + e.username].filter(Boolean).join(" · ");
+  $("eStats").innerHTML = [["Present", e.present], ["Absent", e.absent], ["Attendance", pct(e.attPct)], ["Late", e.late],
+    ["Logout missed", e.missed], ["Avg login", e.avgLogin || "—"],
+    ["Calls", n0(e.total)], ["Connect", n0(e.connect) + (e.connectPct!=null ? " ("+e.connectPct+"%)" : "")], ["Leads", n0(e.lead)], ["Site visits", n0(e.visits)], ["Bookings", n0(e.booking)]]
+    .map(s => '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+  $("eDays").innerHTML = e.daily.map(d => "<tr><td>"+niceDate(d.date)+"</td><td>"+d.day+'</td><td><span class="pill '+(statusCls[d.status]||"")+'">'+d.status+
+    "</span></td><td>"+(esc(d.login)||"—")+"</td><td>"+(esc(d.logout)||"—")+"</td><td>"+(d.hours||"—")+"</td><td>"+(esc(d.sm)||"—")+
+    '</td><td class="num">'+(esc(d.total)||"—")+'</td><td class="num">'+(esc(d.connect)||"—")+'</td><td class="num">'+(esc(d.lead)||"—")+
+    '</td><td class="num">'+(esc(d.visits)||"—")+'</td><td class="num">'+(esc(d.booking)||"—")+"</td></tr>").join("") || '<tr><td colspan="12" style="color:var(--muted)">No days in this period.</td></tr>';
+  $("empModal").classList.remove("hidden");
+}
+// copy any table as tab-separated text (pastes neatly into Excel / Google Sheets)
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  const t = $(b.dataset.copy);
+  const text = [...t.querySelectorAll("tr")].map(r => [...r.children].map(c => c.innerText.trim()).join("\t")).join("\n");
+  try{ await navigator.clipboard.writeText(text); toast("Table copied – paste into Excel or Google Sheets"); }
+  catch(e){ toast("Copy blocked by the browser"); }
+});
+
+/* ---- Excel download ---- */
+function loadXLSX(){
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    sc.onload = () => resolve(window.XLSX);
+    sc.onerror = () => reject(new Error("Could not load the Excel tool. Check the internet connection."));
+    document.head.appendChild(sc);
+  });
+}
+const numOr = x => (x === "" || x == null || isNaN(Number(x))) ? (x || "") : Number(x);
+function sheetFrom(XLSX, rows, widths, pctCols){
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws["!cols"] = widths.map(w => ({ wch: w }));
+  (pctCols || []).forEach(c => {
+    for (let r = 1; r < rows.length; r++){
+      const ref = XLSX.utils.encode_cell({ r, c });
+      if (ws[ref] && typeof ws[ref].v === "number") ws[ref].z = "0%";
+    }
+  });
+  return ws;
+}
+$("pExcel").onclick = async () => {
+  if (!PR){ popup("No report yet", "Choose the dates and press Show report first."); return; }
+  busy(true);
+  try{
+    const XLSX = await loadXLSX();
+    const b = $("pBranch").value;
+    const emps = PR.employees.filter(e => !b || e.branch === b);
+    const brs = PR.branches.filter(x => !b || x.branch === b);
+    const sum = k => emps.reduce((t, e) => t + e[k], 0);
+    const pr = sum("present"), ab = sum("absent"), tot = sum("total"), con = sum("connect");
+    const frac = (a, d) => d ? a / d : "";
+    const wb = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX, [
+      ["Team Attendance report"],
+      ["From", niceDate(PR.from)], ["To", niceDate(PR.to)], ["Branch", b || "All branches"],
+      ["Late after", PR.lateAfter], ["Weekly off", PR.weeklyOff], [],
+      ["Measure", "Value"],
+      ["Callers", emps.filter(e => e.active === "yes").length],
+      ["Present days", pr], ["Absent days", ab], ["Attendance %", frac(pr, pr + ab)],
+      ["Late logins", sum("late")], ["Logout missed", sum("missed")],
+      ["Total calls", tot], ["Connect calls", con], ["Connect %", frac(con, tot)],
+      ["Leads", sum("lead")], ["Site visits", sum("visits")], ["Bookings", sum("booking")],
+    ], [22, 22]), "Summary");
+    // percentage formats on the summary
+    const s0 = wb.Sheets["Summary"]; ["B12", "B17"].forEach(r => { if (s0[r] && typeof s0[r].v === "number") s0[r].z = "0%"; });
+
+    XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX, [
+      ["Branch", "Callers", "Present days", "Absent days", "Attendance %", "Late logins", "Logout missed", "Total calls", "Connect calls", "Connect %", "Leads", "Site visits", "Bookings"],
+      ...brs.map(x => [x.branch, x.callers, x.present, x.absent, frac(x.present, x.present + x.absent), x.late, x.missed, x.total, x.connect, frac(x.connect, x.total), x.lead, x.visits, x.booking])
+    ], [30, 9, 12, 12, 13, 11, 13, 11, 13, 10, 8, 10, 10], [4, 9]), "Branch Summary");
+
+    XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX, [
+      ["Employee ID", "Caller", "Phone", "Branch", "Joining date", "Status", "Present", "Absent", "Attendance %", "Late logins", "Logout missed", "Avg login", "Total calls", "Connect calls", "Connect %", "Leads", "Site visits", "Bookings"],
+      ...emps.slice().sort((a, c) => a.branch.localeCompare(c.branch) || a.name.localeCompare(c.name)).map(e =>
+        [e.username, e.name, e.phone || "", e.branch, niceDate(e.joining), e.active === "yes" ? "Active" : "Inactive", e.present, e.absent,
+         frac(e.present, e.present + e.absent), e.late, e.missed, e.avgLogin || "", e.total, e.connect, frac(e.connect, e.total), e.lead, e.visits, e.booking])
+    ], [22, 22, 16, 28, 13, 9, 8, 8, 13, 11, 13, 10, 11, 13, 10, 7, 10, 10], [8, 14]), "Employee Attendance");
+
+    const daily = [["Date", "Day", "Employee ID", "Caller", "Branch", "Status", "Login", "Logout", "Hours", "SM", "Total calls", "Connect calls", "Leads", "Site visits", "Bookings"]];
+    emps.forEach(e => e.daily.slice().reverse().forEach(d => daily.push([niceDate(d.date), d.day, e.username, e.name, e.branch, d.status,
+      d.login, d.logout, d.hours, d.sm, numOr(d.total), numOr(d.connect), numOr(d.lead), numOr(d.visits), numOr(d.booking)])));
+    daily.splice(1, daily.length, ...daily.slice(1).sort((a, c) => a[0].split("-").reverse().join("").localeCompare(c[0].split("-").reverse().join("")) || a[3].localeCompare(c[3])));
+    XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX, daily, [12, 6, 22, 22, 28, 14, 10, 10, 9, 18, 11, 13, 7, 10, 10]), "Daily Details");
+
+    const name = "Attendance_Report_" + niceDate(PR.from) + "_to_" + niceDate(PR.to) + (b ? "_" + b.replace(/[^A-Za-z0-9]+/g, "_") : "") + ".xlsx";
+    XLSX.writeFile(wb, name);
+    toast("Excel report downloaded");
+  }catch(e){ popup("Download failed", e.message); }
+  busy(false);
+};
+
+/* ---- callers ---- */
+$("cSearch").oninput = renderCallers;
+$("cBranch").onchange = renderCallers;
+function renderCallers(){
+  const q = v("cSearch").toLowerCase(), b = $("cBranch").value;
+  const list = A.users.filter(u => (!b || u.branch === b) &&
+    (!q || u.name.toLowerCase().includes(q) || u.username.includes(q) || (u.phone||"").includes(q)));
+  // admins and branch managers first, then the callers
+  const rank = u => u.role === "admin" ? 0 : u.role === "branch" ? 1 : 2;
+  list.sort((x, y) => rank(x) - rank(y));
+  $("cBody").innerHTML = list.length ? list.map(u =>
+    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td>"+esc(u.name)+"</td><td>"+esc(u.phone||"—")+"</td><td>"+esc(u.username)+
+    "</td><td>"+(u.password ? '<span class="pw">'+esc(u.password)+"</span>" : '<span class="muted">not set</span>')+
+    "</td><td>"+esc(branchText(u))+"</td><td>"+esc(niceDate(u.joining)||"—")+
+    "</td><td>"+roleTag(u.role)+'</td><td><span class="pill '+(u.active==="yes"?"done":"bad")+'">'+
+    (u.active==="yes"?"Active":"Inactive")+'</span></td><td><div class="acts">'+
+    '<button class="small ghost" data-edit="'+esc(u.username)+'">Edit</button>'+
+    (A.isOwner ? '<button class="small ghost" data-pw="'+esc(u.username)+'">Password</button>' : "")+
+    (u.role==="caller" && A.isOwner ? '<button class="small" data-move="'+esc(u.username)+'">Change branch</button>' : "")+
+    "</div></td></tr>"
+  ).join("") : '<tr><td colspan="9" style="color:var(--muted)">No callers found.</td></tr>';
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openUser(b.dataset.edit));
+  document.querySelectorAll("[data-move]").forEach(b => b.onclick = () => openTransfer(b.dataset.move));
+  document.querySelectorAll("[data-pw]").forEach(b => b.onclick = () => openPw(b.dataset.pw));
+  CLIST = list;
+}
+let CLIST = [];
+function roleTag(r){
+  if (r === "admin") return '<span class="tag admin">Admin</span>';
+  if (r === "branch") return '<span class="tag mgr">Branch manager</span>';
+  return "Caller";
+}
+function branchText(u){
+  if (u.role === "branch") return (u.branches && u.branches.length ? u.branches : [u.branch]).filter(Boolean).join(", ") || "—";
+  return u.branch || "—";
+}
+function callerSheetRows(list){
+  return [["First name", "Last name", "Phone", "Login ID", "Password", "Branch", "Joining date", "SM", "CP firm",
+           "Location", "PAN", "Aadhaar", "Role", "Status", "Added on"],
+    ...list.map(u => {
+      const parts = String(u.name || "").replace(/\s+/g, " ").trim().split(" ");
+      const first = u.first || parts[0] || "";
+      const last = (u.last != null && String(u.last).trim()) ? String(u.last).trim() : parts.slice(1).join(" ");
+      return [first, last, String(u.phone || "").replace(/\D/g, "").slice(-10), u.username || "", u.password || "", u.branch || "",
+        niceDate(u.joining) || "", u.sm || "", u.cp || "", u.loc || "", u.pan || "",
+        String(u.aadhaar || "").replace(/^'/, ""), u.role === "admin" ? "Admin" : "Caller",
+        u.active === "no" ? "Inactive" : "Active", String(u.created || "").slice(0, 10)];
+    })];
+}
+async function downloadCallers(list, tag){
+  if (!list.length) return toast("No callers to download");
+  busy(true);
+  try{
+    const XLSX = await loadXLSX();
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX,
+      callerSheetRows(list), [16, 16, 14, 20, 12, 24, 14, 18, 16, 18, 13, 16, 9, 10, 12], []), "Callers");
+    XLSX.writeFile(wb, "Caller_list_" + niceDate(A.today) + (tag || "") + ".xlsx");
+    toast(list.length + " caller" + (list.length === 1 ? "" : "s") + " downloaded");
+  }catch(e){ popup("Download failed", e.message); }
+  busy(false);
+}
+$("cDown").onclick = () => {
+  const b = $("cBranch").value;
+  downloadCallers(CLIST.length ? CLIST : (A.users || []), b ? "_" + b.replace(/[^A-Za-z0-9]+/g, "_") : "");
+};
+
+let editing = null;
+$("cAdd").onclick = () => openUser(null);
+function openUser(username){
+  editing = username ? A.users.find(u => u.username === username) : null;
+  $("uTitle").textContent = editing ? "Edit " + editing.name : "Add caller";
+  const nm = editing ? editing.name.trim().split(/\s+/) : [];
+  $("uFirst").value = nm[0] || "";
+  $("uLast").value = nm.slice(1).join(" ");
+  $("uPhone").value = editing ? String(editing.phone || "").replace(/\D/g, "").slice(-10) : "";
+  $("uUser").value = editing ? editing.username : "";
+  $("uIdBox").classList.toggle("hidden", !editing);
+  $("uAutoNote").classList.toggle("hidden", !!editing);
+  fill($("uBranch"), A.branches, "", "Select branch");
+  fill($("uSm"), A.sms, editing ? (editing.sm || "") : "", "Select SM");
+  fill($("uCp"), A.cpFirms || [], editing ? (editing.cp || "") : "", "Select CP firm");
+  fill($("uLoc"), A.locations, editing ? (editing.loc || "") : "", "Select location");
+  $("uBranchBox").classList.toggle("hidden", !!editing);
+  $("uBranchNow").classList.toggle("hidden", !editing);
+  if (editing) $("uBranchNow").textContent = "Branch: " + (editing.branch || "—") + " (use “Change branch” to move)";
+  $("uJoin").value = editing ? editing.joining : "";
+  $("uJoin").max = A.today;
+  $("uPan").value = editing ? (editing.pan || "") : "";
+  $("uAadhaar").value = editing ? String(editing.aadhaar || "").replace(/\D/g, "") : "";
+  $("uIdBlock").open = !!(editing && (editing.pan || editing.aadhaar));
+  // only the main admin hands out admin and branch-manager logins
+  [...$("uRole").options].forEach(o => { if (o.value !== "caller") o.hidden = !A.isOwner; });
+  $("uRole").value = editing ? editing.role : "caller";
+  $("uActive").value = editing ? editing.active : "yes";
+  const held = editing ? (editing.branches && editing.branches.length ? editing.branches : (editing.role === "branch" ? [editing.branch] : [])) : [];
+  $("uManages").innerHTML = (A.allBranches || A.branches || []).map((b, i) =>
+    '<label><input type="checkbox" value="'+esc(b)+'"'+(held.indexOf(b) >= 0 ? " checked" : "")+"> "+esc(b)+"</label>").join("")
+    || '<p class="hint" style="text-align:left;margin:0">Add a branch under Settings first.</p>';
+  applyRole();
+  $("uTitle").textContent = editing ? "Edit " + editing.name : ($("uRole").value === "branch" ? "Add branch manager" : "Add caller");
+  $("uDelete").classList.toggle("hidden", !editing);
+  $("uErr").textContent = "";
+  $("userModal").classList.remove("hidden");
+}
+/* A caller needs a branch, SM, CP firm, location and joining date. A manager needs none of
+   those — just the branches they run — so the form changes with the role. */
+function applyRole(){
+  const r = $("uRole").value, caller = r === "caller";
+  $("uManagesBox").classList.toggle("hidden", r !== "branch");
+  $("uCallerBox").classList.toggle("hidden", !caller);
+  $("uBranchBox").classList.toggle("hidden", !caller || !!editing);
+  if (!editing) $("uTitle").textContent = caller ? "Add caller" : r === "branch" ? "Add branch manager" : "Add admin";
+  $("uDelete").textContent = caller ? "Delete this caller" : "Delete this login";
+}
+$("uRole").onchange = applyRole;
+$("userForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const user = { isNew: !editing, firstName: v("uFirst"), lastName: v("uLast"), phone: v("uPhone"), username: editing ? editing.username : "",
+    branch: $("uBranch").value, joining: $("uJoin").value, role: $("uRole").value, active: $("uActive").value,
+    branches: [...$("uManages").querySelectorAll("input:checked")].map(c => c.value),
+    pan: v("uPan"), aadhaar: v("uAadhaar"), sm: $("uSm").value, cp: $("uCp").value, loc: $("uLoc").value };
+  busy(true);
+  try{ const res = await call("saveUser", { user }); A = res || A; renderAdmin(); $("userModal").classList.add("hidden");
+       if (res && res.credentials) showCredentials(res.credentials); else toast("Saved"); }
+  catch(err){ $("uErr").textContent = err.message; }
+  busy(false);
+});
+
+/* Change anyone's password to one you choose, so you can read it out over the phone. */
+let pwFor = null;
+function openPw(username){
+  pwFor = A.users.find(u => u.username === username);
+  if (!pwFor) return;
+  $("pwWho").textContent = pwFor.name + " · Login ID " + pwFor.username;
+  $("pwNew").value = pwFor.password || "";
+  $("pwErr").textContent = "";
+  $("pwModal").classList.remove("hidden");
+  setTimeout(() => $("pwNew").focus(), 60);
+}
+$("pwForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const password = v("pwNew").trim();
+  if (password.length < 4) { $("pwErr").textContent = "A password needs at least 4 characters."; return; }
+  if (/\s/.test(password)) { $("pwErr").textContent = "A password cannot have spaces in it."; return; }
+  busy(true);
+  try{ const res = await call("setPassword", { username: pwFor.username, password });
+       A = res || A; renderAdmin(); $("pwModal").classList.add("hidden");
+       if (res && res.credentials) showCredentials(res.credentials); else toast("Password saved"); }
+  catch(err){ $("pwErr").textContent = err.message; }
+  busy(false);
+});
+
+let moving = null;
+function openTransfer(username){
+  moving = A.users.find(u => u.username === username);
+  $("trWho").textContent = moving.name + " is now in: " + (moving.branch || "—");
+  fill($("trBranch"), A.branches.filter(b => b !== moving.branch), "", "Select new branch");
+  $("trDate").value = A.today;
+  $("trErr").textContent = "";
+  $("trModal").classList.remove("hidden");
+}
+$("trSave").onclick = async () => {
+  busy(true);
+  try{ A = await call("transfer", { username: moving.username, branch: $("trBranch").value, effective: $("trDate").value });
+       renderAdmin(); $("trModal").classList.add("hidden"); toast(moving.name + " moved to " + $("trBranch").value); }
+  catch(err){ $("trErr").textContent = err.message; }
+  busy(false);
+};
+
+$("uPhone").addEventListener("input", () => { $("uPhone").value = $("uPhone").value.replace(/\D/g, "").slice(0, 10); });
+
+$("uReset").onclick = async () => {
+  if (!editing) return;
+  busy(true);
+  try{ A = await call("resetPassword", { username: editing.username }); renderAdmin();
+       $("userModal").classList.add("hidden"); if (A && A.credentials) showCredentials(A.credentials); }
+  catch(err){ $("uErr").textContent = err.message; }
+  busy(false);
+};
+function credText(c){
+  return "Hello " + c.name + ",\n\nYour login details for Team Attendance:\n" +
+    "Login ID: " + c.username + "\nPassword: " + c.password +
+    (A && A.appUrl ? "\nWebsite: " + A.appUrl : "") + "\n\nPlease do not share your password with anyone.";
+}
+function showCredentials(c){
+  $("crTitle").textContent = c.isNew ? "Caller added" : "New password created";
+  $("crName").textContent = c.name;
+  $("crBox").textContent = "Login ID:  " + c.username + "\nPassword:  " + c.password;
+  const digits = String(c.phone || "").replace(/\D/g, "").slice(-10);
+  $("crWa").href = "https://api.whatsapp.com/send?" + (digits ? "phone=91" + digits + "&" : "") + "text=" + encodeURIComponent(credText(c));
+  $("crWa").classList.toggle("hidden", !digits);
+  $("crCopy").dataset.text = credText(c);
+  $("credModal").classList.remove("hidden");
+}
+$("crCopy").onclick = async () => {
+  try{ await navigator.clipboard.writeText($("crCopy").dataset.text); toast("Login details copied"); }
+  catch(e){ toast("Copy blocked – long-press the details to copy"); }
+};
+$("crDone").onclick = () => $("credModal").classList.add("hidden");
+
+/* ---- upload a list of callers ---- */
+let BK = null;
+const bkPad = n => String(n).padStart(2, "0");
+const BKMON = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function bkMake(y, mo, d){
+  y = Number(y); mo = Number(mo); d = Number(d);
+  if (y < 100) y += 2000;
+  if (!(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31) || y < 1990 || y > 2100) return "";
+  return y + "-" + bkPad(mo) + "-" + bkPad(d);
+}
+function bkDate(v){                       // accepts 01-04-2026, 1/4/26, 2026-04-01, 01-Apr-2026, Excel numbers
+  const t = String(v == null ? "" : v).trim();
+  if (!t) return "";
+  let m;
+  if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(t))) return bkMake(m[1], m[2], m[3]);
+  if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/.exec(t))) return bkMake(m[3], m[2], m[1]);
+  if ((m = /^(\d{1,2})[-\/. ]([A-Za-z]{3,9})[-\/. ](\d{2,4})$/.exec(t))){
+    const mo = BKMON.indexOf(m[2].slice(0, 3).toLowerCase()) + 1;
+    return mo ? bkMake(m[3], mo, m[1]) : "";
+  }
+  if (/^\d{5}$/.test(t)){
+    const d = new Date(Date.UTC(1899, 11, 30) + Number(t) * 86400000);
+    return d.getUTCFullYear() + "-" + bkPad(d.getUTCMonth() + 1) + "-" + bkPad(d.getUTCDate());
+  }
+  return "";
+}
+function bkSplit(line){
+  if (line.indexOf("\t") >= 0) return line.split("\t");
+  if (line.indexOf(",") >= 0){
+    const out = []; let cur = "", q = false;
+    for (const ch of line){
+      if (ch === '"'){ q = !q; continue; }
+      if (ch === "," && !q){ out.push(cur); cur = ""; continue; }
+      cur += ch;
+    }
+    out.push(cur); return out;
+  }
+  return line.split(/\s{2,}/);
+}
+function bkRead(text){
+  const rows = text.split(/\r?\n/).map(l => l.replace(/\s+$/, "")).filter(l => l.trim()).map(bkSplit);
+  if (!rows.length) return [];
+  const h = (rows[0] || []).map(c => String(c).trim().toLowerCase());
+  const hit = re => h.findIndex(c => re.test(c));
+  let idx = { name: 0, first: -1, last: -1, phone: 1, branch: 2, join: 3, sm: 4, cp: 5, loc: 6, pan: -1, aadhaar: -1 }, body = rows;
+  if (h.some(c => /name|caller|employee/.test(c)) && h.some(c => /phone|mobile|contact|number/.test(c))){
+    idx = { name: hit(/^(full ?name|name|caller.*|employee.*)$/), first: hit(/first/), last: hit(/last|sur/),
+            phone: hit(/^(phone|mobile|contact|number|phone no\.?|mobile no\.?)$/) >= 0 ? hit(/^(phone|mobile|contact|number|phone no\.?|mobile no\.?)$/) : hit(/phone|mobile|number/),
+            branch: hit(/branch|project|site/), join: hit(/join|doj|date/),
+            pan: hit(/pan/), aadhaar: hit(/aadhaar|aadhar|adhar/),
+            sm: hit(/^sm\b|sm name|manager/), cp: hit(/cp/), loc: hit(/location|area|site(?!.*visit)/) };
+    if (idx.first >= 0 || idx.last >= 0) idx.name = -1;
+    body = rows.slice(1);
+  }
+  return body.map((r, i) => {
+    const g = j => (j >= 0 && r[j] != null) ? String(r[j]).trim() : "";
+    let first = g(idx.first), last = g(idx.last);
+    if (!first && !last){
+      const parts = g(idx.name).replace(/\s+/g, " ").trim().split(" ");
+      first = parts[0] || ""; last = parts.slice(1).join(" ");
+    }
+    return { no: i + 1, first, last, phone: g(idx.phone).replace(/\D/g, ""), branch: g(idx.branch), raw: g(idx.join),
+             pan: g(idx.pan), aadhaar: g(idx.aadhaar), sm: g(idx.sm), cp: g(idx.cp), loc: g(idx.loc) };
+  }).filter(r => r.first || r.last || r.phone);
+}
+function bkCheckRows(list){
+  const seen = {}, exist = {};
+  (A.users || []).forEach(u => { const d = String(u.phone || "").replace(/\D/g, "").slice(-10); if (d) exist[d] = u.name; });
+  return list.map(r => {
+    let phone = r.phone;
+    if (phone.length === 12 && phone.slice(0, 2) === "91") phone = phone.slice(2);
+    if (phone.length === 11 && phone[0] === "0") phone = phone.slice(1);
+    const joining = bkDate(r.raw);
+    const err = !r.first ? "Name missing"
+      : !r.last ? "Last name missing (first and last name needed)"
+      : !/^[6-9]\d{9}$/.test(phone) ? "Phone is not a 10-digit mobile number"
+      : !r.branch ? "Branch missing"
+      : !r.sm ? "SM missing"
+      : !r.cp ? "CP firm missing"
+      : !r.loc ? "Location missing"
+      : !r.raw ? "Joining date missing"
+      : !joining ? "Joining date not understood"
+      : exist[phone] ? "Already added as " + exist[phone]
+      : seen[phone] ? "Same phone twice in this list"
+      : "";
+    if (!err) seen[phone] = 1;
+    const known = (A.branches || []).some(b => b.toLowerCase() === r.branch.toLowerCase());
+    return { no: r.no, first: r.first, last: r.last, phone, branch: r.branch, joining, raw: r.raw, err,
+             pan: r.pan, aadhaar: r.aadhaar, sm: r.sm, cp: r.cp, loc: r.loc,
+             newBranch: !err && !!r.branch && !known };
+  });
+}
+const GCOLS = [["Name", 1], ["Phone", 1], ["Branch", 1], ["Joining date", 1], ["SM", 1], ["CP firm", 1], ["Location", 1], ["PAN", 0], ["Aadhaar", 0]];
+const GKEYS = ["name", "phone", "branch", "raw", "sm", "cp", "loc", "pan", "aadhaar"];
+$("gHead").innerHTML = '<th class="rn"></th>' + GCOLS.map(c => "<th>" + c[0] + (c[1] ? ' <span class="req">*</span>' : "") + "</th>").join("");
+function gAddRow(vals){
+  const n = $("gBody").children.length + 1, tr = document.createElement("tr");
+  tr.innerHTML = '<td class="rn">' + n + "</td>" + GCOLS.map((c, j) =>
+    '<td><input aria-label="' + c[0] + " row " + n + '" value="' + esc((vals && vals[j]) || "") + '"></td>').join("");
+  $("gBody").appendChild(tr);
+  return tr;
+}
+function gRows(){ return [...$("gBody").children]; }
+function gCount(){
+  const n = gRows().filter(r => [...r.querySelectorAll("input")].some(i => i.value.trim())).length;
+  $("gCount").textContent = n + " row" + (n === 1 ? "" : "s") + " filled";
+}
+function gReset(rows){
+  $("gBody").innerHTML = "";
+  (rows || []).forEach(r => gAddRow(r));
+  while ($("gBody").children.length < Math.max(8, (rows || []).length + 2)) gAddRow();
+  gCount();
+}
+function gText(){     // the grid as the tab-separated text the checker reads
+  const lines = [GCOLS.map(c => c[0]).join("\t")];
+  gRows().forEach(r => {
+    const cells = [...r.querySelectorAll("input")].map(i => i.value.trim());
+    if (cells.some(Boolean)) lines.push(cells.join("\t"));
+  });
+  return lines.length > 1 ? lines.join("\n") : "";
+}
+function gFill(text){  // a pasted block or a file, mapped onto the grid's columns
+  const list = bkRead(text);
+  gReset(list.map(r => GKEYS.map(k => k === "name" ? (r.first + " " + r.last).trim() : (r[k] || ""))));
+  return list.length;
+}
+$("gAdd").onclick = () => { gAddRow(); gCount(); };
+$("gClear").onclick = () => gReset([]);
+$("gBody").addEventListener("input", gCount);
+$("gBody").addEventListener("paste", e => {
+  const txt = (e.clipboardData || window.clipboardData).getData("text");
+  if (!txt || (txt.indexOf("\t") < 0 && txt.indexOf("\n") < 0)) return;   // a single value pastes normally
+  e.preventDefault();
+  const cell = e.target.closest("td"), row = cell.parentElement;
+  const c0 = [...row.children].indexOf(cell) - 1, r0 = gRows().indexOf(row);
+  txt.replace(/\r/g, "").split("\n").filter(l => l.trim()).forEach((line, li) => {
+    while ($("gBody").children.length < r0 + li + 1) gAddRow();
+    const inputs = $("gBody").children[r0 + li].querySelectorAll("input");
+    line.split("\t").forEach((v, ci) => { if (inputs[c0 + ci]) inputs[c0 + ci].value = v.trim(); });
+  });
+  gCount();
+});
+$("cBulk").onclick = () => {
+  BK = null; gReset([]); $("bkFile").value = ""; $("bkFileName").textContent = "No file chosen"; $("bkErr").textContent = ""; $("bkErr2").textContent = "";
+  $("bkStep1").classList.remove("hidden"); $("bkStep2").classList.add("hidden"); $("bkStep3").classList.add("hidden");
+  $("bulkModal").classList.remove("hidden");
+};
+$("bkBack").onclick = () => { $("bkStep2").classList.add("hidden"); $("bkStep1").classList.remove("hidden"); };
+$("bkClose").onclick = () => $("bulkModal").classList.add("hidden");
+$("bkSample").onclick = () => {
+  const b = (A.branches || [])[0] || "Branch name";
+  const sm = (A.sms || [])[0] || "SM name", cp = (A.cpFirms || [])[0] || "CP firm";
+  const lo = (A.locations || [])[0] || "On Site";
+  const csv = "Name,Phone,Branch,Joining date,SM,CP firm,Location,PAN,Aadhaar\n" +
+    "Vivek Jadhao,9876543210," + b + ",01-04-2026," + sm + "," + cp + "," + lo + ",ABCDE1234F,\n" +
+    "Priya Shah,9876501234," + b + ",15-04-2026," + sm + "," + cp + "," + lo + ",,\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "callers_sample.csv"; document.body.appendChild(a); a.click(); a.remove();
+};
+$("bkExport").onclick = () => downloadCallers((A.users || []).filter(u => u.role === "caller"), "");
+
+$("cIssue").onclick = async () => {
+  busy(true);
+  let n = 0;
+  try{ n = (await call("issuePasswords", { check: true })).count; }
+  catch(e){ busy(false); return popup("Could not check", e.message); }
+  busy(false);
+  if (!n) return popup("Nothing to do", "Every active caller already has a password showing in the sheet.", "✅");
+  $("isTitle").textContent = "Issue passwords to " + n + " caller" + (n === 1 ? "" : "s") + "?";
+  $("isInfo").textContent = "These are the active callers whose password is not in the sheet yet. " +
+    "Each one gets a brand new password, written into the Password column where you can read it. " +
+    "An Excel of the new logins downloads straight after, ready to send out.";
+  $("isErr").textContent = "";
+  $("issueModal").classList.remove("hidden");
+};
+$("isGo").onclick = async () => {
+  busy(true);
+  try{
+    const res = await call("issuePasswords", {});
+    A = res || A;
+    const issued = res.issued || [];
+    renderAdmin();
+    $("issueModal").classList.add("hidden");
+    await downloadIssued(issued);
+    popup("Done", issued.length + " password" + (issued.length === 1 ? " is" : "s are") +
+      " now in the Password column of the Employees sheet. The Excel that just downloaded has the same list, ready to send out.", "🔑");
+  }catch(e){ $("isErr").textContent = e.message; }
+  busy(false);
+};
+
+async function downloadIssued(list){
+  if (!list.length) return;
+  try{
+    const XLSX = await loadXLSX();
+    const rows = [["Name", "Login ID", "Password", "Phone", "Branch", "SM"],
+      ...list.map(u => [u.name, u.username, u.password, String(u.phone || ""), u.branch || "", u.sm || ""])];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX, rows, [22, 22, 12, 15, 24, 18], []), "New passwords");
+    XLSX.writeFile(wb, "New_passwords_" + niceDate(A.today) + ".xlsx");
+  }catch(e){ /* the sheet already has them, so a failed download is not fatal */ }
+}
+
+/* ================= Billing ================= */
+let B = null;
+const PLAN_MONTHS = { Monthly: 1, Quarterly: 3, Yearly: 12 };
+function rupee(n){ return "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN"); }
+async function loadBilling(){
+  busy(true);
+  try{ B = await call("billingData", {}); renderBilling(); }
+  catch(e){ popup("Could not load billing", e.message); }
+  busy(false);
+}
+function renderBilling(){
+  if (!B) return;
+  $("bPlanName").textContent = B.plan;
+  $("bPlanRate").textContent = rupee(B.rate) + " per caller per " + (B.months === 1 ? "month" : B.months + " months");
+  $("bCallers").textContent = B.billable;
+  $("bCallersSub").textContent = B.fixedCount
+    ? "set by you \u00b7 " + B.callers + " active now"
+    : (B.freeCallers ? B.callers + " active, " + B.freeCallers + " not charged" : "all active callers");
+  $("bAmount").textContent = rupee(B.amount);
+  $("bAmountSub").textContent = "works out to " + rupee(B.perMonth) + " a month";
+  $("bPaidTill").textContent = B.paidTill ? niceDate(B.paidTill) : "not paid yet";
+  $("bDaysLeft").textContent = B.paidTill
+    ? (B.daysLeft >= 0 ? B.daysLeft + " day" + (B.daysLeft === 1 ? "" : "s") + " left" : Math.abs(B.daysLeft) + " days overdue")
+    : "record the first payment below";
+  $("bCollected").textContent = rupee(B.collected);
+
+  const st = $("bStatus");
+  st.classList.remove("hidden", "warn", "bad", "ok");
+  if (B.neverPaid){ st.classList.add("warn"); st.textContent = "No payment recorded yet. The next period runs " + niceDate(B.nextFrom) + " to " + niceDate(B.nextTo) + " and comes to " + rupee(B.amount) + "."; }
+  else if (B.expired){ st.classList.add("bad"); st.textContent = "Subscription ended on " + niceDate(B.paidTill) + " — " + Math.abs(B.daysLeft) + " days ago. " + rupee(B.amount) + " is due for " + niceDate(B.nextFrom) + " to " + niceDate(B.nextTo) + "."; }
+  else if (B.daysLeft <= 7){ st.classList.add("warn"); st.textContent = "Renewal due in " + B.daysLeft + " day" + (B.daysLeft === 1 ? "" : "s") + ". " + rupee(B.amount) + " for " + niceDate(B.nextFrom) + " to " + niceDate(B.nextTo) + "."; }
+  else { st.classList.add("ok"); st.textContent = "Paid up to " + niceDate(B.paidTill) + ". Nothing due for another " + B.daysLeft + " days."; }
+
+  const base = B.rates.Monthly * 12;
+  $("bPlans").innerHTML = ["Monthly", "Quarterly", "Yearly"].map(name => {
+    const m = PLAN_MONTHS[name], r = B.rates[name], yearly = r * (12 / m);
+    const save = base > 0 ? Math.round((1 - yearly / base) * 100) : 0;
+    return '<div class="plan' + (name === B.plan ? " on" : "") + '" data-plan="' + name + '">' +
+      (save > 0 ? '<span class="save">save ' + save + "%</span>" : "") +
+      "<h3>" + name + "</h3>" +
+      '<div class="price">' + rupee(r) + '</div>' +
+      '<div class="per">per caller' + (m === 1 ? " a month" : " for " + m + " months") + "</div>" +
+      '<div class="tot">' + rupee(r * B.billable) + " for " + B.billable + " callers</div>" +
+      '<div class="per">' + rupee(Math.round(r * B.billable / m)) + " a month · " + rupee(yearly * B.billable) + " a year</div>" +
+      "</div>";
+  }).join("");
+  document.querySelectorAll("[data-plan]").forEach(el => el.onclick = () => saveBilling(el.dataset.plan));
+
+  $("bView").innerHTML = [
+    ["Monthly", rupee(B.rates.Monthly) + " / caller", B.plan === "Monthly"],
+    ["Quarterly", rupee(B.rates.Quarterly) + " / caller", B.plan === "Quarterly"],
+    ["Yearly", rupee(B.rates.Yearly) + " / caller", B.plan === "Yearly"],
+    ["Callers billed", B.fixedCount ? B.billable + " (fixed)" : B.billable + " (all active)", false],
+    ["Callers not charged", B.fixedCount ? "—" : String(B.freeCallers), false],
+    ["Bill to", B.billedTo || "—", false],
+    ["Bill from", B.billedBy || "—", false],
+    ["UPI for the invoice", B.upi || "—", false],
+    ["Recorded payments", String(B.payments.length), false],
+  ].map(r => '<div class="' + (r[2] ? "on" : "") + '"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>").join("");
+  $("bRateM").value = B.rates.Monthly; $("bRateQ").value = B.rates.Quarterly; $("bRateY").value = B.rates.Yearly;
+  $("bCount").value = B.billedCallers; $("bFree").value = B.freeCallers; $("bTo").value = B.billedTo; $("bBy").value = B.billedBy; $("bUpi").value = B.upi;
+
+  renderSidebar();
+  $("bPays").innerHTML = B.payments.length ? B.payments.map(p =>
+    "<tr><td>" + esc(niceDate(p.received)) + "</td><td>" + esc(niceDate(p.from)) + " – " + esc(niceDate(p.to)) +
+    "</td><td>" + esc(p.plan || "") + '</td><td class="num">' + esc(p.callers || "") + '</td><td class="num">' + rupee(p.rate) +
+    '</td><td class="num"><b>' + rupee(p.amount) + "</b></td><td>" + esc(p.mode || "") + "</td><td>" + esc(p.reference || "") +
+    "</td><td>" + esc(p.by || "") + "</td></tr>").join("")
+    : '<tr><td colspan="9" style="color:var(--muted)">No payments recorded yet.</td></tr>';
+}
+async function saveBilling(plan){
+  $("bErr").textContent = ""; busy(true);
+  try{
+    B = await call("saveBilling", { billing: {
+      plan: plan || B.plan, rateMonthly: v("bRateM"), rateQuarterly: v("bRateQ"), rateYearly: v("bRateY"),
+      freeCallers: v("bFree"), billedCallers: v("bCount"), billedTo: v("bTo"), billedBy: v("bBy"), upi: v("bUpi") } });
+    $("pyAmount").value = B.amount;
+    renderBilling(); toast("Saved");
+  }catch(e){ $("bErr").textContent = e.message; }
+  busy(false);
+}
+function bEditMode(on){
+  $("bForm").classList.toggle("hidden", !on);
+  $("bView").classList.toggle("hidden", on);
+  $("bEdit").classList.toggle("hidden", on);
+  $("bErr").textContent = "";
+}
+$("bEdit").onclick = () => bEditMode(true);
+$("bPlansPage").onclick = () => {
+  if (!B || !B.appUrl) return;
+  const url = B.appUrl + "?page=plans";
+  const w = window.open(url, "_blank");
+  if (!w) popup("Plans page", "Pop-ups are blocked. The page is at:\n\n" + url);
+};
+$("bCancel").onclick = () => { bEditMode(false); renderBilling(); };
+$("bSave").onclick = async () => { await saveBilling(null); bEditMode(false); };
+$("pyOpen").onclick = () => {
+  if (!B) return;
+  $("pyLead").textContent = "The " + B.plan.toLowerCase() + " plan for " + B.billable + " callers comes to " +
+    rupee(B.amount) + ", covering " + niceDate(B.nextFrom) + " to " + niceDate(B.nextTo) + ".";
+  $("pyAmount").value = B.amount;
+  $("pyDate").value = B.today;
+  $("pyFrom").value = B.nextFrom;
+  $("pyBy").value = B.billedTo;
+  $("pyRef").value = "";
+  $("pyErr").textContent = "";
+  $("payModal").classList.remove("hidden");
+};
+$("pySave").onclick = async () => {
+  $("pyErr").textContent = "";
+  if (!v("pyAmount")) { $("pyErr").textContent = "Please enter the amount received."; return; }
+  busy(true);
+  try{
+    B = await call("recordPayment", { payment: {
+      amount: v("pyAmount"), received: v("pyDate"), from: v("pyFrom"), plan: B.plan,
+      mode: v("pyMode"), reference: v("pyRef"), paidBy: v("pyBy") } });
+    $("payModal").classList.add("hidden");
+    renderBilling(); toast("Payment recorded — paid till " + niceDate(B.paidTill));
+  }catch(e){ $("pyErr").textContent = e.message; }
+  busy(false);
+};
+$("bInvoice").onclick = () => {
+  if (!B) return;
+  const from = v("pyFrom") || B.nextFrom, to = B.nextTo;
+  const no = "INV-" + from.replace(/-/g, "").slice(2) + "-" + B.billable;
+  const win = window.open("", "_blank");
+  if (!win) { popup("Pop-up blocked", "Please allow pop-ups for this site, then press the invoice button again."); return; }
+  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + no + '</title><style>' +
+    'body{font-family:Arial,Helvetica,sans-serif;color:#16201e;max-width:720px;margin:36px auto;padding:0 20px}' +
+    'h1{font-size:22px;margin:0 0 2px}.m{color:#6b7a76;font-size:13px}' +
+    '.bar{height:4px;background:#0b3f39;margin:14px 0 20px;border-radius:3px}' +
+    'table{width:100%;border-collapse:collapse;margin-top:18px}' +
+    'th,td{border-bottom:1px solid #e3e9e7;padding:10px 8px;text-align:left;font-size:14px}' +
+    'th{background:#f3f6f5;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#54635f}' +
+    '.num{text-align:right}.tot td{border-top:2px solid #0b3f39;border-bottom:none;font-weight:bold;font-size:16px}' +
+    '.two{display:flex;justify-content:space-between;gap:30px;margin-top:6px}' +
+    '@media print{body{margin:0}.noprint{display:none}}</style></head><body>' +
+    "<h1>" + esc(B.billedBy || "Team Attendance") + "</h1>" +
+    '<div class="m">Team Attendance — subscription invoice</div><div class="bar"></div>' +
+    '<div class="two"><div><div class="m">Billed to</div><b>' + esc(B.billedTo || "—") + "</b></div>" +
+    '<div style="text-align:right"><div class="m">Invoice no.</div><b>' + no + "</b>" +
+    '<div class="m" style="margin-top:6px">Date</div><b>' + niceDate(B.today) + "</b></div></div>" +
+    "<table><thead><tr><th>Description</th><th class='num'>Callers</th><th class='num'>Rate</th><th class='num'>Amount</th></tr></thead><tbody>" +
+    "<tr><td>Team Attendance subscription — " + B.plan.toLowerCase() + "<br><span class='m'>" + niceDate(from) + " to " + niceDate(to) + "</span></td>" +
+    "<td class='num'>" + B.billable + "</td><td class='num'>" + rupee(B.rate) + "</td><td class='num'>" + rupee(B.amount) + "</td></tr>" +
+    "<tr class='tot'><td colspan='3'>Total payable</td><td class='num'>" + rupee(B.amount) + "</td></tr>" +
+    "</tbody></table>" +
+    (B.upi ? '<p class="m" style="margin-top:22px">Pay by UPI to <b style="color:#16201e">' + esc(B.upi) + "</b></p>" : "") +
+    '<p class="m">' + B.billable + " callers × " + rupee(B.rate) + " · works out to " + rupee(B.perMonth) + " a month.</p>" +
+    '<p class="noprint" style="margin-top:26px"><button onclick="window.print()" style="padding:10px 18px;font-size:14px;background:#0b3f39;color:#fff;border:0;border-radius:8px;cursor:pointer">Print or save as PDF</button></p>' +
+    "</body></html>");
+  win.document.close();
+};
+$("bkFile").onchange = async () => {
+  const f = $("bkFile").files[0];
+  $("bkFileName").textContent = f ? f.name : "No file chosen";
+  if (!f) return;
+  $("bkErr").textContent = ""; busy(true);
+  try{
+    let text;
+    if (/\.csv$/i.test(f.name)) text = await f.text();
+    else {
+      const XLSX = await loadXLSX();
+      const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: "array", cellDates: true, dateNF: "yyyy-mm-dd" });
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, dateNF: "yyyy-mm-dd", blankrows: false, defval: "" });
+      text = aoa.map(r => r.map(c => String(c == null ? "" : c)).join("\t")).join("\n");
+    }
+    const n = gFill(text);
+    if (!n) { $("bkErr").textContent = "No rows found in that file."; return; }
+    bkCheck();
+  }catch(e){ $("bkErr").textContent = "Could not read the file: " + e.message; }
+  busy(false);
+};
+function bkCheck(){
+  $("bkErr").textContent = "";
+  const list = bkRead(gText());
+  if (!list.length){ $("bkErr").textContent = "No rows yet. Fill the grid, paste from Excel, or choose a file."; return; }
+  if (list.length > 300){ $("bkErr").textContent = "Too many rows at once (" + list.length + "). Please upload up to 300 at a time."; return; }
+  BK = bkCheckRows(list);
+  const ok = BK.filter(r => !r.err), bad = BK.filter(r => r.err);
+  const nb = [...new Set(ok.filter(r => r.newBranch).map(r => r.branch))];
+  $("bkStats").innerHTML = [["Rows in your list", BK.length], ["Ready to add", ok.length], ["Will be skipped", bad.length]]
+    .map(x => '<div class="stat"><b>' + x[1] + "</b><span>" + x[0] + "</span></div>").join("");
+  $("bkNewBr").classList.toggle("hidden", !nb.length);
+  if (nb.length) $("bkNewBr").innerHTML = "<b>New branch will be created</b>" + nb.map(esc).join(", ") +
+    " — not in your branch list yet. It will be added when you continue.";
+  const anySm = BK.some(r => r.sm || r.cp);
+  $("bkTable").innerHTML = "<thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Branch</th>" +
+    (anySm ? "<th>SM</th><th>CP firm</th>" : "") + "<th>Joining date</th><th>Status</th></tr></thead><tbody>" +
+    BK.map(r => '<tr class="bkrow ' + (r.err ? "bad" : "ok") + '"><td>' + r.no + "</td><td>" + esc((r.first + " " + r.last).trim() || "—") +
+      "</td><td>" + esc(r.phone || "—") + "</td><td>" + esc(r.branch || "—") + (r.newBranch ? " <b>(new)</b>" : "") + "</td>" +
+      (anySm ? "<td>" + (esc(r.sm) || "—") + "</td><td>" + (esc(r.cp) || "—") + "</td>" : "") +
+      "<td>" + (r.joining ? niceDate(r.joining) : esc(r.raw) || "—") + "</td><td>" + (r.err ? esc(r.err) : "Ready") + "</td></tr>").join("") +
+    "</tbody>";
+  $("bkAdd").disabled = !ok.length;
+  $("bkAdd").textContent = ok.length ? "Add " + ok.length + " caller" + (ok.length > 1 ? "s" : "") : "Nothing to add";
+  $("bkStep1").classList.add("hidden"); $("bkStep2").classList.remove("hidden");
+}
+$("bkCheck").onclick = bkCheck;
+$("bkAdd").onclick = async () => {
+  if (!BK) return;
+  const rows = BK.filter(r => !r.err).map(r => ({ no: r.no, first: r.first, last: r.last, phone: r.phone, branch: r.branch,
+    joining: r.joining, pan: r.pan, aadhaar: r.aadhaar, sm: r.sm, cp: r.cp, loc: r.loc }));
+  if (!rows.length) return;
+  $("bkErr2").textContent = ""; busy(true);
+  try{
+    A = await call("bulkAddUsers", { rows });
+    const b = A.bulk || { added: [], skipped: [] };
+    BK = null; renderAdmin();
+    $("bkDoneHead").textContent = b.added.length + " caller" + (b.added.length === 1 ? "" : "s") + " added";
+    $("bkCreds").innerHTML = "<thead><tr><th>Name</th><th>Branch</th><th>Login ID</th><th>Password</th><th></th></tr></thead><tbody>" +
+      b.added.map(c => {
+        const d = String(c.phone || "").replace(/\D/g, "").slice(-10);
+        return "<tr><td>" + esc(c.name) + "</td><td>" + esc(c.branch) + '</td><td class="mono">' + esc(c.username) +
+          '</td><td class="mono">' + esc(c.password) + "</td><td>" + (d ? '<a class="link" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=91' +
+          d + "&text=" + encodeURIComponent(credText(c)) + '">Send</a>' : "—") + "</td></tr>";
+      }).join("") + "</tbody>";
+    $("bkLeft").classList.toggle("hidden", !b.skipped.length);
+    if (b.skipped.length) $("bkLeft").innerHTML = "<b>" + b.skipped.length + " row" + (b.skipped.length === 1 ? "" : "s") +
+      " skipped</b>" + b.skipped.map(x => esc(x.name) + " – " + esc(x.reason)).join("<br>");
+    BKCREDS = b.added;
+    $("bkStep2").classList.add("hidden"); $("bkStep3").classList.remove("hidden");
+    toast(b.added.length + " callers added");
+  }catch(err){ $("bkErr2").textContent = err.message; }
+  busy(false);
+};
+let BKCREDS = [];
+$("bkCopyAll").onclick = async () => {
+  const text = BKCREDS.map(c => c.name + " | " + c.username + " | " + c.password).join("\n");
+  try{ await navigator.clipboard.writeText(text); toast("Login details copied"); }
+  catch(e){ toast("Copy blocked – use the Excel download"); }
+};
+$("bkXls").onclick = async () => {
+  busy(true);
+  try{
+    const XLSX = await loadXLSX();
+    const rows = [["Name", "Branch", "Joining date", "Phone", "Login ID", "Password"],
+      ...BKCREDS.map(c => [c.name, c.branch, niceDate(c.joining), c.phone, c.username, c.password])];
+    const wb = XLSX.book_new ? XLSX.book_new() : XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX, rows, [22, 24, 14, 16, 20, 12], []), "Logins");
+    XLSX.writeFile(wb, "Caller_logins_" + niceDate(A.today) + ".xlsx");
+    toast("Excel downloaded");
+  }catch(e){ popup("Download failed", e.message); }
+  busy(false);
+};
+
+/* ---- delete a caller ---- */
+let deleting = null;
+$("uDelete").onclick = async () => {
+  if (!editing) return;
+  busy(true);
+  try{
+    const d = await call("deleteUser", { username: editing.username, check: true });
+    deleting = d;
+    $("dlWho").textContent = d.name + (d.branch ? " · " + d.branch : "") + " (" + d.username + ")";
+    $("dlInfo").textContent = " The caller and the login ID are removed from the Employees sheet." +
+      (d.attendance ? " Their " + d.attendance + " attendance records stay in the sheet unless you tick the box below." : " They have no attendance records.") +
+      (d.requests ? " " + d.requests + " logout request(s) will also go." : "");
+    $("dlAtt").checked = false;
+    $("dlAttTxt").innerHTML = d.attendance ? "Also delete their <b>" + d.attendance + "</b> attendance records (login and logout history)" : "No attendance records to delete";
+    $("dlAtt").disabled = !d.attendance;
+    $("dlErr").textContent = "";
+    $("userModal").classList.add("hidden");
+    $("delModal").classList.remove("hidden");
+  }catch(err){ $("uErr").textContent = err.message; }
+  busy(false);
+};
+$("dlGo").onclick = async () => {
+  if (!deleting) return;
+  busy(true);
+  try{
+    A = await call("deleteUser", { username: deleting.username, withAttendance: $("dlAtt").checked });
+    const d = A.deleted || {};
+    renderAdmin(); $("delModal").classList.add("hidden");
+    popup("Caller deleted", d.name + " has been removed." +
+      (d.attendance ? " " + d.attendance + " attendance records were deleted too." : "") +
+      (d.kept ? " Their " + d.kept + " attendance records are still in the sheet." : ""), "🗑️");
+    deleting = null;
+  }catch(err){ $("dlErr").textContent = err.message; }
+  busy(false);
+};
+
+/* ---- lists ---- */
+
+$("lSave").onclick = async () => {
+  const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
+  $("lErr").textContent = "";
+  busy(true);
+  try{ A = await call("saveLists", { branches: lines("lBranches"), sms: lines("lSms"), locations: lines("lLocs"), cpFirms: lines("lCps"), reminderAt: v("lRemind"), lateAfter: v("lLate"), weeklyOff: $("lOff").value });
+       renderAdmin(); toast("Settings saved"); }
+  catch(err){ $("lErr").textContent = err.message; }
+  busy(false);
+};
+
+/* ================= calendar date picker =================
+   Our own calendar (the browser's built-in one is blocked inside the page frame).
+   The original <input type=date> keeps its id and value (yyyy-mm-dd) so the rest of the code works. */
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const cal = document.createElement("div");
+cal.className = "cal hidden";
+document.body.appendChild(cal);
+let calFor = null, calView = null;
+
+function makeDatePicker(inp){
+  const disp = document.createElement("input");
+  disp.type = "text"; disp.readOnly = true; disp.className = "datefield"; disp.placeholder = "Select date";
+  disp.id = inp.id + "_show";
+  const lab = document.querySelector('label[for="' + inp.id + '"]'); if (lab) lab.htmlFor = disp.id;
+  inp.type = "hidden"; inp.after(disp);
+  let val = "";
+  Object.defineProperty(inp, "value", { configurable: true,
+    get: () => val,
+    set: x => { val = x || ""; disp.value = val ? niceDate(val) : ""; } });
+  inp._disp = disp;
+  disp.addEventListener("click", e => { e.stopPropagation(); openCal(inp); });
+}
+function openCal(inp){
+  calFor = inp;
+  const base = inp.value ? inp.value.split("-").map(Number) : null;
+  const t = new Date();
+  calView = base ? { y: base[0], m: base[1] - 1 } : { y: t.getFullYear(), m: t.getMonth() };
+  drawCal();
+  cal.classList.remove("hidden");
+  const r = inp._disp.getBoundingClientRect(), w = Math.min(310, window.innerWidth - 16);
+  cal.style.width = w + "px";
+  cal.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+  const below = r.bottom + 6, h = cal.offsetHeight;
+  cal.style.top = (below + h < window.innerHeight ? below : Math.max(8, r.top - h - 6)) + "px";
+}
+function closeCal(){ cal.classList.add("hidden"); calFor = null; }
+function iso(y, m, d){ return y + "-" + pad(m + 1) + "-" + pad(d); }
+function drawCal(){
+  const { y, m } = calView, max = calFor.getAttribute("max") || "";
+  const first = (new Date(y, m, 1).getDay() + 6) % 7;            // Monday first
+  const days = new Date(y, m + 1, 0).getDate();
+  const t = new Date(), todayIso = iso(t.getFullYear(), t.getMonth(), t.getDate());
+  const years = []; for (let i = t.getFullYear() + 1; i >= t.getFullYear() - 30; i--) years.push(i);
+  let html = '<div class="cal-head"><button type="button" data-nav="-1">‹</button>' +
+    '<select data-cm>' + MONTHS.map((n, i) => '<option value="'+i+'"'+(i===m?" selected":"")+'>'+n+'</option>').join("") + '</select>' +
+    '<select data-cy>' + years.map(n => '<option'+(n===y?" selected":"")+'>'+n+'</option>').join("") + '</select>' +
+    '<button type="button" data-nav="1">›</button></div><div class="cal-grid">' +
+    ["Mo","Tu","We","Th","Fr","Sa","Su"].map(d => '<span class="cal-dow">'+d+'</span>').join("");
+  for (let i = 0; i < first; i++) html += "<span></span>";
+  for (let d = 1; d <= days; d++){
+    const k = iso(y, m, d), off = max && k > max;
+    html += '<button type="button" class="cal-day' + (k === calFor.value ? " sel" : "") + (k === todayIso ? " today" : "") +
+      '" data-day="' + k + '"' + (off ? " disabled" : "") + '>' + d + '</button>';
+  }
+  html += '</div><div class="cal-foot"><button type="button" data-today>Today</button><button type="button" data-close>Close</button></div>';
+  cal.innerHTML = html;
+}
+function pickDate(k){
+  const inp = calFor; inp.value = k; closeCal();
+  inp.dispatchEvent(new Event("change"));
+}
+cal.addEventListener("click", e => {
+  e.stopPropagation();
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.nav){ calView.m += Number(b.dataset.nav);
+    if (calView.m < 0){ calView.m = 11; calView.y--; } if (calView.m > 11){ calView.m = 0; calView.y++; } drawCal(); }
+  else if (b.dataset.day) pickDate(b.dataset.day);
+  else if ("today" in b.dataset){ const t = new Date(), k = iso(t.getFullYear(), t.getMonth(), t.getDate());
+    const max = calFor.getAttribute("max"); if (!max || k <= max) pickDate(k); }
+  else if ("close" in b.dataset) closeCal();
+});
+cal.addEventListener("change", e => {
+  if (e.target.matches("[data-cm]")) calView.m = Number(e.target.value);
+  if (e.target.matches("[data-cy]")) calView.y = Number(e.target.value);
+  drawCal();
+});
+document.addEventListener("click", () => { if (calFor) closeCal(); });
+window.addEventListener("resize", closeCal);
+document.querySelectorAll("input[type=date]").forEach(makeDatePicker);
+
+/* ================= public plans page ================= */
+const PL_MONTHS = { m: 1, q: 3, y: 12 };
+const PL_LABEL  = { m: "/mo", q: "/quarter", y: "/year" };
+const PL_TIERS  = [["Small team", 25], ["Growing team", 60], ["Your team", 0], ["Large team", 120]];
+const PL_LINES  = ["Every feature, no limits", "Any number of branches and SMs", "Unlimited reports and downloads"];
+let PL = null;
+
+function plRender(cycle){
+  const rate = PL.rates[cycle], months = PL_MONTHS[cycle], mine = PL.callers;
+  const tiers = PL_TIERS.map(t => [t[0], t[1] || mine, !t[1]]);
+  $("plGrid").innerHTML = tiers.map(t => {
+    const n = t[1], total = rate * n, perMonth = rate / months;
+    const save = PL.rates.m > 0 ? Math.round((1 - perMonth / PL.rates.m) * 100) : 0;
+    return '<div class="plcard' + (t[2] ? " pick" : "") + '">' +
+      (t[2] ? '<span class="pltag">Your plan</span>' : "") +
+      "<h2>" + esc(t[0]) + '</h2><p class="plseats">' + (t[2] ? n + " callers" : "Up to " + n + " callers") + "</p>" +
+      '<div class="plprice">' + rupee(total) + "<em>" + PL_LABEL[cycle] + "</em></div>" +
+      '<p class="plper">' + rupee(total / months) + " a month · " + rupee(total * (12 / months)) + " a year</p>" +
+      '<span class="plsave">' + (save > 0 ? "save " + save + "%" : "") + "</span>" +
+      '<p class="plrate">Works out to <b>' + rupee(perMonth) + " per caller a month</b></p>" +
+      "<ul>" + PL_LINES.map(l => "<li>" + l + "</li>").join("") + "</ul></div>";
+  }).join("");
+
+  $("plSeats").textContent = mine + " active caller" + (mine === 1 ? "" : "s");
+  $("plAmt").innerHTML = rupee(rate * mine) + '<span style="font-size:13px;font-weight:600;color:var(--muted)">' + PL_LABEL[cycle] + "</span>";
+  $("plRates").textContent = rupee(PL.rates.m) + " a month, " + rupee(PL.rates.q) + " a quarter or " + rupee(PL.rates.y) + " a year";
+  $("plYrHead").textContent = mine + " callers / year";
+  $("plCompare").innerHTML =
+    "<tr><td>Zoho People — Professional</td><td class='num'>₹100</td><td class='num'>" + rupee(100 * 12 * mine) + "</td></tr>" +
+    "<tr><td>greytHR — Growth</td><td class='num'>≈ ₹88</td><td class='num'>" + rupee(88 * 12 * mine) + "</td></tr>" +
+    "<tr class='us'><td>Team Attendance — annual</td><td class='num'>" + rupee(PL.rates.y / 12) + "</td><td class='num'>" + rupee(PL.rates.y * mine) + "</td></tr>";
+}
+function plStart(info){
+  PL = info;
+  setAuth(false);
+  ["signInView", "callerView", "adminView"].forEach(id => $(id).classList.add("hidden"));
+  const shell = document.querySelector(".auth-wrap");
+  if (shell) shell.classList.add("hidden");
+  $("plansView").classList.remove("hidden");
+  $("plToggle").addEventListener("click", e => {
+    const b = e.target.closest("button[data-cycle]");
+    if (!b) return;
+    [...$("plToggle").children].forEach(x => x.classList.toggle("on", x === b));
+    plRender(b.dataset.cycle);
+  });
+  plRender("m");
+}
+
+/* ================= start ================= */
+async function bootApp(){
+  if (!token) return;
+  busy(true);
+  try{ show(await call("me")); }catch(e){ signOut(); }
+  busy(false);
+}
+async function bootPlans(){
+  busy(true);
+  try{ plStart(await call("plansData", {})); }
+  catch(e){ popup("Could not load the plans page", e.message); }
+  busy(false);
+}
+(function(){
+  if (window.__BOOT && window.__BOOT.page === "plans") return plStart(window.__BOOT.plans);
+  var fromUrl = (location.search || "") + (location.hash || "") + (document.referrer || "");
+  if (HOSTED && google.script.url && google.script.url.getLocation){
+    google.script.url.getLocation(function(loc){
+      var page = loc && loc.parameter ? loc.parameter.page : "";
+      if (page === "plans") bootPlans(); else bootApp();
+    });
+  } else if (/[?&]page=plans/.test(fromUrl)) { bootPlans(); }
+  else { bootApp(); }
+})();
+</script>
+</body>
+</html>

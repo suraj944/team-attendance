@@ -58,6 +58,20 @@ function doGet(e) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+/* The same backend, reached over plain HTTP, so the page can also be hosted on GitHub Pages.
+   The browser posts { action, params } as text/plain (a simple request, so no preflight) and
+   gets back the same { ok, data } or { ok:false, error } that google.script.run returns. */
+function doPost(e) {
+  let out;
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    out = api(body.action, body.params || {});
+  } catch (err) {
+    out = { ok: false, error: (err && err.message) || 'Something went wrong. Please try again.' };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
 function appUrl_() {
   try { return String(ScriptApp.getService().getUrl() || ''); } catch (e) { return ''; }
 }
