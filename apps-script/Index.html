@@ -218,9 +218,9 @@
   .vhide{position:absolute;width:1px;height:1px;opacity:0}
   /* ================= admin shell ================= */
   :root{--nav:#1b2430;--nav-2:#263243;--nav-ink:#c3ccd8;--nav-dim:#8b97a6}
-  .shell{display:flex;align-items:stretch;width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;box-shadow:none;border-radius:0;min-height:100vh}
-  body.adminShell{padding:0;display:block;background:#f4f7f6;align-items:stretch}
-  .side{width:236px;flex:0 0 236px;background:var(--nav);color:var(--nav-ink);display:flex;flex-direction:column;padding:18px 0 14px;min-height:100vh}
+  .shell{display:flex;align-items:stretch;width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;box-shadow:none;border-radius:0;height:100vh;min-height:0}
+  body.adminShell{padding:0;display:block;background:#f4f7f6;align-items:stretch;height:100vh;overflow:hidden}
+  .side{width:236px;flex:0 0 236px;background:var(--nav);color:var(--nav-ink);display:flex;flex-direction:column;padding:18px 0 14px;height:100vh;min-height:0;overflow-y:auto}
   .side .brand{display:flex;align-items:center;gap:10px;padding:0 18px 20px;color:#fff;font-weight:700;font-size:16px;letter-spacing:-.01em}
   .side .brand i{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#3f5068,#222c3a);display:grid;place-items:center;flex:0 0 32px}
   .side .grp{padding:14px 18px 6px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--nav-dim)}
@@ -234,13 +234,14 @@
   .side .chip{margin-left:auto;background:#d93025;color:#fff;font-size:10.5px;font-weight:700;border-radius:20px;padding:1px 7px;min-width:19px;text-align:center}
   .side .pro{margin-left:auto;background:rgba(255,255,255,.14);color:#bcc8d6;font-size:10px;font-weight:700;border-radius:5px;padding:2px 6px}
   .side .nav button.on .pro{background:#eef2f6;color:#5c6b7a}
-  .side .plan{margin:auto 12px 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 14px}
+  .side .plan{margin:auto 12px 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 14px;flex:0 0 auto}
   .side .plan h4{margin:0 0 2px;font-size:12.5px;color:#fff;font-weight:650}
   .side .plan p{margin:0 0 9px;font-size:11.5px;color:var(--nav-dim)}
   .side .bar{height:5px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:5px}
   .side .bar i{display:block;height:100%;background:#5b8fb0;border-radius:4px}
-  .side .plan small{font-size:11px;color:var(--nav-dim)}
-  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .side .plan small{font-size:11px;color:var(--nav-dim);display:block;line-height:1.45}
+  .side .plan .bar{display:block;width:100%;margin:0 0 7px}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;min-height:0;overflow:hidden}
   .topbar{position:sticky;top:0;z-index:30;background:rgba(244,247,246,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
        padding:11px 24px;display:flex;align-items:center;gap:13px}
   .topbar .search{flex:1;max-width:400px;position:relative}
@@ -251,10 +252,13 @@
   .topbar .who b{color:var(--ink)}
   .topbar .link{margin:0;width:auto}
   .av{width:34px;height:34px;border-radius:50%;background:#166b5d;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 34px;text-transform:uppercase}
-  .page{padding:20px 24px 44px}
+  .page{padding:20px 24px 44px;flex:1;min-height:0;overflow-y:auto}
   @media (max-width:900px){
-    .shell{display:block;min-height:0}
-    .side{width:auto;flex:none;min-height:0;flex-direction:row;align-items:center;overflow-x:auto;padding:10px;gap:8px}
+    body.adminShell{height:auto;overflow:visible}
+    .shell{display:block;min-height:0;height:auto}
+    .main{height:auto;overflow:visible}
+    .page{overflow:visible}
+    .side{width:auto;flex:none;min-height:0;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px;gap:8px}
     .side .brand,.side .grp,.side .plan{display:none}
     .side .nav{flex-direction:row;padding:0;gap:6px}
     .side .nav button{white-space:nowrap;padding:8px 12px}
@@ -316,7 +320,26 @@
   .adminShell .datefield{padding-left:32px;background-position:10px center !important}
   .adminShell td button{padding:4px 10px;font-size:11.5px;width:auto;margin:0 2px 0 0}
   .adminShell td{white-space:nowrap}
-  .scopebadge{margin:0 10px 6px;padding:7px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:9px}
+  /* ---------- full-page loading screen ---------- */
+.boot{position:fixed;inset:0;z-index:70;background:var(--bg,#f4f7f6);overflow:auto;
+  display:flex;flex-direction:column;align-items:center;padding:9vh 20px 40px;text-align:center}
+.boot.hidden{display:none}
+.boot .bmk{width:46px;height:46px;border-radius:14px;background:var(--brand);display:grid;place-items:center;
+  margin-bottom:16px;box-shadow:0 8px 22px rgba(22,107,93,.28);animation:breathe 1.6s ease-in-out infinite}
+.boot .bmk svg{width:24px;height:24px}
+.boot h2{margin:0 0 4px;font-size:19px;font-weight:700}
+.boot .bt{color:var(--muted);min-height:22px;font-size:13.5px}
+.boot .bbar{height:6px;width:100%;max-width:320px;background:#e3e9e7;border-radius:6px;overflow:hidden;margin:18px 0 0;position:relative}
+.boot .bbar i{position:absolute;inset:0 auto 0 0;width:8%;background:var(--brand);border-radius:6px;transition:width .6s ease}
+.boot .bslow{margin-top:14px;font-size:12.5px;color:#9a6700;display:none;max-width:340px}
+.boot .bskel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-top:40px;width:100%;max-width:620px}
+.boot .bskel div{height:78px;border-radius:12px;background:linear-gradient(90deg,#e8ecea 25%,#f4f7f6 37%,#e8ecea 63%);
+  background-size:400% 100%;animation:shim 1.4s ease infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.9);opacity:.72}}
+@keyframes shim{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.boot .bmk,.boot .bskel div{animation:none}}
+.scopebadge{margin:0 10px 6px;padding:7px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:9px}
 .scopebadge span{display:block;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#8b97a6;font-weight:700}
 .scopebadge b{display:block;font-size:12.5px;color:#fff;font-weight:650;margin-top:1px}
 .adminShell td .pw{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f4f3;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11.5px;letter-spacing:.3px}
@@ -329,7 +352,7 @@
 .ticks label{display:flex;align-items:center;gap:9px;font-weight:500;font-size:13px;margin:0 0 7px;cursor:pointer}
 .ticks label:last-child{margin-bottom:0}
 .ticks input{width:15px;height:15px;accent-color:var(--brand);margin:0;padding:0}
-.adminShell .tablewrap{max-height:calc(100vh - 232px);overflow:auto}
+.adminShell .tablewrap{max-height:60vh;overflow:auto}
   .adminShell .tablewrap thead th{position:sticky;top:0;z-index:3;background:#f7f9f8;box-shadow:inset 0 -1px 0 var(--line)}
   /* ---- public plans page ---- */
   #plansView{width:100%}
@@ -458,6 +481,17 @@
 <body class="auth">
 
 <div class="loading hidden" id="loading">Please wait…</div>
+
+<!-- Full-page loading screen. It sits in the markup, not built by script, so it is on the
+     screen the instant the page opens and stays until the first answer comes back. -->
+<div class="boot" id="bootView" role="status" aria-live="polite">
+  <div class="bmk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+  <h2 id="bootTitle">Team Attendance</h2>
+  <div class="bt" id="bootTxt">Opening…</div>
+  <div class="bbar"><i id="bootBar"></i></div>
+  <div class="bslow" id="bootSlow">The server is a little slow right now — please keep this page open.</div>
+  <div class="bskel"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</div>
 
 <!-- ================= SIGN IN ================= -->
 <div class="auth-wrap">
@@ -1363,7 +1397,13 @@ $("signInForm").addEventListener("submit", async e => {
     const st = await call("login", { username: v("uname"), password: $("pwd").value });
     token = st.token; store.set("att_token", token);
     $("pwd").value = "";
+    busy(false);
+    showBoot("Welcome, " + String(st.user.name || "").trim().split(/\s+/)[0],
+      st.isAdmin ? ["Opening your panel…", "Loading your team…", "Getting today's attendance ready…", "Almost there…"]
+                 : ["Opening your day…", "Loading your attendance…", "Almost there…"]);
     show(st);
+    hideBoot();
+    return;
   }catch(err){ if (err.message !== "SESSION_EXPIRED") $("signInErr").textContent = err.message; }
   busy(false);
 });
@@ -1717,6 +1757,7 @@ document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
   if (b.dataset.atab === "report") loadReport();
   if (b.dataset.atab === "reports" && !PR) setRange("month");
   if (b.dataset.atab === "attendance" && !AR) setARange("month");
+  fitSoon();
 });
 
 const PAGE_HEAD = {
@@ -1734,6 +1775,21 @@ function setPageHead(tab){
   $("pgTitle").textContent = h[0];
   $("pgSub").textContent = h[1];
 }
+
+/* Give every table exactly the height that is left under it, so the window itself never
+   grows a second scrollbar. A guessed height is wrong the moment a tab has summary tiles. */
+function fitTables(){
+  if (!document.body.classList.contains("adminShell")) return;
+  if (window.innerWidth <= 760) return;            // on a phone the whole page scrolls instead
+  document.querySelectorAll("#adminView section:not(.hidden) .tablewrap").forEach(w => {
+    const top = w.getBoundingClientRect().top;
+    if (!top) return;
+    w.style.maxHeight = Math.max(200, Math.round(window.innerHeight - top - 22)) + "px";
+  });
+}
+let fitT = null;
+const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitTables, 60); };
+window.addEventListener("resize", fitSoon);
 
 function renderSidebar(){
   const callers = (A.users || []).filter(u => u.role === "caller" && u.active !== "no").length;
@@ -1781,6 +1837,7 @@ $("navSearch").oninput = () => {
 };
 
 function renderAdmin(){
+  fitSoon();
   fill($("rBranch"), A.branches, $("rBranch").value, "All branches");
   fill($("cBranch"), A.branches, $("cBranch").value, A.branches.length > 1 ? "All branches" : "All");
   fill($("pBranch"), A.branches, $("pBranch").value, "All branches");
@@ -1822,6 +1879,7 @@ function statusOf(r){
 }
 function reportRows(){ const b = $("rBranch").value; return R.rows.filter(r => !b || r.branch === b); }
 function renderReport(){
+  fitSoon();
   if (!R) return;
   const rows = reportRows();
   const cnt = k => rows.filter(r => statusOf(r)[0] === k).length;
@@ -2211,6 +2269,7 @@ function renderCallers(){
   document.querySelectorAll("[data-move]").forEach(b => b.onclick = () => openTransfer(b.dataset.move));
   document.querySelectorAll("[data-pw]").forEach(b => b.onclick = () => openPw(b.dataset.pw));
   CLIST = list;
+  fitSoon();
 }
 let CLIST = [];
 function roleTag(r){
@@ -3013,17 +3072,42 @@ function plStart(info){
 }
 
 /* ================= start ================= */
+/* The loading screen walks through its steps while the first answer is on its way, and
+   says so if the server takes a while. Nothing waits on it; it is only what you look at. */
+let bootTimer = null;
+function showBoot(title, steps){
+  clearInterval(bootTimer);
+  $("bootTitle").textContent = title;
+  $("bootTxt").textContent = steps[0];
+  $("bootBar").style.width = "8%";
+  $("bootSlow").style.display = "none";
+  $("bootView").classList.remove("hidden");
+  let i = 0, t0 = Date.now();
+  bootTimer = setInterval(() => {
+    if ($("bootView").classList.contains("hidden")) return clearInterval(bootTimer);
+    i = Math.min(i + 1, steps.length - 1);
+    $("bootTxt").textContent = steps[i];
+    $("bootBar").style.width = Math.min(92, 8 + i * 21) + "%";
+    if (Date.now() - t0 > 9000) $("bootSlow").style.display = "block";
+  }, 1400);
+}
+function hideBoot(){
+  clearInterval(bootTimer);
+  $("bootBar").style.width = "100%";
+  setTimeout(() => $("bootView").classList.add("hidden"), 180);
+}
+
 async function bootApp(){
-  if (!token) return;
-  busy(true);
+  if (!token){ hideBoot(); return; }
+  showBoot("Team Attendance", ["Checking your sign-in…", "Loading your team…", "Getting today's attendance ready…", "Almost there…"]);
   try{ show(await call("me")); }catch(e){ signOut(); }
-  busy(false);
+  hideBoot();
 }
 async function bootPlans(){
-  busy(true);
+  showBoot("Subscription plans", ["Opening…", "Getting the latest prices…", "Almost there…"]);
   try{ plStart(await call("plansData", {})); }
   catch(e){ popup("Could not load the plans page", e.message); }
-  busy(false);
+  hideBoot();
 }
 (function(){
   if (window.__BOOT && window.__BOOT.page === "plans") return plStart(window.__BOOT.plans);
@@ -3035,6 +3119,8 @@ async function bootPlans(){
     });
   } else if (/[?&]page=plans/.test(fromUrl)) { bootPlans(); }
   else { bootApp(); }
+  // the page may be opened while signed out, so never leave the screen up for ever
+  setTimeout(() => { if (!$("bootView").classList.contains("hidden") && !busyCount) hideBoot(); }, 25000);
 })();
 </script>
 </body>
