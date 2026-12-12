@@ -475,19 +475,66 @@
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1b2420;color:#fff;
     padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;z-index:20}
   .toast.show{opacity:1}
-  /* A slim line that slides across the top while something is on its way. It replaces the
-     old "Please wait…" sheet, which dimmed the whole page and hid what you were reading. */
-  .loading{position:fixed;top:0;left:0;right:0;height:2.5px;background:transparent;z-index:90;pointer-events:none;overflow:hidden;
-    display:block;font-size:0;color:transparent}
-  .loading::after{content:"";position:absolute;top:0;left:0;height:100%;width:34%;border-radius:0 3px 3px 0;
-    background:linear-gradient(90deg,rgba(22,107,93,0),var(--brand),rgba(22,107,93,0));animation:slide 1.05s ease-in-out infinite}
-  @keyframes slide{0%{left:-36%}100%{left:100%}}
-  @media (prefers-reduced-motion:reduce){.loading::after{animation:none;width:100%;opacity:.5}}
+  .loading{display:none}
+  /* ---------- the "working on it" window ---------- */
+  .proc-bg{position:fixed;inset:0;z-index:95;background:rgba(243,245,244,.62);backdrop-filter:blur(1.5px);
+    display:none;align-items:center;justify-content:center;padding:16px}
+  .proc-bg.show{display:flex;animation:pfade .15s ease}
+  .proc2{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.22);padding:26px 28px 18px;
+    width:min(340px,calc(100vw - 32px));text-align:center;transform:translateY(6px) scale(.98);transition:transform .2s ease}
+  .proc-bg.show .proc2{transform:none}
+  .proc2 b#procT{display:block;font-size:16px;margin-bottom:2px;color:var(--ink)}
+  .proc2 .psub{font-size:12.5px;color:var(--muted)}
+  .pmk{position:relative;width:60px;height:60px;margin:0 auto 14px}
+  .pmk>svg:first-child{width:60px;height:60px;animation:pspin 1s linear infinite;transform-origin:50% 50%}
+  .pmk circle{fill:none;stroke-width:4}
+  .pmk circle.t{stroke:#e6ecea}
+  .pmk circle.a{stroke:var(--brand);stroke-dasharray:52 200;stroke-linecap:round;transition:stroke .25s,stroke-dasharray .35s}
+  .pmk .pic{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;color:var(--brand);transition:opacity .2s,transform .25s}
+  .pmk .pic.up{animation:pbob 1.2s ease-in-out infinite}
+  .pmk .pic.ok{opacity:0;transform:scale(.6);color:#16a34a}
+  .psteps{list-style:none;margin:14px 0 0;padding:0;text-align:left;font-size:13px;color:var(--muted);display:grid;gap:7px}
+  .psteps li{display:flex;align-items:center;gap:9px;transition:color .2s}
+  .psteps li i{width:16px;height:16px;border-radius:50%;border:2px solid #d7ded9;flex:none;display:grid;place-items:center;
+    font-style:normal;font-size:10px;font-weight:700;box-sizing:border-box}
+  .psteps li.now{color:var(--ink);font-weight:600}
+  .psteps li.now i{border-color:var(--brand);border-right-color:transparent;animation:pspin .8s linear infinite}
+  .psteps li.dn{color:var(--ink)}
+  .psteps li.dn i{background:#16a34a;border-color:#16a34a;color:#fff}
+  .psteps li.dn i::after{content:"✓"}
+  .pbar{height:3px;background:#eaefed;border-radius:3px;overflow:hidden;margin-top:16px}
+  .pbar i{display:block;height:100%;width:35%;background:var(--brand);border-radius:3px;animation:pbar 1.1s ease-in-out infinite}
+  .proc2.done .pmk>svg:first-child{animation:none}
+  .proc2.done circle.a{stroke:#16a34a;stroke-dasharray:200 0}
+  .proc2.done .pic.up{opacity:0;animation:none}
+  .proc2.done .pic.ok{opacity:1;transform:none}
+  .proc2.done .pbar i{width:100%;background:#16a34a;animation:none;transition:width .25s}
+  @keyframes pfade{from{opacity:0}to{opacity:1}}
+  @keyframes pspin{to{transform:rotate(360deg)}}
+  @keyframes pbob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+  @keyframes pbar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+  @media (prefers-reduced-motion:reduce){.pmk>svg:first-child,.pmk .pic.up,.psteps li.now i,.pbar i{animation:none}}
 </style>
 </head>
 <body class="auth">
 
 <div class="loading hidden" id="loading" aria-hidden="true"></div>
+
+<!-- The window that shows while something is on its way: ring, the three steps it goes
+     through, a moving bar, and a green tick when it is done. -->
+<div class="proc-bg" id="proc" role="alertdialog" aria-live="assertive" aria-label="Please wait">
+  <div class="proc2" id="procBox">
+    <div class="pmk">
+      <svg viewBox="0 0 60 60" aria-hidden="true"><circle class="t" cx="30" cy="30" r="26"/><circle class="a" cx="30" cy="30" r="26"/></svg>
+      <svg class="pic up" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="pic ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <b id="procT">Working…</b>
+    <div class="psub" id="procS">Please wait — this takes a moment</div>
+    <ol class="psteps" id="procL"><li><i></i>Checking the details</li><li><i></i>Saving securely</li><li><i></i>Updating your screen</li></ol>
+    <div class="pbar"><i></i></div>
+  </div>
+</div>
 
 <!-- Full-page loading screen. It sits in the markup, not built by script, so it is on the
      screen the instant the page opens and stays until the first answer comes back. -->
@@ -1351,7 +1398,75 @@ function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("sho
 function popup(title, text, icon){ $("mTitle").textContent=title; $("mText").textContent=text; $("mIcon").textContent=icon||"⚠️"; $("modal").classList.remove("hidden"); }
 $("mOk").onclick = () => $("modal").classList.add("hidden");
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.add("hidden"));
-function busy(on){ $("loading").classList.toggle("hidden", !on); }
+/* ---------- the "working on it" window ----------
+   busy(true) arms it and call() names the job a moment later, so a quick answer never
+   flashes a window at all, and a slow one explains itself. */
+const PROC_JOBS = {
+  login:        ["Signing you in…",            ["Checking your Login ID and password", "Opening your panel securely", "Loading your data"], "Welcome", 0],
+  me:           ["Loading…",                   ["Connecting to the server", "Getting your data", "Updating your screen"], "Ready", 0],
+  report:       ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 0],
+  periodReport: ["Building your report…",      ["Connecting to the server", "Going through the attendance", "Updating your screen"], "Ready", 0],
+  adminData:    ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 0],
+  adminRequests:["Loading the requests…",      ["Connecting to the server", "Getting the requests", "Updating your screen"], "Up to date", 0],
+  billingData:  ["Loading your billing…",      ["Connecting to the server", "Getting the latest figures", "Updating your screen"], "Up to date", 0],
+  plansData:    ["Loading the plans…",         ["Connecting to the server", "Getting the latest prices", "Updating your screen"], "Ready", 0],
+  post:         ["Posting…",                   ["Checking the details", "Saving your entry", "Getting WhatsApp ready"], "Posted", 1],
+  requestLogout:["Sending your request…",      ["Checking the details", "Sending it to your admin", "Updating your screen"], "Sent", 1],
+  decideRequest:["Saving your decision…",      ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1],
+  saveUser:     ["Saving…",                    ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
+  bulkAddUsers: ["Adding the callers…",        ["Checking the list", "Adding the callers", "Updating your screen"], "Added", 1],
+  deleteUser:   ["Removing…",                  ["Checking the details", "Removing safely", "Updating your screen"], "Removed", 1],
+  resetPassword:["Making a new password…",     ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1],
+  setPassword:  ["Saving the password…",       ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
+  issuePasswords:["Giving out passwords…",     ["Checking who still needs one", "Writing them into your sheet", "Updating your screen"], "Done", 1],
+  transfer:     ["Moving the caller…",         ["Checking the details", "Moving to the new branch", "Updating your screen"], "Moved", 1],
+  saveLists:    ["Saving your settings…",      ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
+  saveBilling:  ["Saving your billing…",       ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
+  recordPayment:["Recording the payment…",     ["Checking the details", "Saving securely", "Updating your screen"], "Recorded", 1],
+};
+const PROC_ANY = ["Working…", ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1];
+let procJob = PROC_ANY, procOn = false, procShowT = null, procStepT = null, procSlowT = null, procHideT = null, procOk = false;
+
+function procStep(i){
+  [...$("procL").children].forEach((li, k) => { li.className = k < i ? "dn" : k === i ? "now" : ""; });
+}
+function procName(action){                       // called by call(), just after busy(true)
+  procJob = PROC_JOBS[action] || PROC_ANY;
+  $("procT").textContent = procJob[0];
+  $("procL").innerHTML = procJob[1].map(x => "<li><i></i>" + esc(x) + "</li>").join("");
+  procStep(0);
+  clearTimeout(procStepT); procStepT = setTimeout(() => procStep(1), 400);
+}
+function procShow(){
+  clearTimeout(procHideT);
+  $("procBox").classList.remove("done");
+  $("procS").textContent = "Please wait — this takes a moment";
+  procOk = false; procOn = false;
+  procName("");                                   // a safe default until call() names the job
+  clearTimeout(procShowT);
+  procShowT = setTimeout(() => {                  // nothing shows for a quick answer
+    procOn = true;
+    $("proc").classList.add("show");
+    clearTimeout(procSlowT);
+    procSlowT = setTimeout(() => { $("procS").textContent = "Still working — almost done…"; }, 6000);
+  }, 160);
+}
+function procHide(){
+  clearTimeout(procShowT); clearTimeout(procStepT); clearTimeout(procSlowT);
+  // a save that worked gets a green tick for a moment; anything else just goes
+  if (procOn && procOk && procJob[3]){
+    procStep(3);
+    $("procBox").classList.add("done");
+    $("procT").textContent = procJob[2];
+    $("procS").textContent = "All done";
+    procHideT = setTimeout(() => { $("proc").classList.remove("show"); $("procBox").classList.remove("done"); procOn = false; }, 700);
+  } else {
+    $("proc").classList.remove("show");
+    $("procBox").classList.remove("done");
+    procOn = false;
+  }
+}
+function busy(on){ if (on) procShow(); else procHide(); }
 function fill(sel, items, selected, placeholder){
   sel.innerHTML = (placeholder ? '<option value="">'+esc(placeholder)+'</option>' : "") +
     items.map(x => '<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
@@ -1378,9 +1493,11 @@ function handle(r, resolve, reject){
 }
 function call(action, params){
   const p = Object.assign({ token }, params || {});
+  procName(action); procOk = false;
+  const ok = v => { procOk = true; procStep(2); return v; };
   if (HOSTED) return new Promise((resolve, reject) => {
     google.script.run
-      .withSuccessHandler(r => handle(r, resolve, reject))
+      .withSuccessHandler(r => handle(r, v => resolve(ok(v)), reject))
       .withFailureHandler(e => reject(new Error((e && e.message) || "Network problem. Please check internet and try again.")))
       .api(action, p);
   });
@@ -1390,7 +1507,7 @@ function call(action, params){
                      body: JSON.stringify({ action: action, params: p }) })
       .then(r => r.text())
       .then(t => { let j; try { j = JSON.parse(t); } catch (e) { throw new Error("The server did not answer properly. Please try again."); }
-                   handle(j, resolve, reject); })
+                   handle(j, v => resolve(ok(v)), reject); })
       .catch(e => reject(new Error(e.message === "Failed to fetch" ? "Network problem. Please check internet and try again." : e.message)));
   });
 }
