@@ -475,12 +475,19 @@
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1b2420;color:#fff;
     padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;z-index:20}
   .toast.show{opacity:1}
-  .loading{position:fixed;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;z-index:30;font-weight:600;color:var(--muted)}
+  /* A slim line that slides across the top while something is on its way. It replaces the
+     old "Please wait…" sheet, which dimmed the whole page and hid what you were reading. */
+  .loading{position:fixed;top:0;left:0;right:0;height:2.5px;background:transparent;z-index:90;pointer-events:none;overflow:hidden;
+    display:block;font-size:0;color:transparent}
+  .loading::after{content:"";position:absolute;top:0;left:0;height:100%;width:34%;border-radius:0 3px 3px 0;
+    background:linear-gradient(90deg,rgba(22,107,93,0),var(--brand),rgba(22,107,93,0));animation:slide 1.05s ease-in-out infinite}
+  @keyframes slide{0%{left:-36%}100%{left:100%}}
+  @media (prefers-reduced-motion:reduce){.loading::after{animation:none;width:100%;opacity:.5}}
 </style>
 </head>
 <body class="auth">
 
-<div class="loading hidden" id="loading">Please wait…</div>
+<div class="loading hidden" id="loading" aria-hidden="true"></div>
 
 <!-- Full-page loading screen. It sits in the markup, not built by script, so it is on the
      screen the instant the page opens and stays until the first answer comes back. -->
