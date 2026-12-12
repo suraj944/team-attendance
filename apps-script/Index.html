@@ -711,6 +711,7 @@
       <button type="button" id="cAdd">+ Add caller</button>
       <button type="button" id="cBulk" class="ghost">⬆ Upload list</button>
       <button type="button" id="cDown" class="ghost">⬇ Download list</button>
+      <button type="button" id="cIssue" class="ghost">🔑 Issue passwords</button>
     </div>
     <div class="tablewrap"><table>
       <thead><tr><th>Name</th><th>Phone</th><th>Login ID</th><th>Branch</th><th>Joining date</th><th>Role</th><th>Status</th><th></th></tr></thead>
@@ -924,6 +925,21 @@
       <button type="button" class="ghost danger hidden" id="uDelete">Delete this caller</button>
       <div class="err" id="uErr"></div>
     </form>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="issueModal">
+  <div class="modal">
+    <div class="icon">🔑</div>
+    <h2 id="isTitle">Issue passwords</h2>
+    <div class="alert bad">
+      <b>Their current password stops working at once.</b>
+      Send everyone their new password before they next sign in, or they will be locked out.
+    </div>
+    <p class="lead" id="isInfo" style="margin-top:12px"></p>
+    <div class="err" id="isErr"></div>
+    <button type="button" id="isGo">Yes, issue the passwords</button>
+    <button type="button" class="ghost" data-close="issueModal">Cancel</button>
   </div>
 </div>
 
@@ -1936,13 +1952,13 @@ function renderCallers(){
 }
 let CLIST = [];
 function callerSheetRows(list){
-  return [["First name", "Last name", "Phone", "Login ID", "Branch", "Joining date", "SM", "CP firm",
+  return [["First name", "Last name", "Phone", "Login ID", "Password", "Branch", "Joining date", "SM", "CP firm",
            "Location", "PAN", "Aadhaar", "Role", "Status", "Added on"],
     ...list.map(u => {
       const parts = String(u.name || "").replace(/\s+/g, " ").trim().split(" ");
       const first = u.first || parts[0] || "";
       const last = (u.last != null && String(u.last).trim()) ? String(u.last).trim() : parts.slice(1).join(" ");
-      return [first, last, String(u.phone || "").replace(/\D/g, "").slice(-10), u.username || "", u.branch || "",
+      return [first, last, String(u.phone || "").replace(/\D/g, "").slice(-10), u.username || "", u.password || "", u.branch || "",
         niceDate(u.joining) || "", u.sm || "", u.cp || "", u.loc || "", u.pan || "",
         String(u.aadhaar || "").replace(/^'/, ""), u.role === "admin" ? "Admin" : "Caller",
         u.active === "no" ? "Inactive" : "Active", String(u.created || "").slice(0, 10)];
@@ -1955,7 +1971,7 @@ async function downloadCallers(list, tag){
     const XLSX = await loadXLSX();
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX,
-      callerSheetRows(list), [16, 16, 14, 20, 24, 14, 18, 16, 18, 13, 16, 9, 10, 12], []), "Callers");
+      callerSheetRows(list), [16, 16, 14, 20, 12, 24, 14, 18, 16, 18, 13, 16, 9, 10, 12], []), "Callers");
     XLSX.writeFile(wb, "Caller_list_" + niceDate(A.today) + (tag || "") + ".xlsx");
     toast(list.length + " caller" + (list.length === 1 ? "" : "s") + " downloaded");
   }catch(e){ popup("Download failed", e.message); }
@@ -2217,6 +2233,47 @@ $("bkSample").onclick = () => {
   a.download = "callers_sample.csv"; document.body.appendChild(a); a.click(); a.remove();
 };
 $("bkExport").onclick = () => downloadCallers((A.users || []).filter(u => u.role === "caller"), "");
+
+$("cIssue").onclick = async () => {
+  busy(true);
+  let n = 0;
+  try{ n = (await call("issuePasswords", { check: true })).count; }
+  catch(e){ busy(false); return popup("Could not check", e.message); }
+  busy(false);
+  if (!n) return popup("Nothing to do", "Every active caller already has a password showing in the sheet.", "✅");
+  $("isTitle").textContent = "Issue passwords to " + n + " caller" + (n === 1 ? "" : "s") + "?";
+  $("isInfo").textContent = "These are the active callers whose password is not in the sheet yet. " +
+    "Each one gets a brand new password, written into the Password column where you can read it. " +
+    "An Excel of the new logins downloads straight after, ready to send out.";
+  $("isErr").textContent = "";
+  $("issueModal").classList.remove("hidden");
+};
+$("isGo").onclick = async () => {
+  busy(true);
+  try{
+    const res = await call("issuePasswords", {});
+    A = res || A;
+    const issued = res.issued || [];
+    renderAdmin();
+    $("issueModal").classList.add("hidden");
+    await downloadIssued(issued);
+    popup("Done", issued.length + " password" + (issued.length === 1 ? " is" : "s are") +
+      " now in the Password column of the Employees sheet. The Excel that just downloaded has the same list, ready to send out.", "🔑");
+  }catch(e){ $("isErr").textContent = e.message; }
+  busy(false);
+};
+
+async function downloadIssued(list){
+  if (!list.length) return;
+  try{
+    const XLSX = await loadXLSX();
+    const rows = [["Name", "Login ID", "Password", "Phone", "Branch", "SM"],
+      ...list.map(u => [u.name, u.username, u.password, String(u.phone || ""), u.branch || "", u.sm || ""])];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, sheetFrom(XLSX, rows, [22, 22, 12, 15, 24, 18], []), "New passwords");
+    XLSX.writeFile(wb, "New_passwords_" + niceDate(A.today) + ".xlsx");
+  }catch(e){ /* the sheet already has them, so a failed download is not fatal */ }
+}
 
 /* ================= Billing ================= */
 let B = null;

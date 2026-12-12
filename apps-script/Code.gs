@@ -27,7 +27,7 @@ function ss_() { return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.
 
 const COLS = {
   'Employees': ['Employee ID', 'First Name', 'Last Name', 'Full Name', 'Phone', 'Branch', 'Joining Date',
-                'Role', 'Status', 'Created On', 'Password Hash', 'PAN', 'Aadhaar', 'SM', 'CP Firm', 'Location'],
+                'Role', 'Status', 'Created On', 'Password Hash', 'PAN', 'Aadhaar', 'SM', 'CP Firm', 'Location', 'Password'],
   'Attendance': ['Date', 'Day', 'Employee ID', 'Employee Name', 'Branch', 'SM', 'CP Firm', 'Location',
                  'Login Time', 'Late', 'Logout Time', 'Hours Worked', 'Total Calls', 'Connect Calls', 'Connect %',
                  'Lead of the Day', 'Site Visit Done', 'Tomorrow Site Visit', 'Booking', 'Site Visit Confirmed WTD', 'Status',
@@ -419,7 +419,7 @@ function users_() {
              first: o['First Name'], last: o['Last Name'], phone: o['Phone'] || '', branch: o['Branch'], joining: o['Joining Date'],
              role: String(o['Role'] || 'Caller').toLowerCase() === 'admin' ? 'admin' : 'caller',
              active: String(o['Status'] || 'Active').toLowerCase() === 'inactive' ? 'no' : 'yes',
-             pan: o['PAN'] || '', aadhaar: o['Aadhaar'] || '',
+             pan: o['PAN'] || '', aadhaar: o['Aadhaar'] || '', password: o['Password'] || '',
              sm: o['SM'] || '', cp: o['CP Firm'] || '', loc: o['Location'] || '',
              created: o['Created On'], row: o._row, raw: o };
   }).filter(function (u) { return u.username; });
@@ -440,7 +440,8 @@ function idFields_(x) {
 function publicUser_(u) {
   return { username: u.username, name: u.name, first: u.first, last: u.last,
            phone: u.phone, branch: u.branch, joining: u.joining, role: u.role,
-           active: u.active, created: u.created, pan: u.pan, aadhaar: u.aadhaar, sm: u.sm, cp: u.cp, loc: u.loc };
+           active: u.active, created: u.created, pan: u.pan, aadhaar: u.aadhaar, sm: u.sm, cp: u.cp, loc: u.loc,
+           password: u.password };
 }
 function newToken_(username) {
   const props = PropertiesService.getScriptProperties(), today = todayKey_(), all = props.getProperties();
@@ -801,7 +802,7 @@ const API = {
       appendObj_('Employees', Object.assign({ 'Employee ID': username, 'First Name': first, 'Last Name': last, 'Full Name': name,
         'Phone': phone, 'Branch': x.branch || '', 'Joining Date': x.joining || '', 'Role': role === 'admin' ? 'Admin' : 'Caller',
         'Status': active === 'no' ? 'Inactive' : 'Active', 'Created On': now_('yyyy-MM-dd HH:mm'),
-        'Password Hash': hash_(username, password) }, idFields_(x)));
+        'Password Hash': hash_(username, password), 'Password': password }, idFields_(x)));
       const out = API.adminData(p);
       out.credentials = { name: name, username: username, password: password, phone: phone, isNew: true };
       return out;
@@ -870,7 +871,7 @@ const API = {
         try { extra = idFields_(r); } catch (e) { extra = {}; }     // a bad optional value is left out, the caller is still added
         out.push(rowArr_(head, Object.assign({ 'Employee ID': username, 'First Name': first, 'Last Name': last, 'Full Name': name,
           'Phone': '+91 ' + phone, 'Branch': branch, 'Joining Date': joining, 'Role': 'Caller', 'Status': 'Active',
-          'Created On': stamp, 'Password Hash': hash_(username, password) }, extra)));
+          'Created On': stamp, 'Password Hash': hash_(username, password), 'Password': password }, extra)));
         added.push({ no: no, name: name, username: username, password: password, phone: '+91 ' + phone,
                      branch: branch, joining: joining });
       });
@@ -921,12 +922,37 @@ const API = {
     } finally { lock.releaseLock(); }
   },
 
+  /* Give a fresh password to every caller whose Password cell is still blank, and write it
+     into the sheet. Their old password stops working, so the admin confirms the count first. */
+  issuePasswords: function (p) {
+    auth_(p.token, true);
+    const head = headOf_('Employees');
+    const col = head.indexOf('Password') + 1, hcol = head.indexOf('Password Hash') + 1;
+    if (col < 1 || hcol < 1) throw new Error('The Password column is missing. Run setup once, then try again.');
+    const waiting = users_().filter(function (u) {
+      return u.role === 'caller' && u.active === 'yes' && !String(u.password || '').trim();
+    });
+    if (p.check) return { count: waiting.length };
+    if (!waiting.length) throw new Error('Every active caller already has a password in the sheet.');
+    const sh = sheet_('Employees'), issued = [];
+    waiting.forEach(function (u) {
+      const pw = makePassword_();
+      sh.getRange(u.row, hcol).setValue(hash_(u.username, pw));
+      sh.getRange(u.row, col).setValue(pw);
+      issued.push({ name: u.name, username: u.username, password: pw, phone: u.phone, branch: u.branch, sm: u.sm });
+    });
+    SpreadsheetApp.flush();
+    const out = API.adminData(p);
+    out.issued = issued;
+    return out;
+  },
+
   resetPassword: function (p) {
     auth_(p.token, true);
     const u = findUser_(p.username);
     if (!u) throw new Error('User not found.');
     const password = makePassword_();
-    updateObj_('Employees', u.row, Object.assign({}, u.raw, { 'Password Hash': hash_(u.username, password) }));
+    updateObj_('Employees', u.row, Object.assign({}, u.raw, { 'Password Hash': hash_(u.username, password), 'Password': password }));
     const out = API.adminData(p);
     out.credentials = { name: u.name, username: u.username, password: password, phone: u.phone, isNew: false };
     return out;
