@@ -2809,6 +2809,7 @@ function mtdTotals(rows){
   const t = {}; MSUM.forEach(k => t[k] = rows.reduce((a, r) => a + (Number(r[k]) || 0), 0));
   t.pct = t.total ? t.connect / t.total : 0; return t;
 }
+const actN = rows => rows.filter(r => r.status === "Active").length;
 const pctTxt = x => (Math.round(x * 1000) / 10).toFixed(1) + "%";
 const mcell = (k, r) => '<td class="num">' + (k === "pct" ? pctTxt(r.total ? r.connect / r.total : 0) : (Number(r[k]) || 0).toLocaleString("en-IN")) + "</td>";
 async function loadMtd(){
@@ -2824,20 +2825,20 @@ function renderMtd(){
   $("mPeriod").textContent = "Period: " + niceDate(D.from) + " to " + niceDate(D.to);
   $("mOut").classList.toggle("hidden", !D.branches.length);
   $("mEmpty").textContent = D.branches.length ? "" : "No telecallers to show for this month.";
-  const head = "<thead><tr><th>Sr No</th><th>Branch</th><th class='num'>Telecallers</th>" + MCOLS.map(c => "<th class='num'>" + c[1] + "</th>").join("") + "</tr></thead>";
+  const head = "<thead><tr><th>Sr No</th><th>Branch</th><th class='num'>Active telecallers</th>" + MCOLS.map(c => "<th class='num'>" + c[1] + "</th>").join("") + "</tr></thead>";
   let grand = [];
   const body = D.branches.map((b, i) => {
     const t = mtdTotals(b.rows); grand = grand.concat(b.rows);
-    return "<tr><td>" + (i + 1) + "</td><td>" + esc(b.branch) + "</td><td class='num'>" + b.rows.length + "</td>" + MCOLS.map(c => mcell(c[0], t)).join("") + "</tr>";
+    return "<tr><td>" + (i + 1) + "</td><td>" + esc(b.branch) + "</td><td class='num'>" + actN(b.rows) + "</td>" + MCOLS.map(c => mcell(c[0], t)).join("") + "</tr>";
   }).join("");
   const g = mtdTotals(grand);
-  $("mSummary").innerHTML = head + "<tbody>" + body + "<tr class='tot'><td></td><td>Grand Total</td><td class='num'>" + grand.length + "</td>" + MCOLS.map(c => mcell(c[0], g)).join("") + "</tr></tbody>";
+  $("mSummary").innerHTML = head + "<tbody>" + body + "<tr class='tot'><td></td><td>Grand Total</td><td class='num'>" + actN(grand) + "</td>" + MCOLS.map(c => mcell(c[0], g)).join("") + "</tr></tbody>";
   $("mBranches").innerHTML = D.branches.map(b => {
     const t = mtdTotals(b.rows);
     return '<div class="mtdwrap"><table class="mtd"><caption>' + esc(b.branch.toUpperCase()) + "</caption><thead><tr><th>Sr No</th><th>SM Name</th><th>Telecaller</th><th>Status</th>" +
       MCOLS.map(c => "<th class='num'>" + c[1] + "</th>").join("") + "</tr></thead><tbody>" +
       b.rows.map((r, i) => "<tr" + (r.status === "Inactive" ? " class='inact'" : "") + "><td>" + (i + 1) + "</td><td>" + esc(r.sm || "—") + "</td><td>" + esc(r.name) + "</td><td>" + r.status + "</td>" + MCOLS.map(c => mcell(c[0], r)).join("") + "</tr>").join("") +
-      "<tr class='tot'><td colspan='3'>" + esc(b.branch) + " – Total</td><td class='num'>" + b.rows.length + "</td>" + MCOLS.map(c => mcell(c[0], t)).join("") + "</tr></tbody></table></div>";
+      "<tr class='tot'><td colspan='3'>" + esc(b.branch) + " – Total</td><td class='num'>" + actN(b.rows) + " active</td>" + MCOLS.map(c => mcell(c[0], t)).join("") + "</tr></tbody></table></div>";
   }).join("");
 }
 $("mLoad").onclick = loadMtd;
@@ -2852,19 +2853,19 @@ $("mExcel").onclick = async () => {
     const vals = r => [r.days, r.total, r.connect, r.total ? r.connect / r.total : 0, r.leads, r.svct, r.ftdvc, r.visits, r.bookings];
     aoa.push(["Telecalling MTD Count – " + mon + " " + y]); aoa.push(["Period: " + niceDate(D.from) + " to " + niceDate(D.to)]); aoa.push([]);
     aoa.push(["Branch-wise MTD Summary"]);
-    aoa.push(["Sr No","Branch","Telecallers",""].concat(H)); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); bold.push(aoa.length-1);
+    aoa.push(["Sr No","Branch","Active Telecallers",""].concat(H)); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); bold.push(aoa.length-1);
     let all = [];
     D.branches.forEach((b, i) => { const t = mtdTotals(b.rows); all = all.concat(b.rows);
-      aoa.push([i + 1, b.branch, b.rows.length, ""].concat(vals(t))); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); pctCells.push(aoa.length-1); });
+      aoa.push([i + 1, b.branch, actN(b.rows), ""].concat(vals(t))); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); pctCells.push(aoa.length-1); });
     const g = mtdTotals(all);
-    aoa.push(["", "Grand Total", all.length, ""].concat(vals(g))); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); pctCells.push(aoa.length-1); bold.push(aoa.length-1);
+    aoa.push(["", "Grand Total", actN(all), ""].concat(vals(g))); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); pctCells.push(aoa.length-1); bold.push(aoa.length-1);
     aoa.push([]); aoa.push([]); aoa.push(["Branch-wise Telecaller MTD Detail"]); aoa.push([]);
     D.branches.forEach(b => {
       aoa.push([b.branch.toUpperCase()]); merges.push({ s:{r:aoa.length-1,c:0}, e:{r:aoa.length-1,c:12} }); bold.push(aoa.length-1);
       aoa.push(["Sr No","SM Name","Telecaller","Status"].concat(H)); bold.push(aoa.length-1);
       b.rows.forEach((r, i) => { aoa.push([i + 1, r.sm, r.name, r.status].concat(vals(r))); pctCells.push(aoa.length-1); });
       const t = mtdTotals(b.rows);
-      aoa.push([b.branch + " – Total", "", "", b.rows.length].concat(vals(t))); merges.push({ s:{r:aoa.length-1,c:0}, e:{r:aoa.length-1,c:2} }); pctCells.push(aoa.length-1); bold.push(aoa.length-1);
+      aoa.push([b.branch + " – Total", "", "", actN(b.rows)].concat(vals(t))); merges.push({ s:{r:aoa.length-1,c:0}, e:{r:aoa.length-1,c:2} }); pctCells.push(aoa.length-1); bold.push(aoa.length-1);
       aoa.push([]); aoa.push([]);
     });
     const ws = XLSX.utils.aoa_to_sheet(aoa);
