@@ -270,7 +270,6 @@
     .page{padding:14px 14px 40px}
   }
 
-
   .adminShell .wa{background:#166b5d}
   .page .toolbar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:0}
   .page .tablewrap{background:#fff}
@@ -357,57 +356,6 @@
 .ticks input{width:15px;height:15px;accent-color:var(--brand);margin:0;padding:0}
 .adminShell .tablewrap{max-height:60vh;overflow:auto}
   .adminShell .tablewrap thead th{position:sticky;top:0;z-index:3;background:#f7f9f8;box-shadow:inset 0 -1px 0 var(--line)}
-  /* ---- public plans page ---- */
-  #plansView{width:100%}
-  .plwrap{max-width:1120px;margin:0 auto;padding:36px 18px 56px}
-  .plhead{text-align:center;margin-bottom:26px}
-  .plkicker{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
-  .plhead h1{margin:0 0 10px;font-size:32px;line-height:1.15;letter-spacing:-.02em}
-  .pllead{margin:0 auto;max-width:620px;color:var(--muted);font-size:16px;line-height:1.55}
-  .pltoggle{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;margin:24px auto 0;gap:4px}
-  .pltoggle button{width:auto;margin:0;border:0;background:transparent;border-radius:999px;padding:9px 20px;
-       font-size:14px;font-weight:600;color:var(--muted);line-height:1.2;height:auto;box-shadow:none}
-  .pltoggle button.on{background:var(--brand);color:#fff}
-  .pltoggle button small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:1px}
-  .plnow{max-width:560px;margin:24px auto 0;background:#fff;border:1px solid var(--line);border-radius:12px;
-       padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left}
-  .plnow span{display:block;font-size:12px;color:var(--muted)}
-  .plnow b{font-size:17px}
-  .plamt{font-size:22px;font-weight:800;color:var(--brand);white-space:nowrap}
-  .plgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
-  .plcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;position:relative}
-  .plcard.pick{border:2px solid var(--brand);box-shadow:0 10px 30px -12px rgba(11,63,57,.3)}
-  .pltag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;
-       font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 12px;border-radius:999px;white-space:nowrap}
-  .plcard h2{margin:0;font-size:17px}
-  .plseats{margin:3px 0 16px;font-size:13px;color:var(--muted)}
-  .plprice{font-size:29px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--brand)}
-  .plprice em{font-size:14px;font-weight:600;color:var(--muted);font-style:normal}
-  .plper{font-size:13px;color:var(--muted);margin-top:3px}
-  .plsave{align-self:flex-start;margin-top:9px;background:var(--ok-bg);color:#0c7a4a;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
-  .plsave:empty{display:none}
-  .plrate{margin-top:15px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-  .plrate b{color:var(--ink)}
-  .plcard ul,.plfeats ul{list-style:none;margin:13px 0 0;padding:0;font-size:13.5px;line-height:1.5}
-  .plcard li,.plfeats li{position:relative;padding-left:21px;margin-bottom:8px;color:#2c3a37}
-  .plcard li:before,.plfeats li:before{content:"";position:absolute;left:3px;top:6px;width:5px;height:9px;
-       border:solid var(--brand);border-width:0 2px 2px 0;transform:rotate(42deg)}
-  .plnote{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
-  .plnote h3{margin:0 0 10px;font-size:15px}
-  .plnote p{margin:0 0 9px;font-size:14px;line-height:1.6;color:#36433f}
-  .pltab{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px}
-  .pltab th,.pltab td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
-  .pltab th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .pltab .num{text-align:right}
-  .pltab tr.us td{background:#f3f8f6;font-weight:700}
-  .plfine{font-size:12.5px;color:var(--muted);margin-top:10px}
-  .plfeats{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 34px;margin-top:14px}
-  .plfeats h4{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
-  .plfeats ul{margin:0 0 18px}
-  .plfoot{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
-  @media (max-width:980px){ .plgrid{grid-template-columns:1fr 1fr} .plhead h1{font-size:27px} }
-  @media (max-width:760px){ .plfeats{grid-template-columns:1fr} }
-  @media (max-width:560px){ .plgrid{grid-template-columns:1fr} .plnow{flex-direction:column;align-items:flex-start} }
   .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:18px}
   .panelhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
   .panelhead h2{margin:0;font-size:16px}
@@ -517,6 +465,44 @@
   @keyframes pbob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
   @keyframes pbar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
   @media (prefers-reduced-motion:reduce){.pmk>svg:first-child,.pmk .pic.up,.psteps li.now i,.pbar i{animation:none}}
+
+  /* ================= tablet & phone (last, so it beats the compact rules above) ================= */
+  @media (max-width:900px){
+    body.adminShell{height:auto;overflow-x:hidden;overflow-y:visible}
+    .adminShell .shell{display:block;height:auto}
+    .adminShell .side{position:sticky;top:0;z-index:40;width:100%;flex:none;height:auto;min-height:0;
+      flex-direction:row;align-items:center;gap:4px;padding:8px 10px;overflow-x:auto;overflow-y:hidden;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+      box-shadow:0 2px 10px rgba(16,24,40,.18)}
+    .adminShell .side::-webkit-scrollbar{display:none}
+    .adminShell .side .brand{display:flex;padding:0 6px 0 2px;font-size:0;gap:0;flex:0 0 auto}
+    .adminShell .side .grp,.adminShell .side .plan,.adminShell .side .scopebadge{display:none}
+    .adminShell .side .nav{flex-direction:row;padding:0;gap:4px;flex:0 0 auto}
+    .adminShell .side .nav + .grp + .nav{margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}
+    .adminShell .side .nav button{white-space:nowrap;width:auto;padding:7px 12px;border-radius:999px;font-size:13px;scroll-snap-align:start}
+    .adminShell .side .nav button.on{box-shadow:0 1px 4px rgba(0,0,0,.25)}
+    .adminShell .main{height:auto;overflow:visible;min-width:0}
+    .adminShell .topbar{position:static;flex-wrap:wrap;padding:10px 14px;gap:8px}
+    .adminShell .topbar .search{max-width:none;flex:1 1 100%;order:3}
+    .adminShell .page{padding:14px 14px 40px;overflow:visible;min-width:0}
+    .adminShell .page *{min-width:0}
+    .adminShell .page .tablewrap,.adminShell .page .bkscroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .adminShell .page table{min-width:max-content}
+    .adminShell .summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  }
+  @media (max-width:600px){
+    .adminShell .topbar .who{font-size:12px}
+    .adminShell .topbar .who .pre{display:none}
+    .adminShell .ph h1{font-size:20px}
+    .adminShell .page .toolbar{padding:12px}
+    .adminShell .page .toolbar input,.adminShell .page .toolbar select,.adminShell .page .toolbar .datefield{width:100%;max-width:none}
+    .adminShell .summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .adminShell .stat{min-width:0}
+    .adminShell .page .toolbar{display:grid;grid-template-columns:1fr;gap:10px;align-items:stretch}
+    .adminShell .page .toolbar > *{width:100%}
+    .adminShell .page .toolbar button,.adminShell .page .toolbar .btn{width:100%;margin:0}
+  }
+  .link{white-space:nowrap}
 </style>
 </head>
 <body class="auth">
@@ -567,95 +553,6 @@
     <div class="hero-foot">Your Login ID and password are given by your admin.</div>
   </section>
   <section class="auth-side" id="authSide"></section>
-</div>
-
-<div class="hidden" id="plansView">
-  <div class="plwrap">
-    <header class="plhead">
-      <p class="plkicker">Team Attendance</p>
-      <h1>Subscription plans</h1>
-      <p class="pllead">Attendance, call numbers, leads and site visits for a telecalling team — logged by the callers themselves, straight into your own Google Sheet.</p>
-      <div class="pltoggle" id="plToggle">
-        <button type="button" data-cycle="m" class="on">Monthly</button>
-        <button type="button" data-cycle="q">Quarterly<small>save 16%</small></button>
-        <button type="button" data-cycle="y">Annual<small>save 30%</small></button>
-      </div>
-      <div class="plnow">
-        <div><span>Your team right now</span><b id="plSeats">—</b></div>
-        <div class="plamt" id="plAmt">—</div>
-      </div>
-    </header>
-
-    <div class="plgrid" id="plGrid"></div>
-
-    <div class="plnote">
-      <h3>How the price is worked out</h3>
-      <p>One rate per caller, per period — <b id="plRates">—</b>. Nothing is charged for admin logins, and a caller marked inactive stops counting from that day. The cards above are that same rate shown at four common team sizes.</p>
-      <p>Quarterly saves about 16% against paying monthly; annual saves about 30%. Payment is by UPI or bank transfer against an invoice generated inside the admin panel.</p>
-      <h3 style="margin-top:20px">What the same thing costs elsewhere</h3>
-      <table class="pltab">
-        <thead><tr><th>Option</th><th class="num">Per caller / month</th><th class="num" id="plYrHead">Per year</th></tr></thead>
-        <tbody id="plCompare"></tbody>
-      </table>
-      <p class="plfine">Outside prices are list rates before 18% GST, from each vendor's published pricing in November 2026. Attendance tracking sits on their mid tier, not the entry one.</p>
-    </div>
-
-    <div class="plnote">
-      <h3>Everything included, on every plan</h3>
-      <p>The price only follows how many callers you have. No feature is held back for a bigger plan.</p>
-      <div class="plfeats">
-        <div>
-          <h4>What the caller does</h4>
-          <ul>
-            <li>Posts login with SM, CP firm, location and branch — all set by the admin, so the caller cannot change them</li>
-            <li>Posts logout with total calls, connected calls, lead of the day, site visits done, tomorrow's visits and visits confirmed week to date</li>
-            <li>Picks their own logout time from a 12-hour dropdown, for when they leave early and post late</li>
-            <li>Gets the ready-made WhatsApp message for the group, and can reopen it if WhatsApp was closed by mistake</li>
-            <li>Sees a reminder after your set time if the logout has not been posted</li>
-            <li>Raises a missed-logout request when a day was skipped</li>
-          </ul>
-        </div>
-        <div>
-          <h4>What the admin gets</h4>
-          <ul>
-            <li>Today tab — who is in, who is late, who has not posted, live</li>
-            <li>Approves or rejects missed-logout requests</li>
-            <li>Adds callers one by one, or uploads the whole list from Excel through a spreadsheet-style grid</li>
-            <li>Downloads the caller list as Excel, filtered by branch or search</li>
-            <li>Deletes a caller, with or without their attendance history</li>
-            <li>Resets any caller's password</li>
-            <li>Moves a caller to another branch, with the full transfer history kept</li>
-          </ul>
-        </div>
-        <div>
-          <h4>Reports</h4>
-          <ul>
-            <li>Attendance report by day, caller, branch or SM</li>
-            <li>Monthly report of calls, connected, leads and visits per caller</li>
-            <li>Any date range you choose</li>
-            <li>Employee Summary and Branch Summary sheets that keep themselves up to date — working days, present, absent, late</li>
-            <li>Branch history of every transfer</li>
-            <li>Everything exports to Excel</li>
-          </ul>
-        </div>
-        <div>
-          <h4>Your setup and your data</h4>
-          <ul>
-            <li>Your own lists — branches, sales managers, locations, CP firms</li>
-            <li>Your own rules — late-after time, logout reminder time, weekly off, the date absence starts counting</li>
-            <li>Optional PAN and Aadhaar against each caller</li>
-            <li>Billing built in — plan, caller count, payment record and printable invoice</li>
-            <li><b>All of it sits in your own Google Sheet.</b> No other company holds your attendance data, and it stays yours if you ever stop paying</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <footer class="plfoot">
-      Prices in Indian rupees. Billed to the company, collected by UPI or bank transfer.<br>
-      Changing plan takes effect from the next period — the current paid period always runs to its end date.
-    </footer>
-  </div>
 </div>
 
 <div class="card" id="signInView">
@@ -821,14 +718,12 @@
     <div class="grp">Account</div>
     <nav class="nav">
       <button type="button" data-atab="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2L5.4 5.4"/></svg>Settings</button>
-      <button type="button" data-atab="billing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Billing</button>
     </nav>
 
     <div class="plan" id="navPlan">
       <h4 id="navPlanName">Team Attendance</h4>
       <p id="navPlanSub">—</p>
-      <div class="bar"><i id="navPlanBar" style="width:0"></i></div>
-      <small id="navPlanFoot">Open Billing for the plan</small>
+      <small id="navPlanFoot"></small>
     </div>
   </aside>
 
@@ -839,7 +734,7 @@
         <input id="navSearch" placeholder="Search a caller by name, phone or Login ID…">
       </div>
       <div class="spacer"></div>
-      <span class="who">Signed in as <b id="adminName"></b></span>
+      <span class="who"><span class="pre">Signed in as </span><b id="adminName"></b></span>
       <button class="link" data-signout>Sign out</button>
       <div class="av" id="navAv">A</div>
     </div>
@@ -1001,93 +896,6 @@
     </table></div>
   </section>
 
-  <!-- Billing -->
-  <section id="a_billing" class="hidden">
-    <div class="alert hidden" id="bStatus" style="margin-top:14px"></div>
-
-    <div class="bcards">
-      <div class="bcard">
-        <span class="blabel">Plan</span>
-        <b class="bbig" id="bPlanName">—</b>
-        <span class="bsub" id="bPlanRate"></span>
-      </div>
-      <div class="bcard">
-        <span class="blabel">Callers billed</span>
-        <b class="bbig" id="bCallers">—</b>
-        <span class="bsub" id="bCallersSub"></span>
-      </div>
-      <div class="bcard accent">
-        <span class="blabel">Amount this period</span>
-        <b class="bbig" id="bAmount">—</b>
-        <span class="bsub" id="bAmountSub"></span>
-      </div>
-      <div class="bcard">
-        <span class="blabel">Paid till</span>
-        <b class="bbig" id="bPaidTill">—</b>
-        <span class="bsub" id="bDaysLeft"></span>
-      </div>
-      <div class="bcard">
-        <span class="blabel">Collected so far</span>
-        <b class="bbig" id="bCollected">—</b>
-        <span class="bsub">across all payments</span>
-      </div>
-    </div>
-
-    <div class="sechead"><h2>Choose the plan</h2></div>
-    <div class="plans" id="bPlans"></div>
-
-    <div class="panel">
-      <div class="panelhead">
-        <div>
-          <h2>Rate card</h2>
-          <p class="hint">Locked so the price cannot be changed by accident. Press Edit to change it.</p>
-        </div>
-        <div class="btnrow" style="flex:0 0 auto">
-          <button type="button" class="primary" id="pyOpen">Record a payment</button>
-          <button type="button" class="ghost" id="bInvoice">⬇ Invoice</button>
-          <button type="button" class="ghost" id="bPlansPage">↗ Plans page</button>
-          <button type="button" class="ghost" id="bEdit">✎ Edit</button>
-        </div>
-      </div>
-
-      <div id="bView" class="deflist"></div>
-
-      <div id="bForm" class="hidden">
-        <div class="row">
-          <div><label for="bRateM">Monthly (₹ per caller)</label><input id="bRateM" inputmode="numeric"></div>
-          <div><label for="bRateQ">Quarterly (₹ per caller)</label><input id="bRateQ" inputmode="numeric"></div>
-          <div><label for="bRateY">Yearly (₹ per caller)</label><input id="bRateY" inputmode="numeric"></div>
-        </div>
-        <div class="row">
-          <div><label for="bCount">Callers to bill</label><input id="bCount" inputmode="numeric" placeholder="Blank = all active">
-            <p class="hint" style="text-align:left;margin:4px 0 0">Leave it blank and the bill follows however many callers are active. Put a number to bill for exactly that many.</p></div>
-          <div><label for="bFree">Callers not charged</label><input id="bFree" inputmode="numeric">
-            <p class="hint" style="text-align:left;margin:4px 0 0">Taken off the live count. Ignored when you set a number above.</p></div>
-          <div></div>
-        </div>
-        <div class="row">
-          <div><label for="bTo">Bill to (company)</label><input id="bTo" placeholder="Company name"></div>
-          <div><label for="bBy">Bill from (you)</label><input id="bBy" placeholder="Your name or firm"></div>
-          <div></div>
-        </div>
-        <div class="row">
-          <div><label for="bUpi">UPI ID shown on the invoice</label><input id="bUpi" placeholder="name@bank"></div>
-          <div></div><div></div>
-        </div>
-        <div class="btnrow">
-          <button type="button" id="bSave">Save the rate card</button>
-          <button type="button" class="ghost" id="bCancel">Cancel</button>
-        </div>
-        <div class="err" id="bErr"></div>
-      </div>
-    </div>
-
-    <div class="sechead"><h2>Payments received</h2></div>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Received</th><th>Period</th><th>Plan</th><th class="num">Callers</th><th class="num">Rate</th><th class="num">Amount</th><th>Mode</th><th>Reference</th><th>Recorded by</th></tr></thead>
-      <tbody id="bPays"></tbody>
-    </table></div>
-  </section>
     </div>
   </main>
 </div>
@@ -1411,8 +1219,6 @@ const PROC_JOBS = {
   periodReport: ["Building your report…",      ["Connecting to the server", "Going through the attendance", "Updating your screen"], "Ready", 0],
   adminData:    ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 0],
   adminRequests:["Loading the requests…",      ["Connecting to the server", "Getting the requests", "Updating your screen"], "Up to date", 0],
-  billingData:  ["Loading your billing…",      ["Connecting to the server", "Getting the latest figures", "Updating your screen"], "Up to date", 0],
-  plansData:    ["Loading the plans…",         ["Connecting to the server", "Getting the latest prices", "Updating your screen"], "Ready", 0],
   post:         ["Posting…",                   ["Checking the details", "Saving your entry", "Getting WhatsApp ready"], "Posted", 1],
   requestLogout:["Sending your request…",      ["Checking the details", "Sending it to your admin", "Updating your screen"], "Sent", 1],
   decideRequest:["Saving your decision…",      ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1],
@@ -1424,7 +1230,6 @@ const PROC_JOBS = {
   issuePasswords:["Giving out passwords…",     ["Checking who still needs one", "Writing them into your sheet", "Updating your screen"], "Done", 1],
   transfer:     ["Moving the caller…",         ["Checking the details", "Moving to the new branch", "Updating your screen"], "Moved", 1],
   saveLists:    ["Saving your settings…",      ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
-  saveBilling:  ["Saving your billing…",       ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
   recordPayment:["Recording the payment…",     ["Checking the details", "Saving securely", "Updating your screen"], "Recorded", 1],
 };
 const PROC_ANY = ["Working…", ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1];
@@ -1878,10 +1683,9 @@ async function loadAdmin(){
 }
 document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-atab]").forEach(x => x.classList.toggle("on", x === b));
-  ["report","reports","attendance","callers","lists","requests","transfers","billing"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
+  ["report","reports","attendance","callers","lists","requests","transfers"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
   setPageHead(b.dataset.atab);
   if (b.dataset.atab === "requests") loadRequests();
-  if (b.dataset.atab === "billing") loadBilling();
   if (b.dataset.atab === "report") loadReport();
   if (b.dataset.atab === "reports" && !PR) setRange("month");
   if (b.dataset.atab === "attendance" && !AR) setARange("month");
@@ -1896,7 +1700,6 @@ const PAGE_HEAD = {
   lists:      ["Settings", "Branches, sales managers, locations, CP firms and the daily timings"],
   requests:   ["Requests", "Missed-logout requests waiting for your approval"],
   transfers:  ["Branch history", "Every branch change, who made it and when"],
-  billing:    ["Billing", "Your plan, what is due and the payments received"],
 };
 function setPageHead(tab){
   const h = PAGE_HEAD[tab] || PAGE_HEAD.report;
@@ -1922,9 +1725,9 @@ window.addEventListener("resize", fitSoon);
 function renderSidebar(){
   const callers = (A.users || []).filter(u => u.role === "caller" && u.active !== "no").length;
   $("navCallers").textContent = callers || "";
-  // a branch manager has no Settings, no Billing and no branch history
+  // a branch manager has no Settings and no branch history
   const owner = A.isOwner !== false;
-  ["lists", "billing", "transfers"].forEach(t => {
+  ["lists", "transfers"].forEach(t => {
     const b = document.querySelector('[data-atab="' + t + '"]');
     if (b) b.classList.toggle("hidden", !owner);
   });
@@ -1940,20 +1743,9 @@ function renderSidebar(){
   const nm = (A.user && A.user.name) || "Admin";
   $("navAv").textContent = nm.trim().charAt(0) || "A";
   if (A.user && A.user.name) $("adminName").textContent = A.user.name;
-  if (B && B.plan){
-    $("navPlanName").textContent = B.plan + " plan";
-    $("navPlanSub").textContent = B.billable + " caller" + (B.billable === 1 ? "" : "s") + " · " + rupee(B.amount);
-    const left = B.daysLeft, span = B.months * 30;
-    $("navPlanBar").style.width = (left > 0 ? Math.max(4, Math.min(100, Math.round(left / span * 100))) : 0) + "%";
-    $("navPlanFoot").textContent = B.paidTill
-      ? (left >= 0 ? "Paid till " + niceDate(B.paidTill) + " · " + left + " days left" : niceDate(B.paidTill) + " · " + Math.abs(left) + " days overdue")
-      : "No payment recorded yet";
-  } else {
-    $("navPlanName").textContent = callers + " active caller" + (callers === 1 ? "" : "s");
-    $("navPlanSub").textContent = (A.branches || []).length + " branch" + ((A.branches || []).length === 1 ? "" : "es");
-    $("navPlanBar").style.width = "0";
-    $("navPlanFoot").textContent = owner ? "Open Billing for the plan" : "Other branches are not shown";
-  }
+  $("navPlanName").textContent = callers + " active caller" + (callers === 1 ? "" : "s");
+  $("navPlanSub").textContent = (A.branches || []).length + " branch" + ((A.branches || []).length === 1 ? "" : "es");
+  $("navPlanFoot").textContent = owner ? "All branches" : "Other branches are not shown";
 }
 $("navSearch").oninput = () => {
   const q = v("navSearch");
@@ -2777,159 +2569,6 @@ async function downloadIssued(list){
   }catch(e){ /* the sheet already has them, so a failed download is not fatal */ }
 }
 
-/* ================= Billing ================= */
-let B = null;
-const PLAN_MONTHS = { Monthly: 1, Quarterly: 3, Yearly: 12 };
-function rupee(n){ return "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN"); }
-async function loadBilling(){
-  busy(true);
-  try{ B = await call("billingData", {}); renderBilling(); }
-  catch(e){ popup("Could not load billing", e.message); }
-  busy(false);
-}
-function renderBilling(){
-  if (!B) return;
-  $("bPlanName").textContent = B.plan;
-  $("bPlanRate").textContent = rupee(B.rate) + " per caller per " + (B.months === 1 ? "month" : B.months + " months");
-  $("bCallers").textContent = B.billable;
-  $("bCallersSub").textContent = B.fixedCount
-    ? "set by you \u00b7 " + B.callers + " active now"
-    : (B.freeCallers ? B.callers + " active, " + B.freeCallers + " not charged" : "all active callers");
-  $("bAmount").textContent = rupee(B.amount);
-  $("bAmountSub").textContent = "works out to " + rupee(B.perMonth) + " a month";
-  $("bPaidTill").textContent = B.paidTill ? niceDate(B.paidTill) : "not paid yet";
-  $("bDaysLeft").textContent = B.paidTill
-    ? (B.daysLeft >= 0 ? B.daysLeft + " day" + (B.daysLeft === 1 ? "" : "s") + " left" : Math.abs(B.daysLeft) + " days overdue")
-    : "record the first payment below";
-  $("bCollected").textContent = rupee(B.collected);
-
-  const st = $("bStatus");
-  st.classList.remove("hidden", "warn", "bad", "ok");
-  if (B.neverPaid){ st.classList.add("warn"); st.textContent = "No payment recorded yet. The next period runs " + niceDate(B.nextFrom) + " to " + niceDate(B.nextTo) + " and comes to " + rupee(B.amount) + "."; }
-  else if (B.expired){ st.classList.add("bad"); st.textContent = "Subscription ended on " + niceDate(B.paidTill) + " — " + Math.abs(B.daysLeft) + " days ago. " + rupee(B.amount) + " is due for " + niceDate(B.nextFrom) + " to " + niceDate(B.nextTo) + "."; }
-  else if (B.daysLeft <= 7){ st.classList.add("warn"); st.textContent = "Renewal due in " + B.daysLeft + " day" + (B.daysLeft === 1 ? "" : "s") + ". " + rupee(B.amount) + " for " + niceDate(B.nextFrom) + " to " + niceDate(B.nextTo) + "."; }
-  else { st.classList.add("ok"); st.textContent = "Paid up to " + niceDate(B.paidTill) + ". Nothing due for another " + B.daysLeft + " days."; }
-
-  const base = B.rates.Monthly * 12;
-  $("bPlans").innerHTML = ["Monthly", "Quarterly", "Yearly"].map(name => {
-    const m = PLAN_MONTHS[name], r = B.rates[name], yearly = r * (12 / m);
-    const save = base > 0 ? Math.round((1 - yearly / base) * 100) : 0;
-    return '<div class="plan' + (name === B.plan ? " on" : "") + '" data-plan="' + name + '">' +
-      (save > 0 ? '<span class="save">save ' + save + "%</span>" : "") +
-      "<h3>" + name + "</h3>" +
-      '<div class="price">' + rupee(r) + '</div>' +
-      '<div class="per">per caller' + (m === 1 ? " a month" : " for " + m + " months") + "</div>" +
-      '<div class="tot">' + rupee(r * B.billable) + " for " + B.billable + " callers</div>" +
-      '<div class="per">' + rupee(Math.round(r * B.billable / m)) + " a month · " + rupee(yearly * B.billable) + " a year</div>" +
-      "</div>";
-  }).join("");
-  document.querySelectorAll("[data-plan]").forEach(el => el.onclick = () => saveBilling(el.dataset.plan));
-
-  $("bView").innerHTML = [
-    ["Monthly", rupee(B.rates.Monthly) + " / caller", B.plan === "Monthly"],
-    ["Quarterly", rupee(B.rates.Quarterly) + " / caller", B.plan === "Quarterly"],
-    ["Yearly", rupee(B.rates.Yearly) + " / caller", B.plan === "Yearly"],
-    ["Callers billed", B.fixedCount ? B.billable + " (fixed)" : B.billable + " (all active)", false],
-    ["Callers not charged", B.fixedCount ? "—" : String(B.freeCallers), false],
-    ["Bill to", B.billedTo || "—", false],
-    ["Bill from", B.billedBy || "—", false],
-    ["UPI for the invoice", B.upi || "—", false],
-    ["Recorded payments", String(B.payments.length), false],
-  ].map(r => '<div class="' + (r[2] ? "on" : "") + '"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>").join("");
-  $("bRateM").value = B.rates.Monthly; $("bRateQ").value = B.rates.Quarterly; $("bRateY").value = B.rates.Yearly;
-  $("bCount").value = B.billedCallers; $("bFree").value = B.freeCallers; $("bTo").value = B.billedTo; $("bBy").value = B.billedBy; $("bUpi").value = B.upi;
-
-  renderSidebar();
-  $("bPays").innerHTML = B.payments.length ? B.payments.map(p =>
-    "<tr><td>" + esc(niceDate(p.received)) + "</td><td>" + esc(niceDate(p.from)) + " – " + esc(niceDate(p.to)) +
-    "</td><td>" + esc(p.plan || "") + '</td><td class="num">' + esc(p.callers || "") + '</td><td class="num">' + rupee(p.rate) +
-    '</td><td class="num"><b>' + rupee(p.amount) + "</b></td><td>" + esc(p.mode || "") + "</td><td>" + esc(p.reference || "") +
-    "</td><td>" + esc(p.by || "") + "</td></tr>").join("")
-    : '<tr><td colspan="9" style="color:var(--muted)">No payments recorded yet.</td></tr>';
-}
-async function saveBilling(plan){
-  $("bErr").textContent = ""; busy(true);
-  try{
-    B = await call("saveBilling", { billing: {
-      plan: plan || B.plan, rateMonthly: v("bRateM"), rateQuarterly: v("bRateQ"), rateYearly: v("bRateY"),
-      freeCallers: v("bFree"), billedCallers: v("bCount"), billedTo: v("bTo"), billedBy: v("bBy"), upi: v("bUpi") } });
-    $("pyAmount").value = B.amount;
-    renderBilling(); toast("Saved");
-  }catch(e){ $("bErr").textContent = e.message; }
-  busy(false);
-}
-function bEditMode(on){
-  $("bForm").classList.toggle("hidden", !on);
-  $("bView").classList.toggle("hidden", on);
-  $("bEdit").classList.toggle("hidden", on);
-  $("bErr").textContent = "";
-}
-$("bEdit").onclick = () => bEditMode(true);
-$("bPlansPage").onclick = () => {
-  if (!B || !B.appUrl) return;
-  const url = B.appUrl + "?page=plans";
-  const w = window.open(url, "_blank");
-  if (!w) popup("Plans page", "Pop-ups are blocked. The page is at:\n\n" + url);
-};
-$("bCancel").onclick = () => { bEditMode(false); renderBilling(); };
-$("bSave").onclick = async () => { await saveBilling(null); bEditMode(false); };
-$("pyOpen").onclick = () => {
-  if (!B) return;
-  $("pyLead").textContent = "The " + B.plan.toLowerCase() + " plan for " + B.billable + " callers comes to " +
-    rupee(B.amount) + ", covering " + niceDate(B.nextFrom) + " to " + niceDate(B.nextTo) + ".";
-  $("pyAmount").value = B.amount;
-  $("pyDate").value = B.today;
-  $("pyFrom").value = B.nextFrom;
-  $("pyBy").value = B.billedTo;
-  $("pyRef").value = "";
-  $("pyErr").textContent = "";
-  $("payModal").classList.remove("hidden");
-};
-$("pySave").onclick = async () => {
-  $("pyErr").textContent = "";
-  if (!v("pyAmount")) { $("pyErr").textContent = "Please enter the amount received."; return; }
-  busy(true);
-  try{
-    B = await call("recordPayment", { payment: {
-      amount: v("pyAmount"), received: v("pyDate"), from: v("pyFrom"), plan: B.plan,
-      mode: v("pyMode"), reference: v("pyRef"), paidBy: v("pyBy") } });
-    $("payModal").classList.add("hidden");
-    renderBilling(); toast("Payment recorded — paid till " + niceDate(B.paidTill));
-  }catch(e){ $("pyErr").textContent = e.message; }
-  busy(false);
-};
-$("bInvoice").onclick = () => {
-  if (!B) return;
-  const from = v("pyFrom") || B.nextFrom, to = B.nextTo;
-  const no = "INV-" + from.replace(/-/g, "").slice(2) + "-" + B.billable;
-  const win = window.open("", "_blank");
-  if (!win) { popup("Pop-up blocked", "Please allow pop-ups for this site, then press the invoice button again."); return; }
-  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + no + '</title><style>' +
-    'body{font-family:Arial,Helvetica,sans-serif;color:#16201e;max-width:720px;margin:36px auto;padding:0 20px}' +
-    'h1{font-size:22px;margin:0 0 2px}.m{color:#6b7a76;font-size:13px}' +
-    '.bar{height:4px;background:#0b3f39;margin:14px 0 20px;border-radius:3px}' +
-    'table{width:100%;border-collapse:collapse;margin-top:18px}' +
-    'th,td{border-bottom:1px solid #e3e9e7;padding:10px 8px;text-align:left;font-size:14px}' +
-    'th{background:#f3f6f5;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#54635f}' +
-    '.num{text-align:right}.tot td{border-top:2px solid #0b3f39;border-bottom:none;font-weight:bold;font-size:16px}' +
-    '.two{display:flex;justify-content:space-between;gap:30px;margin-top:6px}' +
-    '@media print{body{margin:0}.noprint{display:none}}</style></head><body>' +
-    "<h1>" + esc(B.billedBy || "Team Attendance") + "</h1>" +
-    '<div class="m">Team Attendance — subscription invoice</div><div class="bar"></div>' +
-    '<div class="two"><div><div class="m">Billed to</div><b>' + esc(B.billedTo || "—") + "</b></div>" +
-    '<div style="text-align:right"><div class="m">Invoice no.</div><b>' + no + "</b>" +
-    '<div class="m" style="margin-top:6px">Date</div><b>' + niceDate(B.today) + "</b></div></div>" +
-    "<table><thead><tr><th>Description</th><th class='num'>Callers</th><th class='num'>Rate</th><th class='num'>Amount</th></tr></thead><tbody>" +
-    "<tr><td>Team Attendance subscription — " + B.plan.toLowerCase() + "<br><span class='m'>" + niceDate(from) + " to " + niceDate(to) + "</span></td>" +
-    "<td class='num'>" + B.billable + "</td><td class='num'>" + rupee(B.rate) + "</td><td class='num'>" + rupee(B.amount) + "</td></tr>" +
-    "<tr class='tot'><td colspan='3'>Total payable</td><td class='num'>" + rupee(B.amount) + "</td></tr>" +
-    "</tbody></table>" +
-    (B.upi ? '<p class="m" style="margin-top:22px">Pay by UPI to <b style="color:#16201e">' + esc(B.upi) + "</b></p>" : "") +
-    '<p class="m">' + B.billable + " callers × " + rupee(B.rate) + " · works out to " + rupee(B.perMonth) + " a month.</p>" +
-    '<p class="noprint" style="margin-top:26px"><button onclick="window.print()" style="padding:10px 18px;font-size:14px;background:#0b3f39;color:#fff;border:0;border-radius:8px;cursor:pointer">Print or save as PDF</button></p>' +
-    "</body></html>");
-  win.document.close();
-};
 $("bkFile").onchange = async () => {
   const f = $("bkFile").files[0];
   $("bkFileName").textContent = f ? f.name : "No file chosen";
@@ -3151,54 +2790,6 @@ document.addEventListener("click", () => { if (calFor) closeCal(); });
 window.addEventListener("resize", closeCal);
 document.querySelectorAll("input[type=date]").forEach(makeDatePicker);
 
-/* ================= public plans page ================= */
-const PL_MONTHS = { m: 1, q: 3, y: 12 };
-const PL_LABEL  = { m: "/mo", q: "/quarter", y: "/year" };
-const PL_TIERS  = [["Small team", 25], ["Growing team", 60], ["Your team", 0], ["Large team", 120]];
-const PL_LINES  = ["Every feature, no limits", "Any number of branches and SMs", "Unlimited reports and downloads"];
-let PL = null;
-
-function plRender(cycle){
-  const rate = PL.rates[cycle], months = PL_MONTHS[cycle], mine = PL.callers;
-  const tiers = PL_TIERS.map(t => [t[0], t[1] || mine, !t[1]]);
-  $("plGrid").innerHTML = tiers.map(t => {
-    const n = t[1], total = rate * n, perMonth = rate / months;
-    const save = PL.rates.m > 0 ? Math.round((1 - perMonth / PL.rates.m) * 100) : 0;
-    return '<div class="plcard' + (t[2] ? " pick" : "") + '">' +
-      (t[2] ? '<span class="pltag">Your plan</span>' : "") +
-      "<h2>" + esc(t[0]) + '</h2><p class="plseats">' + (t[2] ? n + " callers" : "Up to " + n + " callers") + "</p>" +
-      '<div class="plprice">' + rupee(total) + "<em>" + PL_LABEL[cycle] + "</em></div>" +
-      '<p class="plper">' + rupee(total / months) + " a month · " + rupee(total * (12 / months)) + " a year</p>" +
-      '<span class="plsave">' + (save > 0 ? "save " + save + "%" : "") + "</span>" +
-      '<p class="plrate">Works out to <b>' + rupee(perMonth) + " per caller a month</b></p>" +
-      "<ul>" + PL_LINES.map(l => "<li>" + l + "</li>").join("") + "</ul></div>";
-  }).join("");
-
-  $("plSeats").textContent = mine + " active caller" + (mine === 1 ? "" : "s");
-  $("plAmt").innerHTML = rupee(rate * mine) + '<span style="font-size:13px;font-weight:600;color:var(--muted)">' + PL_LABEL[cycle] + "</span>";
-  $("plRates").textContent = rupee(PL.rates.m) + " a month, " + rupee(PL.rates.q) + " a quarter or " + rupee(PL.rates.y) + " a year";
-  $("plYrHead").textContent = mine + " callers / year";
-  $("plCompare").innerHTML =
-    "<tr><td>Zoho People — Professional</td><td class='num'>₹100</td><td class='num'>" + rupee(100 * 12 * mine) + "</td></tr>" +
-    "<tr><td>greytHR — Growth</td><td class='num'>≈ ₹88</td><td class='num'>" + rupee(88 * 12 * mine) + "</td></tr>" +
-    "<tr class='us'><td>Team Attendance — annual</td><td class='num'>" + rupee(PL.rates.y / 12) + "</td><td class='num'>" + rupee(PL.rates.y * mine) + "</td></tr>";
-}
-function plStart(info){
-  PL = info;
-  setAuth(false);
-  ["signInView", "callerView", "adminView"].forEach(id => $(id).classList.add("hidden"));
-  const shell = document.querySelector(".auth-wrap");
-  if (shell) shell.classList.add("hidden");
-  $("plansView").classList.remove("hidden");
-  $("plToggle").addEventListener("click", e => {
-    const b = e.target.closest("button[data-cycle]");
-    if (!b) return;
-    [...$("plToggle").children].forEach(x => x.classList.toggle("on", x === b));
-    plRender(b.dataset.cycle);
-  });
-  plRender("m");
-}
-
 /* ================= start ================= */
 /* The loading screen walks through its steps while the first answer is on its way, and
    says so if the server takes a while. Nothing waits on it; it is only what you look at. */
@@ -3231,22 +2822,8 @@ async function bootApp(){
   try{ show(await call("me")); }catch(e){ signOut(); }
   hideBoot();
 }
-async function bootPlans(){
-  showBoot("Subscription plans", ["Opening…", "Getting the latest prices…", "Almost there…"]);
-  try{ plStart(await call("plansData", {})); }
-  catch(e){ popup("Could not load the plans page", e.message); }
-  hideBoot();
-}
 (function(){
-  if (window.__BOOT && window.__BOOT.page === "plans") return plStart(window.__BOOT.plans);
-  var fromUrl = (location.search || "") + (location.hash || "") + (document.referrer || "");
-  if (HOSTED && google.script.url && google.script.url.getLocation){
-    google.script.url.getLocation(function(loc){
-      var page = loc && loc.parameter ? loc.parameter.page : "";
-      if (page === "plans") bootPlans(); else bootApp();
-    });
-  } else if (/[?&]page=plans/.test(fromUrl)) { bootPlans(); }
-  else { bootApp(); }
+  bootApp();
   // the page may be opened while signed out, so never leave the screen up for ever
   setTimeout(() => { if (!$("bootView").classList.contains("hidden") && !busyCount) hideBoot(); }, 25000);
 })();
