@@ -1291,6 +1291,13 @@ const store = {
   set(k,x){ try{ localStorage.setItem(k,x); }catch(e){} },
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
+/* The sign-in lives in this tab only, so each tab can be signed in as a different person. */
+const tabStore = {
+  get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } },
+  set(k,x){ try{ sessionStorage.setItem(k,x); }catch(e){} },
+  del(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+};
+store.del("att_token");                  // an older page kept the sign-in for every tab
 function msgDate(key){ const p = key.split("-"); return Number(p[2]) + "-" + Number(p[1]) + "-" + p[0].slice(2); }
 function niceDate(key){ if(!key) return ""; const p = key.split("-"); return p.length===3 ? p[2]+"-"+p[1]+"-"+p[0] : key; }
 function fmt12(mins){ let h=Math.floor(mins/60), m=mins%60; const ap=h>=12?"PM":"AM"; h=h%12||12; return h+":"+pad(m)+" "+ap; }
@@ -1374,7 +1381,7 @@ function fill(sel, items, selected, placeholder){
 }
 
 /* server call */
-let token = store.get("att_token");
+let token = tabStore.get("att_token");
 /* The same page runs in two places: served by Apps Script itself, and as a plain file on
    GitHub Pages. Inside Apps Script it talks over google.script.run; anywhere else it posts
    to the web app's own URL. Everything above and below this point is identical either way. */
@@ -1419,7 +1426,7 @@ $("signInForm").addEventListener("submit", async e => {
   busy(true);
   try{
     const st = await call("login", { username: v("uname"), password: $("pwd").value });
-    token = st.token; store.set("att_token", token);
+    token = st.token; tabStore.set("att_token", token);
     $("pwd").value = "";
     busy(false);
     showBoot("Welcome, " + String(st.user.name || "").trim().split(/\s+/)[0],
@@ -1442,7 +1449,7 @@ setAuth(true);
 
 function signOut(){
   setAuth(true);
-  token = null; store.del("att_token");
+  token = null; tabStore.del("att_token");
   ["callerView","adminView"].forEach(id => $(id).classList.add("hidden"));
   document.body.classList.remove("adminShell");
   $("signInView").classList.remove("hidden");
