@@ -27,8 +27,7 @@ function ss_() { return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.
 
 const COLS = {
   'Employees': ['Employee ID', 'First Name', 'Last Name', 'Full Name', 'Phone', 'Branch', 'Joining Date',
-                'Role', 'Status', 'Created On', 'Password Hash', 'PAN', 'Aadhaar', 'SM', 'CP Firm', 'Location', 'Password',
-                'Branches'],
+                'Role', 'Status', 'Created On', 'PAN', 'Aadhaar', 'SM', 'CP Firm', 'Location', 'Password'],
   'Attendance': ['Date', 'Day', 'Employee ID', 'Employee Name', 'Branch', 'SM', 'CP Firm', 'Location',
                  'Login Time', 'Late', 'Logout Time', 'Hours Worked', 'Total Calls', 'Connect Calls', 'Connect %',
                  'Lead of the Day', 'Site Visit Done', 'Tomorrow Site Visit', 'Booking', 'Site Visit Confirmed WTD', 'Status',
@@ -85,7 +84,7 @@ function setup() {
   });
   if (users_().length === 0)
     appendObj_('Employees', { 'Employee ID': 'admin', 'First Name': 'Admin', 'Last Name': '', 'Full Name': 'Admin',
-      'Role': 'Admin', 'Status': 'Active', 'Created On': now_('yyyy-MM-dd HH:mm'), 'Password Hash': hash_('admin', 'admin123') });
+      'Role': 'Admin', 'Status': 'Active', 'Created On': now_('yyyy-MM-dd HH:mm'), 'Password': 'admin123' });
   seed_('Branches', ['Elements Callers', 'Airoli Commercial Calling', 'Eden Garden Airoli Caller',
                      'Upvan Callers', 'Nerul Commercial Callers', 'Juinagar Commercial Calling']);
   seed_('SMs', ['sohail sir', 'Aman sir', 'anand sir', 'Saurabh Khandagale']);
@@ -213,15 +212,14 @@ function format_(ss) {
   s.getRange('G2:G').setNumberFormat('dd-mmm-yyyy');
   s.getRange('F2:F').setDataValidation(SpreadsheetApp.newDataValidation()
     .requireValueInRange(ss.getSheetByName('Branches').getRange('A2:A'), true).setAllowInvalid(true).build());
-  s.getRange('H2:H').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Caller', 'Admin'], true).build());
+  s.getRange('H2:H').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Caller', 'Branch Manager', 'Admin'], true).build());
   s.getRange('I2:I').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Active', 'Inactive'], true).build());
   s.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Inactive').setBackground('#fdecea').setFontColor('#8a1f14').setRanges([s.getRange('I2:I')]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Active').setBackground('#e7f6ef').setFontColor('#0b6b45').setRanges([s.getRange('I2:I')]).build(),
   ]);
   [130, 110, 110, 160, 130, 190, 110, 80, 80, 130, 120].forEach(function (w, i) { s.setColumnWidth(i + 1, w); });
-  s.hideColumns(11);                                          // Password Hash – never needed by admin
-  s.getRange('K1').setNote('Encrypted password. Do not edit. Use "Reset password" in the admin panel.');
+  s.getRange('P1').setNote('The password the person signs in with. Change it from the admin panel (Password or Reset password).');
   // Attendance
   s = ss.getSheetByName('Attendance');
   s.getRange('A2:A').setNumberFormat('dd-mmm-yyyy');
@@ -400,10 +398,6 @@ function parse12_(t) {            // "9:40 AM" -> minutes after midnight
 function num_(v) { const n = parseFloat(String(v || '').replace(/[^\d.]/g, '')); return isNaN(n) ? 0 : n; }
 
 /* ================= Users & sessions ================= */
-function hash_(username, password) {
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(username).toLowerCase() + ':' + password);
-  return bytes.map(function (b) { return ((b + 256) % 256).toString(16).padStart(2, '0'); }).join('');
-}
 /* Three roles. A branch manager runs one or more branches: they see, add and edit only the
    people in those branches, and nothing from any other branch. */
 function role_(v) {
@@ -442,10 +436,16 @@ function guardScope_(me, sc, target) {
 function users_() {
   return table_('Employees').rows.map(function (o) {
     const name = o['Full Name'] || [o['First Name'], o['Last Name']].filter(String).join(' ');
-    return { username: String(o['Employee ID'] || '').trim().toLowerCase(), hash: o['Password Hash'], name: name,
-             first: o['First Name'], last: o['Last Name'], phone: o['Phone'] || '', branch: o['Branch'], joining: o['Joining Date'],
-             role: role_(o['Role']),
-             branches: String(o['Branches'] || '').split(',').map(function (s) { return s.trim(); }).filter(String),
+    const role = role_(o['Role']);
+    // A branch manager's branches sit in the Branch column, comma separated ("Elements, Upvan").
+    // The old separate Branches column is still read if it is there.
+    const blist = String((role === 'branch' && o['Branches']) ? o['Branches'] : (o['Branch'] || ''))
+      .split(',').map(function (s) { return s.trim(); }).filter(String);
+    return { username: String(o['Employee ID'] || '').trim().toLowerCase(), name: name,
+             first: o['First Name'], last: o['Last Name'], phone: o['Phone'] || '',
+             branch: role === 'branch' ? (blist[0] || '') : o['Branch'], joining: o['Joining Date'],
+             role: role,
+             branches: role === 'branch' ? blist : [],
              active: String(o['Status'] || 'Active').toLowerCase() === 'inactive' ? 'no' : 'yes',
              pan: o['PAN'] || '', aadhaar: o['Aadhaar'] || '', password: o['Password'] || '',
              sm: o['SM'] || '', cp: o['CP Firm'] || '', loc: o['Location'] || '',
@@ -467,7 +467,7 @@ function idFields_(x) {
 }
 function publicUser_(u) {
   return { username: u.username, name: u.name, first: u.first, last: u.last,
-           phone: u.phone, branch: u.branch, joining: u.joining, role: u.role,
+           phone: u.phone, branch: u.role === 'branch' ? u.branches.join(', ') : u.branch, joining: u.joining, role: u.role,
            active: u.active, created: u.created, pan: u.pan, aadhaar: u.aadhaar, sm: u.sm, cp: u.cp, loc: u.loc,
            password: u.password, branches: u.branches || [] };
 }
@@ -646,7 +646,8 @@ function api(action, p) {
 const API = {
   login: function (p) {
     const u = findUser_(p.username);
-    if (!u || u.hash !== hash_(u.username, p.password || '')) throw new Error('Wrong Login ID or password.');
+    if (!u || !String(u.password || '') || String(u.password) !== String(p.password || '').trim())
+      throw new Error('Wrong Login ID or password.');
     if (u.active !== 'yes') throw new Error('Your account is inactive. Please contact admin.');
     const st = stateFor_(u);
     st.token = newToken_(u.username);
@@ -863,10 +864,10 @@ const API = {
       const username = makeUsername_(name, digits);
       const password = makePassword_();
       appendObj_('Employees', Object.assign({ 'Employee ID': username, 'First Name': first, 'Last Name': last, 'Full Name': name,
-        'Phone': phone, 'Branch': role === 'branch' ? manages[0] : (x.branch || ''), 'Joining Date': x.joining || '',
-        'Role': roleLabel_(role), 'Branches': manages.join(', '),
+        'Phone': phone, 'Branch': role === 'branch' ? manages.join(', ') : (x.branch || ''), 'Joining Date': x.joining || '',
+        'Role': roleLabel_(role),
         'Status': active === 'no' ? 'Inactive' : 'Active', 'Created On': now_('yyyy-MM-dd HH:mm'),
-        'Password Hash': hash_(username, password), 'Password': password }, idFields_(x)));
+        'Password': password }, idFields_(x)));
       const out = API.adminData(p);
       out.credentials = { name: name, username: username, password: password, phone: phone, isNew: true };
       return out;
@@ -881,8 +882,7 @@ const API = {
       throw new Error('This phone number is already added for another caller.');
     updateObj_('Employees', existing.row, Object.assign({}, existing.raw, { 'First Name': first, 'Last Name': last,
       'Full Name': name, 'Phone': phone, 'Joining Date': x.joining || '', 'Role': roleLabel_(role),
-      'Branches': role === 'branch' ? manages.join(', ') : '',
-      'Branch': role === 'branch' ? manages[0] : existing.branch,
+      'Branch': role === 'branch' ? manages.join(', ') : (existing.role === 'branch' ? (x.branch || '') : existing.branch),
       'Status': active === 'no' ? 'Inactive' : 'Active' }, idFields_(x)));
     return API.adminData(p);
   },
@@ -939,7 +939,7 @@ const API = {
         try { extra = idFields_(r); } catch (e) { extra = {}; }     // a bad optional value is left out, the caller is still added
         out.push(rowArr_(head, Object.assign({ 'Employee ID': username, 'First Name': first, 'Last Name': last, 'Full Name': name,
           'Phone': '+91 ' + phone, 'Branch': branch, 'Joining Date': joining, 'Role': 'Caller', 'Status': 'Active',
-          'Created On': stamp, 'Password Hash': hash_(username, password), 'Password': password }, extra)));
+          'Created On': stamp, 'Password': password }, extra)));
         added.push({ no: no, name: name, username: username, password: password, phone: '+91 ' + phone,
                      branch: branch, joining: joining });
       });
@@ -996,17 +996,16 @@ const API = {
   issuePasswords: function (p) {
     auth_(p.token, true);
     const head = headOf_('Employees');
-    const col = head.indexOf('Password') + 1, hcol = head.indexOf('Password Hash') + 1;
-    if (col < 1 || hcol < 1) throw new Error('The Password column is missing. Run setup once, then try again.');
+    const col = head.indexOf('Password') + 1;
+    if (col < 1) throw new Error('The Password column is missing. Run setup once, then try again.');
     const waiting = users_().filter(function (u) {
-      return u.role === 'caller' && u.active === 'yes' && !String(u.password || '').trim();
+      return u.role !== 'admin' && u.active === 'yes' && !String(u.password || '').trim();
     });
     if (p.check) return { count: waiting.length };
     if (!waiting.length) throw new Error('Every active caller already has a password in the sheet.');
     const sh = sheet_('Employees'), issued = [];
     waiting.forEach(function (u) {
       const pw = makePassword_();
-      sh.getRange(u.row, hcol).setValue(hash_(u.username, pw));
       sh.getRange(u.row, col).setValue(pw);
       issued.push({ name: u.name, username: u.username, password: pw, phone: u.phone, branch: u.branch, sm: u.sm });
     });
@@ -1022,7 +1021,7 @@ const API = {
     if (!u) throw new Error('User not found.');
     guardScope_(admin, sc, u);
     const password = makePassword_();
-    updateObj_('Employees', u.row, Object.assign({}, u.raw, { 'Password Hash': hash_(u.username, password), 'Password': password }));
+    updateObj_('Employees', u.row, Object.assign({}, u.raw, { 'Password': password }));
     const out = API.adminData(p);
     out.credentials = { name: u.name, username: u.username, password: password, phone: u.phone, isNew: false };
     return out;
@@ -1038,7 +1037,7 @@ const API = {
     if (pw.length < 4) throw new Error('A password needs at least 4 characters.');
     if (pw.length > 24) throw new Error('A password can be at most 24 characters.');
     if (/\s/.test(pw)) throw new Error('A password cannot have spaces in it.');
-    updateObj_('Employees', u.row, Object.assign({}, u.raw, { 'Password Hash': hash_(u.username, pw), 'Password': pw }));
+    updateObj_('Employees', u.row, Object.assign({}, u.raw, { 'Password': pw }));
     const out = API.adminData(p);
     out.credentials = { name: u.name, username: u.username, password: pw, phone: u.phone, isNew: false };
     return out;
