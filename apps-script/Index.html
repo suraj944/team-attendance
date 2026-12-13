@@ -55,6 +55,9 @@
   .field svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#8a9690;pointer-events:none}
   .field input{padding-left:42px;height:48px;border-radius:12px;background:#f7f9f8;border-color:#e3e9e6}
   .field input:focus{background:#fff}
+  #signInView .field input{padding:0 12px 0 42px !important;height:48px !important;font-size:15px}
+  #signInView .field #pwd{padding-right:66px !important}
+  #signInView .field svg{z-index:1}
   .field .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 10px;background:none;color:var(--muted);font-size:13px;font-weight:600}
   .field .eye:hover{background:#eef2f0}
   body.auth #signInForm button[type=submit]{height:50px;border-radius:12px;font-size:16px;margin-top:24px;
@@ -1544,6 +1547,7 @@ function signOut(){
   setAuth(true);
   token = null; store.del("att_token");
   ["callerView","adminView"].forEach(id => $(id).classList.add("hidden"));
+  document.body.classList.remove("adminShell");
   $("signInView").classList.remove("hidden");
 }
 function show(st){
