@@ -503,6 +503,12 @@
     .adminShell .page .toolbar button,.adminShell .page .toolbar .btn{width:100%;margin:0}
   }
   .link{white-space:nowrap}
+  .gpsnote{margin-top:10px;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:9px;background:#eef6f3;color:#0f5a4f;border:1px solid #cfe5dd}
+  .gpsnote.ok{background:#e9f7ef;color:#1a6b3c;border-color:#bfe3cc}
+  .gpsnote.bad{background:#fdecec;color:#9b2c2c;border-color:#f3c4c4}
+  .livebox{text-align:left;margin:12px 0 4px;padding:11px 13px;border-radius:10px;background:#fff8e6;border:1px solid #f1dca6;color:#5c4510;font-size:13px;line-height:1.5}
+  .livebox ol{margin:6px 0 6px 18px;padding:0}
+  .livebox small{color:#7a6326}
 </style>
 </head>
 <body class="auth">
@@ -653,6 +659,7 @@
         <div style="grid-column:1/-1"><label>Branch</label><input id="fxBranch" readonly></div>
       </div>
       <p class="hint" style="text-align:left;margin:8px 0 2px">Set by your admin. Ask them if any of this is wrong.</p>
+      <div class="gpsnote" id="gpsNote">📍 Your location is taken when you press Submit. The Login cannot be posted without it.</div>
     </div>
 
     <div id="logoutFields" class="hidden">
@@ -929,6 +936,15 @@
       <p>Now open WhatsApp, choose your group and press send.</p>
       <div class="preview" id="c2Msg"></div>
       <a class="btn wa" id="c2Wa" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
+      <div class="livebox hidden" id="c2Live">
+        <b>After sending, share your live location for 8 hours</b>
+        <ol>
+          <li>In the same WhatsApp group, tap 📎 (or +) next to the message box.</li>
+          <li>Tap <b>Location</b>, then <b>Share live location</b>.</li>
+          <li>Choose <b>8 hours</b> and press send.</li>
+        </ol>
+        <small>Your SM checks this in the group. The website cannot turn it on for you.</small>
+      </div>
       <button type="button" class="ghost" id="c2Copy">Copy message</button>
       <button type="button" class="ghost" id="c2Close">Close</button>
     </div>
@@ -1220,6 +1236,7 @@ const PROC_JOBS = {
   adminData:    ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 0],
   adminRequests:["Loading the requests…",      ["Connecting to the server", "Getting the requests", "Updating your screen"], "Up to date", 0],
   post:         ["Posting…",                   ["Checking the details", "Saving your entry", "Getting WhatsApp ready"], "Posted", 1],
+  gps:          ["Getting your location…",    ["Asking your phone", "Reading the GPS", "Checking accuracy"], "Location found", 0],
   requestLogout:["Sending your request…",      ["Checking the details", "Sending it to your admin", "Updating your screen"], "Sent", 1],
   decideRequest:["Saving your decision…",      ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1],
   saveUser:     ["Saving…",                    ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
@@ -1512,7 +1529,7 @@ function buildMessage(){
     "SM :  " + getSm(),
     "Location:  " + getLoc(),
     "Login time :" + loginTimeText(),
-  ].join("\n");
+  ].concat(GPS ? ["Live location : " + gpsLink(GPS)] : []).join("\n");
   return [
     "Date: " + date,
     "Caller Name :- " + S.user.name,
@@ -1559,9 +1576,27 @@ function validate(){
   return "";
 }
 
+/* ---------- GPS: required with every Login ---------- */
+let GPS = null;
+function gpsLink(g){ return "https://maps.google.com/?q=" + g.lat.toFixed(6) + "," + g.lng.toFixed(6); }
+function gpsNote(cls, text){ const n = $("gpsNote"); n.className = "gpsnote" + (cls ? " " + cls : ""); n.textContent = text; }
+function getGps(){
+  return new Promise((resolve, reject) => {
+    if (!window.isSecureContext || !navigator.geolocation)
+      return reject(new Error("This browser cannot share your location. Open the website link in Chrome."));
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) }),
+      err => reject(new Error(err.code === 1
+        ? "Location permission is blocked. Allow location for this website in your browser settings, then try again."
+        : err.code === 3 ? "Could not get your location in time. Turn on location (GPS) and try again."
+        : "Could not get your location. Turn on location (GPS) and try again.")),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}
+
 /* submit -> confirm -> server -> WhatsApp */
 let pending = null;
-$("attForm").addEventListener("submit", e => {
+$("attForm").addEventListener("submit", async e => {
   e.preventDefault();
   const done = S && S.today[mode];
   if (done){   // already saved today: show the same message again (no new entry is created)
@@ -1569,13 +1604,23 @@ $("attForm").addEventListener("submit", e => {
     $("c2Title").textContent = "Your " + (mode === "login" ? "Login" : "Logout") + " message";
     $("c2Msg").textContent = msg;
     $("c2Wa").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+    $("c2Live").classList.toggle("hidden", mode !== "login");
     $("cStep1").classList.add("hidden"); $("cStep2").classList.remove("hidden");
     $("confirm").classList.remove("hidden");
     return;
   }
   const err = validate(); $("formErr").textContent = err; if (err) return;
+  if (mode === "login"){
+    gpsNote("", "📍 Getting your location… Press Allow if your phone asks.");
+    busy(true); procName("gps");
+    try { GPS = await getGps(); }
+    catch(e2){ busy(false); GPS = null; gpsNote("bad", "⚠️ " + e2.message); $("formErr").textContent = e2.message; updatePreview(); return; }
+    busy(false);
+    gpsNote("ok", "✓ Location found (accuracy about " + GPS.acc + " m). It will be added to your message.");
+    updatePreview();
+  }
   pending = mode === "login"
-    ? { type:"login", data:{ hour:$("lHour").value, min:$("lMin").value, ap:$("lAp").value, sm:getSm(), cp:getCp(), loc:getLoc() } }
+    ? { type:"login", data:{ hour:$("lHour").value, min:$("lMin").value, ap:$("lAp").value, sm:getSm(), cp:getCp(), loc:getLoc(), gps:GPS } }
     : { type:"logout", data:{ hour:$("oHour").value, min:$("oMin").value, ap:$("oAp").value, total:v("oTotal"), connect:v("oConnect"), lead:v("oLead"), visitToday:v("oVisitToday"), visitTom:v("oVisitTom"), booking:v("oBooking"), wtd:v("oWtd") } };
   $("cTitle").textContent = "Confirm your " + (mode === "login" ? "Login" : "Logout");
   $("cMsg").textContent = buildMessage();
@@ -1594,9 +1639,13 @@ $("cOk").onclick = async () => {
     else { LOGOUT_IDS.forEach(id => $(id).value = ""); $("oHour").value = ""; $("oMin").value = ""; $("oAp").value = "AM"; }
     $("lHour").value = ""; $("lMin").value = ""; $("lAp").value = "AM";
     S = res.state;
+    let msg = res.message || "";
+    if (p.type === "login" && p.data.gps && msg.indexOf("maps.google.com") < 0) msg += "\nLive location : " + gpsLink(p.data.gps);
+    if (p.type === "login") GPS = null;
     $("c2Title").textContent = (p.type === "login" ? "Login" : "Logout") + " saved";
-    $("c2Msg").textContent = res.message;
-    $("c2Wa").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(res.message);
+    $("c2Msg").textContent = msg;
+    $("c2Wa").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+    $("c2Live").classList.toggle("hidden", p.type !== "login");
     $("cStep1").classList.add("hidden"); $("cStep2").classList.remove("hidden");
     refresh();
   }catch(err){

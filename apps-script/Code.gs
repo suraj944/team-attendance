@@ -32,7 +32,8 @@ const COLS = {
   'Attendance': ['Date', 'Day', 'Employee ID', 'Employee Name', 'Branch', 'SM', 'CP Firm', 'Location',
                  'Login Time', 'Late', 'Logout Time', 'Hours Worked', 'Total Calls', 'Connect Calls', 'Connect %',
                  'Lead of the Day', 'Site Visit Done', 'Tomorrow Site Visit', 'Booking', 'Site Visit Confirmed WTD', 'Status',
-                 'Login Posted At', 'Logout Posted At', 'Admin Note', 'Login Message', 'Logout Message'],
+                 'Login Posted At', 'Logout Posted At', 'Admin Note', 'Login Message', 'Logout Message',
+                 'Login GPS', 'GPS Accuracy (m)', 'Login Map'],
   'Branch Transfers': ['Changed On', 'Employee ID', 'Employee Name', 'From Branch', 'To Branch', 'Effective Date', 'Changed By'],
   'Logout Requests': ['Request ID', 'Requested On', 'Employee ID', 'Employee Name', 'Branch', 'Date', 'Login Time', 'Logout Time',
                       'Total Calls', 'Connect Calls', 'Lead of the Day', 'Site Visit Done', 'Tomorrow Site Visit', 'Booking',
@@ -679,6 +680,13 @@ const API = {
         if (missing.length) throw new Error('Your admin has not set your ' + missing.join(', ') +
           ' yet. Please ask your admin to set it in the admin panel.');
         rec.sm = u.sm; rec.cp = u.cp; rec.loc = u.loc;
+        // the phone's GPS position is required with every login
+        const g = d.gps || {}, lat = Number(g.lat), lng = Number(g.lng), acc = Number(g.acc);
+        if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0))
+          throw new Error('Your location is needed to post the Login. Turn on location and press Allow, then try again.');
+        rec.gps = lat.toFixed(6) + ',' + lng.toFixed(6);
+        rec.acc = isFinite(acc) && acc > 0 ? Math.round(acc) : '';
+        rec.map = 'https://maps.google.com/?q=' + rec.gps;
         if (!rec.sm) throw new Error('Please choose the SM.');
         if (!rec.cp) throw new Error('Please enter the CP firm.');
         if (!rec.loc) throw new Error('Please enter the location.');
@@ -700,14 +708,15 @@ const API = {
         rec.time = fmt12_(omins);
         rec.sm = st.today.login.sm;                 // SM fixed from today's login
       }
-      let message = type === 'login' ? buildMessage_(type, today, u.name, rec) : '';
+      let message = type === 'login' ? buildMessage_(type, today, u.name, rec) + '\nLive location : ' + rec.map : '';
       const posted = now_('dd-MM-yyyy HH:mm:ss');
       if (type === 'login') {
         const lp = setting_('Late after', '10:00').split(':');
         appendObj_('Attendance', { 'Date': today, 'Day': DAYS_[dow_(today)].slice(0, 3), 'Employee ID': u.username,
           'Employee Name': u.name, 'Branch': u.branch, 'SM': rec.sm, 'CP Firm': rec.cp, 'Location': rec.loc,
           'Login Time': rec.time, 'Late': parse12_(rec.time) > Number(lp[0]) * 60 + Number(lp[1] || 0) ? 'Yes' : 'No',
-          'Status': 'Logout pending', 'Login Posted At': posted, 'Login Message': message });
+          'Status': 'Logout pending', 'Login Posted At': posted, 'Login Message': message,
+          'Login GPS': rec.gps, 'GPS Accuracy (m)': rec.acc, 'Login Map': rec.map });
       } else {
         message = writeLogout_(st.today.login, rec, today, u.name, posted, '');
       }
