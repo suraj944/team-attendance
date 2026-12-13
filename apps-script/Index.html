@@ -503,6 +503,17 @@
     .adminShell .page .toolbar button,.adminShell .page .toolbar .btn{width:100%;margin:0}
   }
   .link{white-space:nowrap}
+  .mtdhead{margin:16px 0 4px}.mtdhead h2{margin:0;font-size:18px}.mtdhead p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .mtdsec{margin:18px 0 8px;font-size:14px;color:var(--ink)}
+  .mtdwrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+  table.mtd{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}
+  .adminShell .page table.mtd{min-width:820px}
+  table.mtd th{background:#1b2430;color:#fff;font-weight:600;padding:7px 8px;text-align:left;white-space:nowrap}
+  table.mtd td{padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+  table.mtd .num{text-align:right}
+  table.mtd tr.tot td{background:#eef4f1;font-weight:700}
+  table.mtd tr.inact td{color:#9aa5a0}
+  table.mtd caption{caption-side:top;text-align:left;padding:8px 10px;font-weight:700;background:#f3f6f5;border-bottom:1px solid var(--line);letter-spacing:.03em}
   .gpsnote{margin-top:10px;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:9px;background:#eef6f3;color:#0f5a4f;border:1px solid #cfe5dd}
   .gpsnote.ok{background:#e9f7ef;color:#1a6b3c;border-color:#bfe3cc}
   .gpsnote.bad{background:#fdecec;color:#9b2c2c;border-color:#f3c4c4}
@@ -712,6 +723,7 @@
     <nav class="nav">
       <button type="button" data-atab="report" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Today</button>
       <button type="button" data-atab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Reports</button>
+      <button type="button" data-atab="mtd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h3M8 17h8M16 2v4M8 2v4"/></svg>MTD report</button>
       <button type="button" data-atab="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 11l2.5 2.5L16 8"/></svg>Attendance</button>
     </nav>
 
@@ -764,6 +776,22 @@
   </section>
 
   <!-- Reports -->
+  <section id="a_mtd" class="hidden">
+    <div class="toolbar">
+      <div><label for="mMonth">Month</label><select id="mMonth"></select></div>
+      <button type="button" id="mLoad">Show report</button>
+      <button type="button" id="mExcel" class="wa">⬇ Download Excel</button>
+    </div>
+    <div id="mOut" class="hidden">
+      <div class="mtdhead"><h2 id="mTitle"></h2><p id="mPeriod"></p></div>
+      <h3 class="mtdsec">Branch-wise MTD summary</h3>
+      <div class="mtdwrap"><table class="mtd" id="mSummary"></table></div>
+      <h3 class="mtdsec">Branch-wise telecaller MTD detail</h3>
+      <div id="mBranches"></div>
+    </div>
+    <p class="hint" id="mEmpty"></p>
+  </section>
+
   <section id="a_reports" class="hidden">
     <div class="toolbar">
       <div><label for="pFrom">From</label><input id="pFrom" type="date"></div>
@@ -1236,6 +1264,7 @@ const PROC_JOBS = {
   adminData:    ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 0],
   adminRequests:["Loading the requests…",      ["Connecting to the server", "Getting the requests", "Updating your screen"], "Up to date", 0],
   post:         ["Posting…",                   ["Checking the details", "Saving your entry", "Getting WhatsApp ready"], "Posted", 1],
+  mtdReport:    ["Loading the MTD report…",   ["Connecting to the server", "Counting the month", "Updating your screen"], "Up to date", 0],
   gps:          ["Getting your location…",    ["Asking your phone", "Reading the GPS", "Checking accuracy"], "Location found", 0],
   requestLogout:["Sending your request…",      ["Checking the details", "Sending it to your admin", "Updating your screen"], "Sent", 1],
   decideRequest:["Saving your decision…",      ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1],
@@ -1732,11 +1761,12 @@ async function loadAdmin(){
 }
 document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-atab]").forEach(x => x.classList.toggle("on", x === b));
-  ["report","reports","attendance","callers","lists","requests","transfers"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
+  ["report","reports","mtd","attendance","callers","lists","requests","transfers"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
   setPageHead(b.dataset.atab);
   if (b.dataset.atab === "requests") loadRequests();
   if (b.dataset.atab === "report") loadReport();
   if (b.dataset.atab === "reports" && !PR) setRange("month");
+  if (b.dataset.atab === "mtd" && !MT) loadMtd();
   if (b.dataset.atab === "attendance" && !AR) setARange("month");
   fitSoon();
 });
@@ -1744,6 +1774,7 @@ document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
 const PAGE_HEAD = {
   report:     ["Today", "Who is in, who is late and who has not posted — live from your Google Sheet"],
   reports:    ["Reports", "Calls, connects, leads and visits over any period you choose"],
+  mtd:        ["MTD report", "Month-to-date count for every branch and telecaller"],
   attendance: ["Attendance", "Present, absent and late, day by day"],
   callers:    ["Callers", "Add, edit and upload the people who post attendance"],
   lists:      ["Settings", "Branches, sales managers, locations, CP firms and the daily timings"],
@@ -1784,6 +1815,7 @@ function renderSidebar(){
     if (g.textContent.trim().toLowerCase() === "account") g.classList.toggle("hidden", !owner);
   });
   $("cIssue").classList.toggle("hidden", !owner);
+  $("mExcel").classList.toggle("hidden", !owner);      // only the main admin downloads the MTD report
   $("cBulk").classList.toggle("hidden", !owner);
   const badge = $("navScope");
   badge.classList.toggle("hidden", owner);
@@ -2756,6 +2788,94 @@ $("lSave").onclick = async () => {
   try{ A = await call("saveLists", { branches: lines("lBranches"), sms: lines("lSms"), locations: lines("lLocs"), cpFirms: lines("lCps"), reminderAt: v("lRemind"), lateAfter: v("lLate"), weeklyOff: $("lOff").value });
        renderAdmin(); toast("Settings saved"); }
   catch(err){ $("lErr").textContent = err.message; }
+  busy(false);
+};
+
+
+/* ================= MTD report (head office format) ================= */
+let MT = null;
+const MCOLS = [["days","Days Worked"],["total","Total Calls"],["connect","Connected"],["pct","Connect %"],["leads","Leads"],["svct","SVCT"],["ftdvc","FTD VC"],["visits","Visits Done"],["bookings","Bookings"]];
+const MSUM = ["days","total","connect","leads","svct","ftdvc","visits","bookings"];
+function mtdMonths(){
+  const sel = $("mMonth"); if (sel.options.length) return;
+  const t = new Date();
+  for (let i = 0; i < 12; i++){
+    const d = new Date(t.getFullYear(), t.getMonth() - i, 1);
+    const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    sel.add(new Option(MONTHS[d.getMonth()] + " " + d.getFullYear(), k));
+  }
+}
+function mtdTotals(rows){
+  const t = {}; MSUM.forEach(k => t[k] = rows.reduce((a, r) => a + (Number(r[k]) || 0), 0));
+  t.pct = t.total ? t.connect / t.total : 0; return t;
+}
+const pctTxt = x => (Math.round(x * 1000) / 10).toFixed(1) + "%";
+const mcell = (k, r) => '<td class="num">' + (k === "pct" ? pctTxt(r.total ? r.connect / r.total : 0) : (Number(r[k]) || 0).toLocaleString("en-IN")) + "</td>";
+async function loadMtd(){
+  mtdMonths();
+  busy(true);
+  try{ MT = await call("mtdReport", { month: $("mMonth").value }); renderMtd(); }
+  catch(e){ popup("Could not load the MTD report", e.message); }
+  busy(false);
+}
+function renderMtd(){
+  const D = MT, [y, m] = D.month.split("-");
+  $("mTitle").textContent = "Telecalling MTD Count – " + MONTHS[Number(m) - 1] + " " + y;
+  $("mPeriod").textContent = "Period: " + niceDate(D.from) + " to " + niceDate(D.to);
+  $("mOut").classList.toggle("hidden", !D.branches.length);
+  $("mEmpty").textContent = D.branches.length ? "" : "No telecallers to show for this month.";
+  const head = "<thead><tr><th>Sr No</th><th>Branch</th><th class='num'>Telecallers</th>" + MCOLS.map(c => "<th class='num'>" + c[1] + "</th>").join("") + "</tr></thead>";
+  let grand = [];
+  const body = D.branches.map((b, i) => {
+    const t = mtdTotals(b.rows); grand = grand.concat(b.rows);
+    return "<tr><td>" + (i + 1) + "</td><td>" + esc(b.branch) + "</td><td class='num'>" + b.rows.length + "</td>" + MCOLS.map(c => mcell(c[0], t)).join("") + "</tr>";
+  }).join("");
+  const g = mtdTotals(grand);
+  $("mSummary").innerHTML = head + "<tbody>" + body + "<tr class='tot'><td></td><td>Grand Total</td><td class='num'>" + grand.length + "</td>" + MCOLS.map(c => mcell(c[0], g)).join("") + "</tr></tbody>";
+  $("mBranches").innerHTML = D.branches.map(b => {
+    const t = mtdTotals(b.rows);
+    return '<div class="mtdwrap"><table class="mtd"><caption>' + esc(b.branch.toUpperCase()) + "</caption><thead><tr><th>Sr No</th><th>SM Name</th><th>Telecaller</th><th>Status</th>" +
+      MCOLS.map(c => "<th class='num'>" + c[1] + "</th>").join("") + "</tr></thead><tbody>" +
+      b.rows.map((r, i) => "<tr" + (r.status === "Inactive" ? " class='inact'" : "") + "><td>" + (i + 1) + "</td><td>" + esc(r.sm || "—") + "</td><td>" + esc(r.name) + "</td><td>" + r.status + "</td>" + MCOLS.map(c => mcell(c[0], r)).join("") + "</tr>").join("") +
+      "<tr class='tot'><td colspan='3'>" + esc(b.branch) + " – Total</td><td class='num'>" + b.rows.length + "</td>" + MCOLS.map(c => mcell(c[0], t)).join("") + "</tr></tbody></table></div>";
+  }).join("");
+}
+$("mLoad").onclick = loadMtd;
+$("mMonth").onchange = loadMtd;
+$("mExcel").onclick = async () => {
+  if (!MT || !MT.isOwner) return;
+  busy(true);
+  try{
+    const XLSX = await loadXLSX(), D = MT, [y, m] = D.month.split("-"), mon = MONTHS[Number(m) - 1];
+    const aoa = [], merges = [], pctCells = [], bold = [];
+    const H = ["Days Worked","Total Calls","Connected","Connect %","Leads","SVCT","FTD VC","Visits Done","Bookings"];
+    const vals = r => [r.days, r.total, r.connect, r.total ? r.connect / r.total : 0, r.leads, r.svct, r.ftdvc, r.visits, r.bookings];
+    aoa.push(["Telecalling MTD Count – " + mon + " " + y]); aoa.push(["Period: " + niceDate(D.from) + " to " + niceDate(D.to)]); aoa.push([]);
+    aoa.push(["Branch-wise MTD Summary"]);
+    aoa.push(["Sr No","Branch","Telecallers",""].concat(H)); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); bold.push(aoa.length-1);
+    let all = [];
+    D.branches.forEach((b, i) => { const t = mtdTotals(b.rows); all = all.concat(b.rows);
+      aoa.push([i + 1, b.branch, b.rows.length, ""].concat(vals(t))); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); pctCells.push(aoa.length-1); });
+    const g = mtdTotals(all);
+    aoa.push(["", "Grand Total", all.length, ""].concat(vals(g))); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); pctCells.push(aoa.length-1); bold.push(aoa.length-1);
+    aoa.push([]); aoa.push([]); aoa.push(["Branch-wise Telecaller MTD Detail"]); aoa.push([]);
+    D.branches.forEach(b => {
+      aoa.push([b.branch.toUpperCase()]); merges.push({ s:{r:aoa.length-1,c:0}, e:{r:aoa.length-1,c:12} }); bold.push(aoa.length-1);
+      aoa.push(["Sr No","SM Name","Telecaller","Status"].concat(H)); bold.push(aoa.length-1);
+      b.rows.forEach((r, i) => { aoa.push([i + 1, r.sm, r.name, r.status].concat(vals(r))); pctCells.push(aoa.length-1); });
+      const t = mtdTotals(b.rows);
+      aoa.push([b.branch + " – Total", "", "", b.rows.length].concat(vals(t))); merges.push({ s:{r:aoa.length-1,c:0}, e:{r:aoa.length-1,c:2} }); pctCells.push(aoa.length-1); bold.push(aoa.length-1);
+      aoa.push([]); aoa.push([]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!merges"] = merges;
+    ws["!cols"] = [8,20,22,12,12,12,12,11,9,9,9,12,10].map(w => ({ wch: w }));
+    pctCells.forEach(r => { const c = ws[XLSX.utils.encode_cell({ r, c: 7 })]; if (c) c.z = "0.0%"; });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, mon.slice(0, 3) + " MTD");
+    XLSX.writeFile(wb, "MTD_" + mon + "_" + y + ".xlsx");
+    toast("MTD report downloaded");
+  }catch(e){ popup("Could not download", e.message); }
   busy(false);
 };
 

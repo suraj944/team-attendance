@@ -1151,6 +1151,51 @@ const API = {
     return { from: from, to: to, today: today, lateAfter: lateAfter, weeklyOff: weeklyOff, branches: branches, employees: employees };
   },
 
+  /* Month-to-date count in the head office format: a branch-wise summary, then one table per
+     branch with every telecaller. A branch manager gets only their own branches. */
+  mtdReport: function (p) {
+    const me = auth_(p.token, 'manage'), sc = scopeOf_(me);
+    const today = todayKey_();
+    const month = /^\d{4}-\d{2}$/.test(p.month || '') ? p.month : today.slice(0, 7);
+    const from = month + '-01';
+    if (from > today) throw new Error('That month has not started yet.');
+    let to = addDays_(month.slice(0, 4) + '-' + ('0' + (Number(month.slice(5)) % 12 + 1)).slice(-2) + '-01', -1);
+    if (Number(month.slice(5)) === 12) to = month.slice(0, 4) + '-12-31';
+    if (to > today) to = today;
+
+    const by = {};
+    attendance_().forEach(function (a) {
+      if (a.date < from || a.date > to) return;
+      const u = (by[a.username] = by[a.username] || { days: {}, sm: '', smDate: '' });
+      if (a.type === 'login') {
+        u.days[a.date] = true;
+        if (a.sm && a.date >= u.smDate) { u.sm = a.sm; u.smDate = a.date; }
+      } else {
+        ['total', 'connect', 'lead', 'visitTom', 'wtd', 'visitToday', 'booking'].forEach(function (k) {
+          u[k] = (u[k] || 0) + num_(a[k]);
+        });
+      }
+    });
+    const rows = users_().filter(function (u) {
+      return u.role === 'caller' && (u.active === 'yes' || by[u.username]) && inScope_(sc, u.branch);
+    }).map(function (u) {
+      const m = by[u.username] || { days: {} };
+      return { name: u.name, username: u.username, branch: u.branch, sm: u.sm || m.sm || '',
+               status: u.active === 'yes' ? 'Active' : 'Inactive', days: Object.keys(m.days).length,
+               total: m.total || 0, connect: m.connect || 0, leads: m.lead || 0, svct: m.visitTom || 0,
+               ftdvc: m.wtd || 0, visits: m.visitToday || 0, bookings: m.booking || 0 };
+    });
+    const names = (sc.all ? list_('Branches') : sc.branches).slice();
+    rows.forEach(function (r) { if (r.branch && names.indexOf(r.branch) < 0) names.push(r.branch); });
+    names.sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+    const branches = names.map(function (b) {
+      const list = rows.filter(function (r) { return r.branch === b; })
+        .sort(function (x, y) { return (x.sm || '~').localeCompare(y.sm || '~') || x.name.localeCompare(y.name); });
+      return { branch: b, rows: list };
+    }).filter(function (b) { return b.rows.length; });
+    return { month: month, from: from, to: to, isOwner: sc.all, branches: branches };
+  },
+
   report: function (p) {
     const me = auth_(p.token, 'manage'), sc = scopeOf_(me);
     const date = p.date || todayKey_();
