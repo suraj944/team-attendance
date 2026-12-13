@@ -7,7 +7,6 @@
 | | |
 |---|---|
 | Admin panel | the same link — sign in with the admin Login ID |
-| Subscription plans page | add `?page=plans` to the link |
 | Database (Google Sheet) | https://docs.google.com/spreadsheets/d/13NcJsjTp8ECfZ9iocGIQaAXtrkzfF5Ai_STyYir4ADU/edit |
 | Apps Script project | https://script.google.com/home/projects/1gkdgckbAqcpocuBOBY29Ot4ScqKRNQup_td7SGUzEuXc0lmBiwwPmJXC/edit |
 
@@ -25,7 +24,7 @@ The page picks its route at run time, so the two behave identically. **After cha
 The web app must stay deployed with *Who has access: Anyone*, or the Pages copy cannot reach it.
 
 The sheet is the database. `SHEET_ID` at the top of `apps-script/Code.gs` points at it, and
-every tab in it (Employees, Attendance, Logout Requests, Payments, Settings, Branches, SMs,
+every tab in it (Employees, Attendance, Logout Requests, Settings, Branches, SMs,
 Locations, CP Firms) is written and read by the site. Logins live in **Employees**: `Employee ID`
 is the Login ID, `Password` is the password in plain text, and `Branches` holds the branches a
 branch manager runs.
