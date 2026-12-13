@@ -503,6 +503,49 @@
     .adminShell .page .toolbar button,.adminShell .page .toolbar .btn{width:100%;margin:0}
   }
   .link{white-space:nowrap}
+
+  /* ================= panel motion: hovers and the folding menu ================= */
+  .adminShell .side{transition:width .28s cubic-bezier(.2,.8,.2,1),flex-basis .28s cubic-bezier(.2,.8,.2,1)}
+  .adminShell .side .nav button{position:relative;transition:background .18s,color .18s,transform .18s cubic-bezier(.2,.8,.2,1)}
+  .adminShell .side .nav button:hover:not(.on){transform:translateX(3px)}
+  .adminShell .side .nav button svg{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+  .adminShell .side .nav button:hover svg{transform:rotate(-8deg) scale(1.15)}
+  .adminShell .side .nav button.on::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:3px;border-radius:3px;background:#5fd3a6;animation:navpop .35s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes navpop{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .adminShell .page tbody tr{transition:background .15s, box-shadow .15s}
+  .adminShell .page tbody tr:hover td{background:#f1f8f5}
+  .adminShell .page tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 #1f8f6a}
+  .adminShell .page tbody tr.tot:hover td{background:#eef4f1}
+  .adminShell .page button,.adminShell .page .btn,.adminShell .topbar .link{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,filter .16s,background .16s}
+  .adminShell .page button:hover:not(:disabled),.adminShell .page .btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px -4px rgba(16,24,40,.28)}
+  .adminShell .page button:active:not(:disabled),.adminShell .page .btn:active{transform:translateY(0) scale(.96);box-shadow:none}
+  .adminShell .stat{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
+  .adminShell .stat:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(16,24,40,.35);border-color:#cfe5dd}
+  .adminShell .tag,.adminShell .badge{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+  .adminShell tr:hover .tag{transform:scale(1.06)}
+  .adminShell .av{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+  .adminShell .av:hover{transform:rotate(12deg) scale(1.08)}
+  .navtog{flex:0 0 auto;width:34px;height:34px;margin:0;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:none;transition:background .16s,transform .16s}
+  .navtog:hover{background:#eef4f1;transform:translateY(-1px)}
+  .navtog:active{transform:scale(.94)}
+  .navtog svg{width:18px;height:18px}
+  .navtog .arr{transition:transform .28s cubic-bezier(.2,.8,.2,1);transform-origin:14.5px 12px}
+  body.navmini .navtog .arr{transform:scaleX(-1)}
+  @media (min-width:901px){
+    body.navmini .side{width:64px;flex:0 0 64px;overflow-x:hidden}
+    body.navmini .side .brand{font-size:0;gap:0;justify-content:center;padding-left:0;padding-right:0}
+    body.navmini .side .grp,body.navmini .side .plan,body.navmini .side .scopebadge{display:none}
+    body.navmini .side .grp + .nav{margin-top:10px}
+    body.navmini .side .nav{padding:0 10px}
+    body.navmini .side .nav button{font-size:0;gap:0;justify-content:center;padding:9px 0}
+    body.navmini .side .nav button .chip,body.navmini .side .nav button .pro{position:absolute;top:1px;right:1px;font-size:9px;line-height:14px;padding:0 4px;min-width:14px;margin:0;border-radius:7px;background:#3a8f73;color:#fff}
+    body.navmini .side .nav button.on::before{left:-10px}
+    body.navmini .side .nav button:hover:not(.on){transform:scale(1.06)}
+  }
+  @media (max-width:900px){ .navtog{display:none} }
+  @media (prefers-reduced-motion:reduce){
+    .adminShell *, .navtog, .navtog *{transition:none !important;animation:none !important}
+  }
   .mtdhead{margin:16px 0 4px}.mtdhead h2{margin:0;font-size:18px}.mtdhead p{margin:2px 0 0;color:var(--muted);font-size:13px}
   .mtdsec{margin:18px 0 8px;font-size:14px;color:var(--ink)}
   .mtdwrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
@@ -748,6 +791,9 @@
 
   <main class="main">
     <div class="topbar">
+      <button type="button" class="navtog" id="navToggle" aria-label="Hide menu" title="Hide menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="arr" d="M15.5 10l-2 2 2 2"/></svg>
+      </button>
       <div class="search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16201e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="navSearch" placeholder="Search a caller by name, phone or Login ID…">
@@ -2791,6 +2837,19 @@ $("lSave").onclick = async () => {
   busy(false);
 };
 
+
+
+/* ---------- folding menu: remembered per browser ---------- */
+function setNavMini(on){
+  document.body.classList.toggle("navmini", on);
+  const t = $("navToggle"), lbl = on ? "Show menu" : "Hide menu";
+  t.title = lbl; t.setAttribute("aria-label", lbl);
+  store.set("att_navmini", on ? "1" : "");
+  fitSoon();
+}
+$("navToggle").onclick = () => setNavMini(!document.body.classList.contains("navmini"));
+document.querySelectorAll(".side .nav button").forEach(b => { if (!b.title) b.title = b.textContent.replace(/\d+/g, "").trim(); });
+if (store.get("att_navmini") === "1") setNavMini(true);
 
 /* ================= MTD report (head office format) ================= */
 let MT = null;
