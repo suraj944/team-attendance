@@ -2909,38 +2909,76 @@ function renderMtd(){
 }
 $("mLoad").onclick = loadMtd;
 $("mMonth").onchange = loadMtd;
+function loadExcelJS(){
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
+    sc.onload = () => resolve(window.ExcelJS);
+    sc.onerror = () => reject(new Error("Could not load the Excel tool. Check the internet connection."));
+    document.head.appendChild(sc);
+  });
+}
+/* The MTD workbook in the head office's own look: Arial, dark blue headers, blue branch bars,
+   light blue branch totals, a yellow grand total, thin borders, 0.0% for connect rate. */
 $("mExcel").onclick = async () => {
   if (!MT || !MT.isOwner) return;
   busy(true);
   try{
-    const XLSX = await loadXLSX(), D = MT, [y, m] = D.month.split("-"), mon = MONTHS[Number(m) - 1];
-    const aoa = [], merges = [], pctCells = [], bold = [];
+    const ExcelJS = await loadExcelJS(), D = MT, [y, m] = D.month.split("-"), mon = MONTHS[Number(m) - 1];
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(mon.slice(0, 3) + " MTD", {
+      views: [{ state: "frozen", ySplit: 5, showGridLines: false }],
+      pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+    [8, 26, 24, 12, 12, 12, 12, 11, 9, 9, 9, 12, 10].forEach((w, i) => ws.getColumn(i + 1).width = w);
+    const F = (o) => Object.assign({ name: "Arial", size: 11 }, o || {});
+    const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
+    const side = { style: "thin", color: { argb: "FFBFBFBF" } }, border = { top: side, left: side, bottom: side, right: side };
     const H = ["Days Worked","Total Calls","Connected","Connect %","Leads","SVCT","FTD VC","Visits Done","Bookings"];
     const vals = r => [r.days, r.total, r.connect, r.total ? r.connect / r.total : 0, r.leads, r.svct, r.ftdvc, r.visits, r.bookings];
-    aoa.push(["Telecalling MTD Count – " + mon + " " + y]); aoa.push(["Period: " + niceDate(D.from) + " to " + niceDate(D.to)]); aoa.push([]);
-    aoa.push(["Branch-wise MTD Summary"]);
-    aoa.push(["Sr No","Branch","Active Telecallers",""].concat(H)); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); bold.push(aoa.length-1);
+    const add = arr => ws.addRow(arr);
+    const style = (row, { font, bg, fmt }) => {
+      for (let c = 1; c <= 13; c++){
+        const x = row.getCell(c); x.font = F(font); x.border = border; if (bg) x.fill = fill(bg);
+        if (c >= 5) x.numFmt = c === 8 ? "0.0%" : "#,##0";
+        if (fmt && fmt[c]) x.numFmt = fmt[c];
+      }
+    };
+    const header = cells => {
+      const r = add(cells); r.height = 28;
+      for (let c = 1; c <= 13; c++){ const x = r.getCell(c);
+        x.font = F({ bold: true, color: { argb: "FFFFFFFF" } }); x.fill = fill("FF1F4E78"); x.border = border;
+        x.alignment = { horizontal: "center", vertical: "middle", wrapText: true }; }
+      return r;
+    };
+    let r = add(["Telecalling MTD Count – " + mon + " " + y]); r.getCell(1).font = F({ size: 14, bold: true }); r.height = 18;
+    r = add(["Period: " + niceDate(D.from) + " to " + niceDate(D.to)]); r.getCell(1).font = F({ size: 9, italic: true, color: { argb: "FF595959" } });
+    add([]);
+    r = add(["Branch-wise MTD Summary"]); r.getCell(1).font = F({ size: 12, bold: true });
+    r = header(["Sr No","Branch","Active Telecallers",""].concat(H)); ws.mergeCells(r.number, 3, r.number, 4);
     let all = [];
-    D.branches.forEach((b, i) => { const t = mtdTotals(b.rows); all = all.concat(b.rows);
-      aoa.push([i + 1, b.branch, actN(b.rows), ""].concat(vals(t))); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); pctCells.push(aoa.length-1); });
-    const g = mtdTotals(all);
-    aoa.push(["", "Grand Total", actN(all), ""].concat(vals(g))); merges.push({ s:{r:aoa.length-1,c:2}, e:{r:aoa.length-1,c:3} }); pctCells.push(aoa.length-1); bold.push(aoa.length-1);
-    aoa.push([]); aoa.push([]); aoa.push(["Branch-wise Telecaller MTD Detail"]); aoa.push([]);
+    D.branches.forEach((b, i) => { all = all.concat(b.rows);
+      r = add([i + 1, b.branch, actN(b.rows), ""].concat(vals(mtdTotals(b.rows)))); style(r, {}); ws.mergeCells(r.number, 3, r.number, 4); });
+    r = add(["", "Grand Total", actN(all), ""].concat(vals(mtdTotals(all)))); style(r, { font: { bold: true }, bg: "FFFFE699", fmt: { 3: "#,##0" } }); ws.mergeCells(r.number, 3, r.number, 4);
+    add([]); add([]);
+    r = add(["Branch-wise Telecaller MTD Detail"]); r.getCell(1).font = F({ size: 12, bold: true });
+    add([]);
     D.branches.forEach(b => {
-      aoa.push([b.branch.toUpperCase()]); merges.push({ s:{r:aoa.length-1,c:0}, e:{r:aoa.length-1,c:12} }); bold.push(aoa.length-1);
-      aoa.push(["Sr No","SM Name","Telecaller","Status"].concat(H)); bold.push(aoa.length-1);
-      b.rows.forEach((r, i) => { aoa.push([i + 1, r.sm, r.name, r.status].concat(vals(r))); pctCells.push(aoa.length-1); });
-      const t = mtdTotals(b.rows);
-      aoa.push([b.branch + " – Total", "", "", actN(b.rows)].concat(vals(t))); merges.push({ s:{r:aoa.length-1,c:0}, e:{r:aoa.length-1,c:2} }); pctCells.push(aoa.length-1); bold.push(aoa.length-1);
-      aoa.push([]); aoa.push([]);
+      r = add([b.branch.toUpperCase()]); r.height = 20;
+      for (let c = 1; c <= 13; c++) r.getCell(c).fill = fill("FF2E75B6");
+      r.getCell(1).font = F({ bold: true, color: { argb: "FFFFFFFF" } }); ws.mergeCells(r.number, 1, r.number, 13);
+      header(["Sr No","SM Name","Telecaller","Status"].concat(H));
+      b.rows.forEach((x, i) => {
+        r = add([i + 1, x.sm, x.name, x.status].concat(vals(x)));
+        style(r, x.status === "Inactive" ? { font: { color: { argb: "FF8C8C8C" } } } : {});
+      });
+      r = add([b.branch + " – Total", "", "", actN(b.rows)].concat(vals(mtdTotals(b.rows))));
+      style(r, { font: { bold: true }, bg: "FFDDEBF7", fmt: { 4: '0" TC"' } }); ws.mergeCells(r.number, 1, r.number, 3);
+      add([]); add([]);
     });
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws["!merges"] = merges;
-    ws["!cols"] = [8,20,22,12,12,12,12,11,9,9,9,12,10].map(w => ({ wch: w }));
-    pctCells.forEach(r => { const c = ws[XLSX.utils.encode_cell({ r, c: 7 })]; if (c) c.z = "0.0%"; });
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, mon.slice(0, 3) + " MTD");
-    XLSX.writeFile(wb, "MTD_" + mon + "_" + y + ".xlsx");
+    const buf = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const a = document.createElement("a"); a.href = url; a.download = "MTD_" + mon + "_" + y + ".xlsx";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     toast("MTD report downloaded");
   }catch(e){ popup("Could not download", e.message); }
   busy(false);
