@@ -504,6 +504,32 @@
   }
   .link{white-space:nowrap}
 
+  /* ---------- working card, in the yellow "Sending the customer" look ---------- */
+  .proc-bg{background:rgba(40,38,30,.28);backdrop-filter:blur(2.5px)}
+  .proc2{border-radius:16px;padding:22px 24px 20px;width:min(300px,calc(100vw - 32px));box-shadow:0 22px 50px -16px rgba(0,0,0,.4)}
+  .proc2 .pmk{display:none}
+  .pblob{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle,#fff2b8 0,#fff8dc 55%,transparent 72%);display:grid;place-items:center;animation:pglow 1.4s ease-in-out infinite}
+  .pblob span{width:16px;height:16px;border-radius:50%;background:#f5c400;box-shadow:0 0 0 4px #ffe066;animation:pbeat 1.4s ease-in-out infinite}
+  @keyframes pglow{50%{transform:scale(1.12)}}
+  @keyframes pbeat{50%{transform:scale(.82)}}
+  .pdone{display:none;width:58px;height:58px;margin:0 auto 10px}
+  .pdone circle{fill:none;stroke:#2f8a46;stroke-width:3.5;stroke-dasharray:170;stroke-dashoffset:170;transform:rotate(-90deg);transform-origin:center}
+  .pdone path{fill:none;stroke:#2f8a46;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
+  .proc2.done .pblob{display:none}
+  .proc2.done .pdone{display:block}
+  .proc2.done .pdone circle{animation:pdraw .45s ease-out forwards}
+  .proc2.done .pdone path{animation:pdraw .3s .35s ease-out forwards}
+  @keyframes pdraw{to{stroke-dashoffset:0}}
+  .proc2.done .pbar,.proc2.done .psteps{display:none}
+  .proc2 b#procT{font-size:15px}
+  .proc2 .psub{font-size:12px}
+  .proc2 .pbar{height:3px;background:#f2ede0;margin:12px 0 14px}
+  .proc2 .pbar i{background:#f5c400}
+  .proc2 .psteps{margin:0;gap:9px;font-size:12.5px}
+  .proc2 .psteps li i{border-color:#e3dccb}
+  .proc2 .psteps li.now i{border-color:#f5c400;border-right-color:transparent}
+  .proc2 .psteps li.dn i{background:#2f8a46;border-color:#2f8a46}
+
   /* ================= door-and-key sign-in animation ================= */
   .dl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(30,28,20,.38);backdrop-filter:blur(3px);animation:dlfade .2s ease-out}
   .dl.hidden{display:none}
@@ -609,10 +635,12 @@
       <svg class="pic up" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <svg class="pic ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
+    <div class="pblob" aria-hidden="true"><span></span></div>
+    <svg class="pdone" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><path d="m21 33 8 8 15-17"/></svg>
     <b id="procT">Working…</b>
-    <div class="psub" id="procS">Please wait — this takes a moment</div>
-    <ol class="psteps" id="procL"><li><i></i>Checking the details</li><li><i></i>Saving securely</li><li><i></i>Updating your screen</li></ol>
+    <div class="psub" id="procS">Please don't close this page</div>
     <div class="pbar"><i></i></div>
+    <ol class="psteps" id="procL"><li><i></i>Checking the details</li><li><i></i>Saving securely</li><li><i></i>Updating your screen</li></ol>
   </div>
 </div>
 
@@ -1377,20 +1405,19 @@ const PROC_JOBS = {
   periodReport: ["Building your report…",      ["Connecting to the server", "Going through the attendance", "Updating your screen"], "Ready", 0],
   adminData:    ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 0],
   adminRequests:["Loading the requests…",      ["Connecting to the server", "Getting the requests", "Updating your screen"], "Up to date", 0],
-  post:         ["Posting…",                   ["Checking the details", "Saving your entry", "Getting WhatsApp ready"], "Posted", 1],
+  post:         ["Posting…",                   ["Checking the details", "Saving your entry", "Getting WhatsApp ready"], "Posted", 1, "Your entry is saved. WhatsApp is ready to send."],
   mtdReport:    ["Loading the MTD report…",   ["Connecting to the server", "Counting the month", "Updating your screen"], "Up to date", 0],
   gps:          ["Getting your location…",    ["Asking your phone", "Reading the GPS", "Checking accuracy"], "Location found", 0],
-  requestLogout:["Sending your request…",      ["Checking the details", "Sending it to your admin", "Updating your screen"], "Sent", 1],
-  decideRequest:["Saving your decision…",      ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1],
-  saveUser:     ["Saving…",                    ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
-  bulkAddUsers: ["Adding the callers…",        ["Checking the list", "Adding the callers", "Updating your screen"], "Added", 1],
-  deleteUser:   ["Removing…",                  ["Checking the details", "Removing safely", "Updating your screen"], "Removed", 1],
-  resetPassword:["Making a new password…",     ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1],
-  setPassword:  ["Saving the password…",       ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
-  issuePasswords:["Giving out passwords…",     ["Checking who still needs one", "Writing them into your sheet", "Updating your screen"], "Done", 1],
-  transfer:     ["Moving the caller…",         ["Checking the details", "Moving to the new branch", "Updating your screen"], "Moved", 1],
-  saveLists:    ["Saving your settings…",      ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1],
-  recordPayment:["Recording the payment…",     ["Checking the details", "Saving securely", "Updating your screen"], "Recorded", 1],
+  requestLogout:["Sending your request…",      ["Checking the details", "Sending it to your admin", "Updating your screen"], "Sent", 1, "Your request has gone to your admin."],
+  decideRequest:["Saving your decision…",      ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1, "The request is updated."],
+  saveUser:     ["Saving…",                    ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1, "Your changes are saved."],
+  bulkAddUsers: ["Adding the callers…",        ["Checking the list", "Adding the callers", "Updating your screen"], "Added", 1, "The new callers are in the list."],
+  deleteUser:   ["Removing…",                  ["Checking the details", "Removing safely", "Updating your screen"], "Removed", 1, "Removed from the list."],
+  resetPassword:["Making a new password…",     ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1, "The new password is ready to share."],
+  setPassword:  ["Saving the password…",       ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1, "The new password is saved."],
+  issuePasswords:["Giving out passwords…",     ["Checking who still needs one", "Writing them into your sheet", "Updating your screen"], "Done", 1, "Passwords are written to your sheet."],
+  transfer:     ["Moving the caller…",         ["Checking the details", "Moving to the new branch", "Updating your screen"], "Moved", 1, "The caller is in the new branch."],
+  saveLists:    ["Saving your settings…",      ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1, "Your settings are saved."],
 };
 const PROC_ANY = ["Working…", ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1];
 let procJob = PROC_ANY, procOn = false, procShowT = null, procStepT = null, procSlowT = null, procHideT = null, procOk = false;
@@ -1408,7 +1435,7 @@ function procName(action){                       // called by call(), just after
 function procShow(){
   clearTimeout(procHideT);
   $("procBox").classList.remove("done");
-  $("procS").textContent = "Please wait — this takes a moment";
+  $("procS").textContent = "Please don't close this page";
   procOk = false; procOn = false;
   procName("");                                   // a safe default until call() names the job
   clearTimeout(procShowT);
@@ -1426,8 +1453,8 @@ function procHide(){
     procStep(3);
     $("procBox").classList.add("done");
     $("procT").textContent = procJob[2];
-    $("procS").textContent = "All done";
-    procHideT = setTimeout(() => { $("proc").classList.remove("show"); $("procBox").classList.remove("done"); procOn = false; }, 700);
+    $("procS").textContent = procJob[4] || "All done";
+    procHideT = setTimeout(() => { $("proc").classList.remove("show"); $("procBox").classList.remove("done"); procOn = false; }, 1200);
   } else {
     $("proc").classList.remove("show");
     $("procBox").classList.remove("done");
