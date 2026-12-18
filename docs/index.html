@@ -504,6 +504,37 @@
   }
   .link{white-space:nowrap}
 
+  /* ================= door-and-key sign-in animation ================= */
+  .dl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(15,30,25,.38);backdrop-filter:blur(3px);animation:dlfade .2s ease-out}
+  .dl.hidden{display:none}
+  .dl.out{animation:dlout .35s ease-in forwards}
+  @keyframes dlfade{from{opacity:0}to{opacity:1}}
+  @keyframes dlout{to{opacity:0;transform:scale(1.03)}}
+  .dlcard{width:280px;max-width:86vw;background:#fff;border-radius:16px;padding:18px 20px 16px;text-align:center;box-shadow:0 24px 60px -18px rgba(0,0,0,.45);animation:dlpop .35s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes dlpop{from{transform:translateY(10px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+  .dl.shake .dlcard{animation:dlshake .45s}
+  @keyframes dlshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .dlstage svg{width:170px;height:118px;display:block;margin:0 auto 6px;overflow:visible}
+  .dl .door{transform-box:fill-box;transform-origin:left center;transition:transform .7s cubic-bezier(.4,1.4,.5,1)}
+  .dl .face{opacity:0;transition:opacity .3s}
+  .dl .key{transform:translate(150px,58px);transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .4s}
+  .dl.s0 .key{transform:translate(112px,58px)}
+  .dl.s1 .key{transform:translate(104px,58px) rotate(-90deg)}
+  .dl.s2 .key{transform:translate(104px,58px) rotate(-90deg);opacity:.0}
+  .dl.s2 .mat{animation:dlmat .45s ease-in-out 2}
+  @keyframes dlmat{50%{transform:translateX(5px)}}
+  .dl.s2 .face,.dl.s3 .face{opacity:1}
+  .dl.s3 .key{opacity:0}
+  .dl.s3 .door{transform:perspective(220px) rotateY(-62deg)}
+  .dl.open .door{transform:perspective(220px) rotateY(-78deg)}
+  .dl.open .key{opacity:0}
+  .dltitle{display:block;font-size:15px;color:#101b17}
+  .dlsub{display:block;color:#6b7a74;font-size:12px;margin-top:2px}
+  .dlbar{height:4px;background:#e6efeb;border-radius:3px;margin:12px 0 7px;overflow:hidden}
+  .dlbar i{display:block;height:100%;width:6%;background:linear-gradient(90deg,#1f9e6e,#3dd598);border-radius:3px;transition:width .9s ease}
+  .dlmsg{font-size:12px;color:#1f7d58;font-weight:600}
+  @media (prefers-reduced-motion:reduce){.dl *, .dl{animation:none !important;transition:none !important}}
+
   /* ================= panel motion: hovers and the folding menu ================= */
   .adminShell .side{transition:width .28s cubic-bezier(.2,.8,.2,1),flex-basis .28s cubic-bezier(.2,.8,.2,1)}
   .adminShell .side .nav button{position:relative;transition:background .18s,color .18s,transform .18s cubic-bezier(.2,.8,.2,1)}
@@ -615,6 +646,36 @@
   <section class="auth-side" id="authSide"></section>
 </div>
 
+<div id="doorLoad" class="dl hidden" role="status" aria-live="polite">
+  <div class="dlcard">
+    <div class="dlstage">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="8" y="104" width="144" height="2" rx="1" fill="#d8e3de"/>
+        <rect class="mat" x="40" y="100" width="48" height="5" rx="2" fill="#bfe3d2"/>
+        <rect x="38" y="10" width="52" height="92" rx="3" fill="#123b30"/>
+        <rect x="43" y="15" width="42" height="87" fill="#0b241d"/>
+        <g class="door">
+          <rect x="43" y="15" width="42" height="87" rx="2" fill="#1f9e6e"/>
+          <rect x="48" y="21" width="32" height="30" rx="2" fill="#26b47e"/>
+          <rect x="48" y="57" width="32" height="38" rx="2" fill="#26b47e"/>
+          <circle cx="79" cy="58" r="2.6" fill="#0e3d2e"/>
+          <rect x="77.5" y="60" width="3" height="5" rx="1" fill="#0e3d2e"/>
+          <g class="face"><circle cx="58" cy="38" r="2" fill="#0e3d2e"/><circle cx="70" cy="38" r="2" fill="#0e3d2e"/>
+            <path d="M58 44q6 5 12 0" stroke="#0e3d2e" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+        </g>
+        <g class="key">
+          <circle cx="0" cy="0" r="6.5" fill="none" stroke="#33413c" stroke-width="3"/>
+          <rect x="6" y="-1.6" width="22" height="3.2" rx="1.5" fill="#33413c"/>
+          <rect x="21" y="1" width="3" height="5" fill="#33413c"/><rect x="26" y="1" width="2.4" height="4" fill="#33413c"/>
+        </g>
+      </svg>
+    </div>
+    <b class="dltitle" id="dlTitle">Logging you in</b>
+    <small class="dlsub">Secure sign-in</small>
+    <div class="dlbar"><i id="dlBar"></i></div>
+    <span class="dlmsg" id="dlMsg">Finding your keys…</span>
+  </div>
+</div>
 <div class="card" id="signInView">
   <div class="hello">Welcome back</div>
   <h1>Sign in</h1>
@@ -1419,24 +1480,54 @@ function call(action, params){
   });
 }
 
+/* ================= door-and-key loader for the whole sign-in ================= */
+const DOOR_STEPS = ["Finding your keys…", "Turning the key…", "Wiping our feet on the doormat…", "Opening the door…"];
+let doorTimer = null, doorPct = 6;
+function doorShow(){
+  const d = $("doorLoad"); let i = 0; doorPct = 6;
+  d.className = "dl s0"; $("dlTitle").textContent = "Logging you in";
+  $("dlMsg").textContent = DOOR_STEPS[0]; $("dlBar").style.width = "6%";
+  clearInterval(doorTimer);
+  doorTimer = setInterval(() => {
+    i = (i + 1) % 3;                              // keys, key turn, doormat … until the server answers
+    d.className = "dl s" + i; $("dlMsg").textContent = DOOR_STEPS[i];
+    doorPct = Math.min(88, doorPct + (88 - doorPct) * 0.35); $("dlBar").style.width = doorPct + "%";
+  }, 1100);
+}
+function doorOpen(name){
+  return new Promise(res => {
+    clearInterval(doorTimer);
+    const d = $("doorLoad"); d.className = "dl s3";
+    $("dlMsg").textContent = DOOR_STEPS[3]; $("dlBar").style.width = "100%";
+    if (name) $("dlTitle").textContent = "Welcome, " + name;
+    setTimeout(() => { d.className = "dl open"; }, 450);
+    setTimeout(res, 900);
+  });
+}
+function doorHide(){
+  const d = $("doorLoad"); d.classList.add("out");
+  setTimeout(() => { d.className = "dl hidden"; }, 340);
+}
+function doorFail(){
+  clearInterval(doorTimer);
+  const d = $("doorLoad"); d.classList.add("shake"); $("dlMsg").textContent = "That key didn't fit";
+  setTimeout(doorHide, 650);
+}
+
 /* ================= sign in / out ================= */
 $("signInForm").addEventListener("submit", async e => {
   e.preventDefault();
   $("signInErr").textContent = "";
-  busy(true);
+  doorShow();
   try{
     const st = await call("login", { username: v("uname"), password: $("pwd").value });
     token = st.token; tabStore.set("att_token", token);
     $("pwd").value = "";
-    busy(false);
-    showBoot("Welcome, " + String(st.user.name || "").trim().split(/\s+/)[0],
-      st.isAdmin ? ["Opening your panel…", "Loading your team…", "Getting today's attendance ready…", "Almost there…"]
-                 : ["Opening your day…", "Loading your attendance…", "Almost there…"]);
+    await doorOpen(String(st.user.name || "").trim().split(/\s+/)[0]);
     show(st);
-    hideBoot();
+    doorHide();
     return;
-  }catch(err){ if (err.message !== "SESSION_EXPIRED") $("signInErr").textContent = err.message; }
-  busy(false);
+  }catch(err){ doorFail(); if (err.message !== "SESSION_EXPIRED") $("signInErr").textContent = err.message; }
 });
 document.querySelectorAll("[data-signout]").forEach(b => b.onclick = signOut);
 function setAuth(on){
