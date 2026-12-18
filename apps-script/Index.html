@@ -513,6 +513,39 @@
   }
   .link{white-space:nowrap}
 
+  /* ================= Settings page ================= */
+  .setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:6px}
+  .setcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;transition:box-shadow .2s,border-color .2s}
+  .setcard:hover{border-color:#c9dcd7;box-shadow:0 6px 16px -12px rgba(16,24,40,.35)}
+  .sch{display:flex;align-items:center;gap:8px}
+  .sic{width:28px;height:28px;border-radius:8px;background:#e6f4f1;display:grid;place-items:center;font-size:14px}
+  .sch b{font-size:14px}
+  .scnt{margin-left:auto;background:#e6f4f1;color:var(--brand-dark);font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px}
+  .scs{color:var(--muted);font-size:12px;margin:2px 0 10px 36px}
+  .sadd{display:flex;gap:6px;margin-bottom:8px}
+  .sadd input{flex:1;margin:0;height:34px}
+  .sadd button{width:auto;margin:0;padding:0 14px;height:34px}
+  .schips{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow:auto;padding:2px}
+  .schip{display:inline-flex;align-items:center;gap:6px;background:#f6f8f7;border:1px solid var(--line);border-radius:16px;padding:4px 6px 4px 11px;font-size:12.5px;animation:chipin .2s ease-out}
+  @keyframes chipin{from{transform:scale(.85);opacity:0}}
+  .schip:hover{border-color:var(--brand)}
+  .schip button{all:unset;cursor:pointer;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:14px;line-height:1}
+  .schip button:hover{background:#fde8e8;color:var(--err)}
+  .schip.new{background:#e6f4f1;border-color:#9ad8cd}
+  .strow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .strow label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .strow input{margin:0}
+  .shint{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .sdays{display:flex;gap:4px;flex-wrap:wrap}
+  .sdays button{all:unset;cursor:pointer;padding:6px 9px;border-radius:8px;border:1px solid var(--line);font-size:12px;background:#fff}
+  .sdays button:hover{border-color:var(--brand)}
+  .sdays button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .setbar{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 -6px 16px -14px rgba(16,24,40,.4)}
+  .setbar .sst{color:var(--muted);font-size:12.5px}
+  .setbar .sst.dirty{color:#b26a00;font-weight:600}
+  .setbar button{width:auto;margin:0;height:36px;padding:0 18px}
+  .setbar #lDiscard{margin-left:auto}
+
   /* ---------- working card, in the yellow "Sending the customer" look ---------- */
   .proc-bg{background:rgba(15,30,28,.28);backdrop-filter:blur(2.5px)}
   .proc2{border-radius:16px;padding:22px 24px 20px;width:min(300px,calc(100vw - 32px));box-shadow:0 22px 50px -16px rgba(0,0,0,.4)}
@@ -1043,21 +1076,44 @@
 
   <!-- Lists -->
   <section id="a_lists" class="hidden">
-    <p class="sub" style="margin-top:14px">One per line. These lists appear in the callers' dropdowns.</p>
-    <div class="grid3">
-      <div><label for="lBranches">Branches / projects</label><textarea id="lBranches"></textarea></div>
-      <div><label for="lSms">SM names</label><textarea id="lSms"></textarea></div>
-      <div><label for="lLocs">Locations</label><textarea id="lLocs"></textarea></div>
+    <div class="setgrid">
+      <div class="setcard" data-list="lBranches" data-icon="bld">
+        <div class="sch"><span class="sic">🏢</span><b>Branches / projects</b><span class="scnt"></span></div>
+        <div class="scs">Shown on Add caller and in every report</div>
+        <div class="sadd"><input placeholder="Add a branch and press Enter"><button type="button">Add</button></div>
+        <div class="schips"></div><textarea id="lBranches" class="hidden"></textarea>
+      </div>
+      <div class="setcard" data-list="lSms">
+        <div class="sch"><span class="sic">👤</span><b>Sales managers</b><span class="scnt"></span></div>
+        <div class="scs">The SM each caller reports to</div>
+        <div class="sadd"><input placeholder="Add an SM and press Enter"><button type="button">Add</button></div>
+        <div class="schips"></div><textarea id="lSms" class="hidden"></textarea>
+      </div>
+      <div class="setcard" data-list="lLocs">
+        <div class="sch"><span class="sic">📍</span><b>Locations</b><span class="scnt"></span></div>
+        <div class="scs">Where a caller sits</div>
+        <div class="sadd"><input placeholder="Add a location and press Enter"><button type="button">Add</button></div>
+        <div class="schips"></div><textarea id="lLocs" class="hidden"></textarea>
+      </div>
+      <div class="setcard" data-list="lCps">
+        <div class="sch"><span class="sic">💼</span><b>CP firms</b><span class="scnt"></span></div>
+        <div class="scs">Channel partners the callers work with</div>
+        <div class="sadd"><input placeholder="Add a CP firm and press Enter"><button type="button">Add</button></div>
+        <div class="schips"></div><textarea id="lCps" class="hidden"></textarea>
+      </div>
     </div>
-    <div class="grid3" style="margin-top:6px">
-      <div><label for="lCps">CP firm names</label><textarea id="lCps"></textarea></div>
+    <div class="setcard" style="margin-top:12px">
+      <div class="sch"><span class="sic">⏰</span><b>Daily timings</b></div>
+      <div class="scs">Used for late marks, the logout reminder and absent days</div>
+      <div class="strow">
+        <div><label for="lLate">Login counted late after</label><input id="lLate" type="time" value="10:00"><div class="shint">Logins after this are marked Late</div></div>
+        <div><label for="lRemind">Logout reminder from</label><input id="lRemind" type="time" value="19:00"><div class="shint">Callers see "Kindly post the logout"</div></div>
+        <div><label>Weekly off</label><div class="sdays" id="lDays"></div><div class="shint">Not counted as absent</div>
+          <select id="lOff" class="hidden"><option>Monday</option><option>Sunday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option value="None">No weekly off</option></select></div>
+      </div>
     </div>
-    <div class="grid3" style="margin-top:6px">
-      <div><label for="lRemind">Logout reminder time (24-hour)</label><input id="lRemind" placeholder="19:00"></div>
-      <div><label for="lLate">Login counted late after (24-hour)</label><input id="lLate" placeholder="10:00"></div>
-      <div><label for="lOff">Weekly off day</label><select id="lOff"><option>Monday</option><option>Sunday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option value="None">No weekly off</option></select></div>
-    </div>
-    <button type="button" id="lSave" style="max-width:220px">Save settings</button>
+    <div class="setbar"><span class="sst" id="lState">All changes saved</span>
+      <button type="button" class="ghost" id="lDiscard">Discard</button><button type="button" id="lSave">Save settings</button></div>
     <div class="err" id="lErr"></div>
   </section>
 
@@ -2038,6 +2094,7 @@ function renderAdmin(){
   fill($("pBranch"), A.branches, $("pBranch").value, "All branches");
   fill($("atBranch"), A.branches, $("atBranch").value, "All branches");
   renderCallers();
+  if (!setDirty){                                    // don't wipe unsaved Settings edits on a refresh
   $("lBranches").value = A.branches.join("\n");
   $("lSms").value = A.sms.join("\n");
   $("lLocs").value = A.locations.join("\n");
@@ -2045,6 +2102,8 @@ function renderAdmin(){
   $("lRemind").value = A.reminderAt;
   $("lLate").value = A.lateAfter;
   $("lOff").value = A.weeklyOff;
+  renderSettings();
+  }
   $("tBody").innerHTML = A.transfers.length ? A.transfers.map(t =>
     "<tr><td>"+esc(t.changedOn)+"</td><td>"+esc(t.name)+"</td><td>"+esc(t.from||"—")+"</td><td>"+esc(t.to)+"</td><td>"+esc(niceDate(t.effective))+"</td><td>"+esc(t.by)+"</td></tr>"
   ).join("") : '<tr><td colspan="6" style="color:var(--muted)">No branch changes yet.</td></tr>';
@@ -2974,13 +3033,59 @@ $("dlGo").onclick = async () => {
 };
 
 /* ---- lists ---- */
+/* ---- Settings: chip editors over the hidden lists ---- */
+const DAY_BTNS = [["Mon","Monday"],["Tue","Tuesday"],["Wed","Wednesday"],["Thu","Thursday"],["Fri","Friday"],["Sat","Saturday"],["Sun","Sunday"],["None","None"]];
+function markSet(d){
+  setDirty = d;
+  $("lState").textContent = d ? "You have unsaved changes" : "All changes saved";
+  $("lState").classList.toggle("dirty", d);
+}
+function renderSetChips(card, fresh){
+  const ta = $(card.dataset.list), list = ta.value.split("\n").map(x => x.trim()).filter(Boolean);
+  card.querySelector(".scnt").textContent = list.length;
+  const box = card.querySelector(".schips"); box.innerHTML = "";
+  list.forEach((n, i) => {
+    const c = document.createElement("span"); c.className = "schip" + (fresh === n ? " new" : ""); c.textContent = n;
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.title = "Remove " + n;
+    x.onclick = () => { list.splice(i, 1); ta.value = list.join("\n"); markSet(true); renderSetChips(card); };
+    c.appendChild(x); box.appendChild(c);
+  });
+  if (fresh){ const el = box.querySelector(".new"); if (el) el.scrollIntoView({ block: "nearest" }); }
+}
+function renderSetDays(){
+  $("lDays").innerHTML = "";
+  DAY_BTNS.forEach(([s, full]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = s;
+    if ($("lOff").value === full) b.className = "on";
+    b.onclick = () => { $("lOff").value = full; markSet(true); renderSetDays(); };
+    $("lDays").appendChild(b);
+  });
+}
+function renderSettings(){
+  document.querySelectorAll("#a_lists .setcard[data-list]").forEach(c => renderSetChips(c));
+  renderSetDays(); markSet(false);
+}
+document.querySelectorAll("#a_lists .setcard[data-list]").forEach(card => {
+  const inp = card.querySelector(".sadd input"), ta = $(card.dataset.list);
+  const add = () => {
+    const v = inp.value.replace(/\s+/g, " ").trim(); if (!v) return;
+    const list = ta.value.split("\n").map(x => x.trim()).filter(Boolean);
+    if (list.some(x => x.toLowerCase() === v.toLowerCase())){ toast(v + " is already in the list"); inp.select(); return; }
+    list.push(v); ta.value = list.join("\n"); inp.value = ""; markSet(true); renderSetChips(card, v);
+  };
+  card.querySelector(".sadd button").onclick = add;
+  inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); add(); } };
+});
+["lLate", "lRemind"].forEach(id => $(id).addEventListener("input", () => markSet(true)));
+$("lDiscard").onclick = () => { setDirty = false; renderAdmin(); toast("Changes discarded"); };
+
 
 $("lSave").onclick = async () => {
   const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
   $("lErr").textContent = "";
   busy(true);
   try{ A = await call("saveLists", { branches: lines("lBranches"), sms: lines("lSms"), locations: lines("lLocs"), cpFirms: lines("lCps"), reminderAt: v("lRemind"), lateAfter: v("lLate"), weeklyOff: $("lOff").value });
-       renderAdmin(); toast("Settings saved"); }
+       setDirty = false; renderAdmin(); toast("Settings saved"); }
   catch(err){ $("lErr").textContent = err.message; }
   busy(false);
 };
@@ -3001,6 +3106,7 @@ if (store.get("att_navmini") === "1") setNavMini(true);
 
 /* ================= MTD report (head office format) ================= */
 let MT = null;
+var setDirty = false;
 const MCOLS = [["days","Days Worked"],["total","Total Calls"],["connect","Connected"],["pct","Connect %"],["leads","Leads"],["svct","SVCT"],["ftdvc","FTD VC"],["visits","Visits Done"],["bookings","Bookings"]];
 const MSUM = ["days","total","connect","leads","svct","ftdvc","visits","bookings"];
 function mtdMonths(){
