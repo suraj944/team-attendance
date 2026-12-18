@@ -555,6 +555,13 @@
   .dl.open .door{transform:perspective(220px) rotateY(-78deg)}
   .dl.open .key{opacity:0}
   .dltitle{display:block;font-size:15px;color:#101b17}
+  .dlok{display:none;width:58px;height:58px;margin:4px auto 10px}
+  .dlok circle{fill:none;stroke:#2f8a46;stroke-width:3.5;stroke-dasharray:170;stroke-dashoffset:170;transform:rotate(-90deg);transform-origin:center}
+  .dlok path{fill:none;stroke:#2f8a46;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
+  .dl.ok .dlstage,.dl.ok .dlbar,.dl.ok .dlmsg{display:none}
+  .dl.ok .dlok{display:block}
+  .dl.ok .dlok circle{animation:pdraw .45s ease-out forwards}
+  .dl.ok .dlok path{animation:pdraw .3s .35s ease-out forwards}
   .dlsub{display:block;color:#6b7a74;font-size:12px;margin-top:2px}
   .dlbar{height:4px;background:#f3eedf;border-radius:3px;margin:12px 0 7px;overflow:hidden}
   .dlbar i{display:block;height:100%;width:6%;background:linear-gradient(90deg,#f2b705,#ffd84d);border-radius:3px;transition:width .9s ease}
@@ -698,8 +705,9 @@
         </g>
       </svg>
     </div>
+    <svg class="dlok" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><path d="m21 33 8 8 15-17"/></svg>
     <b class="dltitle" id="dlTitle">Logging you in</b>
-    <small class="dlsub">Secure sign-in</small>
+    <small class="dlsub" id="dlSub">Secure sign-in</small>
     <div class="dlbar"><i id="dlBar"></i></div>
     <span class="dlmsg" id="dlMsg">Finding your keys…</span>
   </div>
@@ -1512,7 +1520,7 @@ const DOOR_STEPS = ["Finding your keys…", "Turning the key…", "Wiping our fe
 let doorTimer = null, doorPct = 6;
 function doorShow(){
   const d = $("doorLoad"); let i = 0; doorPct = 6;
-  d.className = "dl s0"; $("dlTitle").textContent = "Logging you in";
+  d.className = "dl s0"; $("dlTitle").textContent = "Logging you in"; $("dlSub").textContent = "Secure sign-in";
   $("dlMsg").textContent = DOOR_STEPS[0]; $("dlBar").style.width = "6%";
   clearInterval(doorTimer);
   doorTimer = setInterval(() => {
@@ -1526,9 +1534,13 @@ function doorOpen(name){
     clearInterval(doorTimer);
     const d = $("doorLoad"); d.className = "dl s3";
     $("dlMsg").textContent = DOOR_STEPS[3]; $("dlBar").style.width = "100%";
-    if (name) $("dlTitle").textContent = "Welcome, " + name;
     setTimeout(() => { d.className = "dl open"; }, 450);
-    setTimeout(res, 900);
+    setTimeout(() => {                             // then the green circle and tick
+      d.className = "dl ok";
+      $("dlTitle").textContent = name ? "Welcome, " + name : "Signed in";
+      $("dlSub").textContent = "You're signed in. Opening your page…";
+    }, 1000);
+    setTimeout(res, 2000);
   });
 }
 function doorHide(){
