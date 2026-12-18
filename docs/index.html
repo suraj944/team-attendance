@@ -505,7 +505,7 @@
   .link{white-space:nowrap}
 
   /* ================= door-and-key sign-in animation ================= */
-  .dl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(15,30,25,.38);backdrop-filter:blur(3px);animation:dlfade .2s ease-out}
+  .dl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(30,28,20,.38);backdrop-filter:blur(3px);animation:dlfade .2s ease-out}
   .dl.hidden{display:none}
   .dl.out{animation:dlout .35s ease-in forwards}
   @keyframes dlfade{from{opacity:0}to{opacity:1}}
@@ -530,9 +530,9 @@
   .dl.open .key{opacity:0}
   .dltitle{display:block;font-size:15px;color:#101b17}
   .dlsub{display:block;color:#6b7a74;font-size:12px;margin-top:2px}
-  .dlbar{height:4px;background:#e6efeb;border-radius:3px;margin:12px 0 7px;overflow:hidden}
-  .dlbar i{display:block;height:100%;width:6%;background:linear-gradient(90deg,#1f9e6e,#3dd598);border-radius:3px;transition:width .9s ease}
-  .dlmsg{font-size:12px;color:#1f7d58;font-weight:600}
+  .dlbar{height:4px;background:#f3eedf;border-radius:3px;margin:12px 0 7px;overflow:hidden}
+  .dlbar i{display:block;height:100%;width:6%;background:linear-gradient(90deg,#f2b705,#ffd84d);border-radius:3px;transition:width .9s ease}
+  .dlmsg{font-size:12px;color:#9a6b00;font-weight:600}
   @media (prefers-reduced-motion:reduce){.dl *, .dl{animation:none !important;transition:none !important}}
 
   /* ================= panel motion: hovers and the folding menu ================= */
@@ -650,18 +650,18 @@
   <div class="dlcard">
     <div class="dlstage">
       <svg viewBox="0 0 160 110" aria-hidden="true">
-        <rect x="8" y="104" width="144" height="2" rx="1" fill="#d8e3de"/>
-        <rect class="mat" x="40" y="100" width="48" height="5" rx="2" fill="#bfe3d2"/>
-        <rect x="38" y="10" width="52" height="92" rx="3" fill="#123b30"/>
-        <rect x="43" y="15" width="42" height="87" fill="#0b241d"/>
+        <rect x="8" y="104" width="144" height="2" rx="1" fill="#e5e0d3"/>
+        <rect class="mat" x="40" y="100" width="48" height="5" rx="2" fill="#f3dfa0"/>
+        <rect x="38" y="10" width="52" height="92" rx="3" fill="#2b2f2c"/>
+        <rect x="43" y="15" width="42" height="87" fill="#3b4a3f"/>
         <g class="door">
-          <rect x="43" y="15" width="42" height="87" rx="2" fill="#1f9e6e"/>
-          <rect x="48" y="21" width="32" height="30" rx="2" fill="#26b47e"/>
-          <rect x="48" y="57" width="32" height="38" rx="2" fill="#26b47e"/>
-          <circle cx="79" cy="58" r="2.6" fill="#0e3d2e"/>
-          <rect x="77.5" y="60" width="3" height="5" rx="1" fill="#0e3d2e"/>
-          <g class="face"><circle cx="58" cy="38" r="2" fill="#0e3d2e"/><circle cx="70" cy="38" r="2" fill="#0e3d2e"/>
-            <path d="M58 44q6 5 12 0" stroke="#0e3d2e" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+          <rect x="43" y="15" width="42" height="87" rx="2" fill="#f2b705"/>
+          <rect x="48" y="21" width="32" height="30" rx="2" fill="#ffcc2e"/>
+          <rect x="48" y="57" width="32" height="38" rx="2" fill="#ffcc2e"/>
+          <circle cx="79" cy="58" r="2.6" fill="#5a3d00"/>
+          <rect x="77.5" y="60" width="3" height="5" rx="1" fill="#5a3d00"/>
+          <g class="face"><circle cx="58" cy="38" r="2" fill="#5a3d00"/><circle cx="70" cy="38" r="2" fill="#5a3d00"/>
+            <path d="M58 44q6 5 12 0" stroke="#5a3d00" stroke-width="2" fill="none" stroke-linecap="round"/></g>
         </g>
         <g class="key">
           <circle cx="0" cy="0" r="6.5" fill="none" stroke="#33413c" stroke-width="3"/>
