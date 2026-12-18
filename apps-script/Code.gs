@@ -365,9 +365,12 @@ function append_(name, arr) { sheet_(name).appendRow(arr.map(txt_)); }
 function seed_(name, list) { if (rows_(name).length === 0) list.forEach(function (x) { append_(name, [x]); }); }
 function list_(name) { return rows_(name).map(function (r) { return r[0].trim(); }).filter(String); }
 function replaceList_(name, values) {
+  // clear old values (never delete rows: Sheets refuses to delete every non-frozen row)
   const s = sheet_(name), last = s.getLastRow();
-  if (last > 1) s.deleteRows(2, last - 1);
-  values.forEach(function (v) { append_(name, [v]); });
+  if (last > 1) s.getRange(2, 1, last - 1, s.getMaxColumns()).clearContent();
+  if (!values.length) return;
+  if (s.getMaxRows() < values.length + 1) s.insertRowsAfter(s.getMaxRows(), values.length + 1 - s.getMaxRows());
+  s.getRange(2, 1, values.length, 1).setValues(values.map(function (v) { return [txt_(v)]; }));
 }
 function setting_(key, def) {
   const r = rows_('Settings').filter(function (r) { return r[0] === key; })[0];

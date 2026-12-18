@@ -21,12 +21,14 @@
     getRange(r, c, nr, nc){ const self = this; return {
       setValues(vals){ vals.forEach((row, i) => row.forEach((x, j) => { if (x instanceof Date) x = x.toISOString().slice(0,10); const R = r - 1 + i; while (self.d().length <= R) self.d().push([]); self.d()[R][c - 1 + j] = strip(x); })); save(); return this; },
       setFontWeight(){ return this; },
+      clearContent(){ for (let i=0;i<nr;i++){ const R=self.d()[r-1+i]; if(R) for(let j=0;j<nc;j++) R[c-1+j]=''; } while(self.d().length&&self.d()[self.d().length-1].every(v=>v==='')) self.d().pop(); save(); return this; },
       setValue(x){ return this.setValues([[x]]); },
       setFormula(x){ return this.setValues([[x]]); },
       setFormulas(v){ return this.setValues(v); },
       setNumberFormat(){ return this; } }; },
     deleteRows(r, n){ this.d().splice(r - 1, n); save(); },
     setFrozenRows(){},
+    getMaxRows(){ return Math.max(1000,this.d().length); }, getMaxColumns(){ return 26; }, insertRowsAfter(){},
   };
   const ss = {
     getSpreadsheetTimeZone(){ return 'Asia/Kolkata'; },
