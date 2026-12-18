@@ -804,6 +804,7 @@ const API = {
     const mine = function (u) { return sc.all || (u.role === 'caller' && inScope_(sc, u.branch)) || u.username === me.username; };
     return {
       isOwner: sc.all, scope: sc.branches,
+      me: publicUser_(me),
       users: users_().filter(mine).map(publicUser_),
       branches: sc.all ? list_('Branches') : sc.branches,
       allBranches: list_('Branches'),
@@ -1032,6 +1033,30 @@ const API = {
 
   /* Give one person a password you choose, so you can read it out or send it on WhatsApp.
      Only the main admin does this; a branch manager uses Reset password instead. */
+  /* The signed-in admin or branch manager edits their own name, phone (optional) and password. */
+  saveProfile: function (p) {
+    const me = auth_(p.token, 'manage');
+    const first = String(p.first || '').trim(), last = String(p.last || '').trim();
+    if (!first) throw new Error('Please enter your first name.');
+    if (first.length > 40 || last.length > 40) throw new Error('Name is too long.');
+    const phone = String(p.phone || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+    if (phone && phone.length !== 10) throw new Error('Phone number should be 10 digits. Leave it blank if you do not want to add it.');
+    const upd = { 'First Name': first, 'Last Name': last, 'Full Name': [first, last].filter(String).join(' '),
+                  'Phone': phone ? "'" + phone : '' };
+    const npw = String(p.newPassword || '').trim();
+    if (npw) {
+      if (String(me.password) !== String(p.currentPassword || '').trim()) throw new Error('Current password is not correct.');
+      if (npw.length < 4) throw new Error('A password needs at least 4 characters.');
+      if (npw.length > 24) throw new Error('A password can be at most 24 characters.');
+      if (/\s/.test(npw)) throw new Error('A password cannot have spaces in it.');
+      upd['Password'] = npw;
+    }
+    updateObj_('Employees', me.row, Object.assign({}, me.raw, upd));
+    const out = API.adminData(p);
+    out.me = publicUser_(findUser_(me.username));
+    return out;
+  },
+
   setPassword: function (p) {
     auth_(p.token, true);
     const u = findUser_(p.username);

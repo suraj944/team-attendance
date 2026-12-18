@@ -523,6 +523,19 @@
   }
   .link{white-space:nowrap}
 
+
+  /* ================= my profile ================= */
+  .pfwrap{max-width:760px;display:grid;gap:12px}
+  .pfhead{display:flex;align-items:center;gap:14px;padding:4px 2px}
+  .pfav{width:56px;height:56px;border-radius:50%;background:var(--brand-dark);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:0 6px 16px -8px rgba(11,107,96,.7)}
+  .pfhead b{display:block;font-size:18px}
+  .pfhead span{display:inline-block;margin-top:3px;font-size:12px;color:var(--brand-dark);background:#e6f4f1;padding:2px 9px;border-radius:10px}
+  .pfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px;margin-top:10px}
+  .pfgrid label i{font-style:normal;color:var(--muted);font-weight:400}
+  .pfgrid input{width:100%;margin:4px 0 0}
+  .pfgrid input.ro{background:#f3f5f4;color:var(--muted)}
+  .adminShell .topbar .av,.adminShell .topbar .who b{cursor:pointer}
+  .adminShell .topbar .av:hover{transform:scale(1.08);box-shadow:0 0 0 3px #e6f4f1}
   /* ================= phone menu drawer ================= */
   .drmenu,.drtitle,.drclose,.drback{display:none}
   .drmenu{flex:0 0 auto;width:36px;height:36px;margin:0;padding:0;place-items:center;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);box-shadow:none;cursor:pointer}
@@ -944,6 +957,7 @@
     <div class="grp">Account</div>
     <nav class="nav">
       <button type="button" data-atab="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2L5.4 5.4"/></svg>Settings</button>
+      <button type="button" data-atab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg>My profile</button>
     </nav>
 
     <div class="plan" id="navPlan">
@@ -969,7 +983,7 @@
       <div class="spacer"></div>
       <span class="who"><span class="pre">Signed in as </span><b id="adminName"></b></span>
       <button class="link" data-signout>Sign out</button>
-      <div class="av" id="navAv">A</div>
+      <div class="av" id="navAv" role="button" tabindex="0" title="My profile">A</div>
     </div>
     <div class="page">
       <div class="ph"><h1 id="pgTitle">Today</h1><p id="pgSub"></p></div>
@@ -1143,6 +1157,35 @@
     <div class="setbar"><span class="sst" id="lState">All changes saved</span>
       <button type="button" class="ghost" id="lDiscard">Discard</button><button type="button" id="lSave">Save settings</button></div>
     <div class="err" id="lErr"></div>
+  </section>
+
+  <!-- My profile -->
+  <section id="a_profile" class="hidden">
+    <div class="pfwrap">
+      <div class="pfhead"><div class="pfav" id="pfAv">A</div>
+        <div><b id="pfName">Admin</b><span id="pfRole">Admin</span></div></div>
+      <div class="setcard">
+        <div class="sch"><span class="sic">👤</span><b>Your details</b></div>
+        <div class="scs">Shown at the top as "Signed in as" and on reports you send</div>
+        <div class="pfgrid">
+          <div><label for="pfFirst">First name</label><input id="pfFirst" maxlength="40" autocomplete="given-name"></div>
+          <div><label for="pfLast">Last name <i>(optional)</i></label><input id="pfLast" maxlength="40" autocomplete="family-name"></div>
+          <div><label for="pfPhone">Mobile number <i>(optional)</i></label><input id="pfPhone" inputmode="numeric" maxlength="14" placeholder="10-digit number" autocomplete="tel"></div>
+          <div><label for="pfId">Login ID</label><input id="pfId" readonly class="ro"></div>
+        </div>
+      </div>
+      <div class="setcard">
+        <div class="sch"><span class="sic">🔑</span><b>Change password</b></div>
+        <div class="scs">Leave these blank to keep your current password</div>
+        <div class="pfgrid">
+          <div><label for="pfCur">Current password</label><input id="pfCur" type="password" autocomplete="current-password"></div>
+          <div><label for="pfNew">New password</label><input id="pfNew" type="password" autocomplete="new-password" placeholder="4–24 characters, no spaces"></div>
+        </div>
+      </div>
+      <div class="setbar"><span class="sst" id="pfState"></span>
+        <button type="button" class="ghost" id="pfReset">Discard</button><button type="button" id="pfSave">Save profile</button></div>
+      <div class="err" id="pfErr"></div>
+    </div>
   </section>
 
   <!-- Missed logout requests -->
@@ -2039,10 +2082,11 @@ async function loadAdmin(){
 }
 document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-atab]").forEach(x => x.classList.toggle("on", x === b));
-  ["report","reports","mtd","attendance","callers","lists","requests","transfers"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
+  ["report","reports","mtd","attendance","callers","lists","requests","transfers","profile"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
   setPageHead(b.dataset.atab);
   if (b.dataset.atab === "requests") loadRequests();
   if (b.dataset.atab === "report") loadReport();
+  if (b.dataset.atab === "profile") fillProfile();
   if (b.dataset.atab === "reports" && !PR) setRange("month");
   if (b.dataset.atab === "mtd" && !MT) loadMtd();
   if (b.dataset.atab === "attendance" && !AR) setARange("month");
@@ -2055,6 +2099,7 @@ const PAGE_HEAD = {
   mtd:        ["MTD report", "Month-to-date count for every branch and telecaller"],
   attendance: ["Attendance", "Present, absent and late, day by day"],
   callers:    ["Callers", "Add, edit and upload the people who post attendance"],
+  profile:    ["My profile", "Your name, mobile number and password"],
   lists:      ["Settings", "Branches, sales managers, locations, CP firms and the daily timings"],
   requests:   ["Requests", "Missed-logout requests waiting for your approval"],
   transfers:  ["Branch history", "Every branch change, who made it and when"],
@@ -2090,7 +2135,7 @@ function renderSidebar(){
     if (b) b.classList.toggle("hidden", !owner);
   });
   document.querySelectorAll(".side .grp").forEach(g => {
-    if (g.textContent.trim().toLowerCase() === "account") g.classList.toggle("hidden", !owner);
+    if (g.textContent.trim().toLowerCase() === "account") g.classList.remove("hidden");
   });
   $("cIssue").classList.toggle("hidden", !owner);
   $("mExcel").classList.toggle("hidden", !owner);      // only the main admin downloads the MTD report
@@ -2099,6 +2144,7 @@ function renderSidebar(){
   badge.classList.toggle("hidden", owner);
   if (!owner) badge.querySelector("b").textContent = (A.scope || []).join(", ") || "—";
   $("cAdd").textContent = owner ? "+ Add caller" : "+ Add caller to " + ((A.scope || [])[0] || "my branch");
+  if (A.me) A.user = A.me;
   const nm = (A.user && A.user.name) || "Admin";
   $("navAv").textContent = nm.trim().charAt(0) || "A";
   if (A.user && A.user.name) $("adminName").textContent = A.user.name;
@@ -3120,6 +3166,41 @@ $("lSave").onclick = async () => {
 
 
 
+
+
+/* ---------- my profile ---------- */
+function myUser(){ return A.me || A.user || {}; }
+function fillProfile(){
+  const u = myUser();
+  $("pfFirst").value = u.first || (u.name || "").split(" ")[0] || "";
+  $("pfLast").value = u.last || "";
+  $("pfPhone").value = String(u.phone || "").replace(/^'/, "");
+  $("pfId").value = u.username || "";
+  $("pfCur").value = $("pfNew").value = "";
+  $("pfName").textContent = u.name || "Admin";
+  $("pfAv").textContent = (u.name || "A").trim().charAt(0).toUpperCase();
+  $("pfRole").textContent = A.isOwner === false ? "Branch manager" : "Admin";
+  $("pfErr").textContent = ""; $("pfState").textContent = "";
+}
+["pfFirst","pfLast","pfPhone","pfCur","pfNew"].forEach(id => $(id).addEventListener("input", () => {
+  $("pfState").textContent = "You have unsaved changes"; $("pfState").classList.add("dirty");
+}));
+$("pfReset").onclick = fillProfile;
+$("pfSave").onclick = async () => {
+  $("pfErr").textContent = "";
+  if ($("pfNew").value.trim() && !$("pfCur").value.trim()) { $("pfErr").textContent = "Enter your current password to set a new one."; return; }
+  busy(true);
+  try{
+    A = await call("saveProfile", { first: v("pfFirst"), last: v("pfLast"), phone: v("pfPhone"),
+                                    currentPassword: $("pfCur").value, newPassword: $("pfNew").value });
+    if (A.me) { A.user = A.me; $("adminName").textContent = A.me.name; $("navAv").textContent = A.me.name.trim().charAt(0).toUpperCase(); }
+    renderAdmin(); fillProfile(); $("pfState").classList.remove("dirty"); $("pfState").textContent = "Saved"; toast("Profile saved");
+  } catch(err){ $("pfErr").textContent = err.message; }
+  busy(false);
+};
+const openProfile = () => document.querySelector('[data-atab="profile"]').click();
+$("navAv").onclick = openProfile; $("adminName").onclick = openProfile;
+$("navAv").onkeydown = e => { if (e.key === "Enter") openProfile(); };
 
 /* ---------- phone menu drawer ---------- */
 function drawer(open){
