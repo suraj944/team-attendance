@@ -326,13 +326,22 @@
 .boot{position:fixed;inset:0;z-index:70;background:var(--bg,#f4f7f6);overflow:auto;
   display:flex;flex-direction:column;align-items:center;padding:9vh 20px 40px;text-align:center}
 .boot.hidden{display:none}
-.boot .bmk{width:46px;height:46px;border-radius:14px;background:var(--brand);display:grid;place-items:center;
+.boot .bmk{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#cdebe5 0,#e9f6f3 55%,transparent 72%);display:grid;place-items:center;
   margin-bottom:16px;box-shadow:0 8px 22px rgba(22,107,93,.28);animation:breathe 1.6s ease-in-out infinite}
-.boot .bmk svg{width:24px;height:24px}
+.boot .bmk svg{display:none}
+.boot .bmk::after{content:"";width:16px;height:16px;border-radius:50%;background:#128c7e;box-shadow:0 0 0 4px #9ad8cd;animation:pbeat 1.4s ease-in-out infinite}
+.boot.ok .bmk{display:none}
+.boot .bok{display:none;width:58px;height:58px;margin:0 auto 10px}
+.boot.ok .bok{display:block}
+.boot .bok circle{fill:none;stroke:#128c7e;stroke-width:3.5;stroke-dasharray:170;stroke-dashoffset:170;transform:rotate(-90deg);transform-origin:center}
+.boot .bok path{fill:none;stroke:#128c7e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
+.boot.ok .bok circle{animation:pdraw .45s ease-out forwards}
+.boot.ok .bok path{animation:pdraw .3s .35s ease-out forwards}
+.boot.ok .bbar,.boot.ok .bskel{visibility:hidden}
 .boot h2{margin:0 0 4px;font-size:19px;font-weight:700}
 .boot .bt{color:var(--muted);min-height:22px;font-size:13.5px}
-.boot .bbar{height:6px;width:100%;max-width:320px;background:#e3e9e7;border-radius:6px;overflow:hidden;margin:18px 0 0;position:relative}
-.boot .bbar i{position:absolute;inset:0 auto 0 0;width:8%;background:var(--brand);border-radius:6px;transition:width .6s ease}
+.boot .bbar{height:6px;width:100%;max-width:320px;background:#e3eeec;border-radius:6px;overflow:hidden;margin:18px 0 0;position:relative}
+.boot .bbar i{position:absolute;inset:0 auto 0 0;width:8%;background:linear-gradient(90deg,#128c7e,#2bbfa9);border-radius:6px;transition:width .6s ease}
 .boot .bslow{margin-top:14px;font-size:12.5px;color:#9a6700;display:none;max-width:340px}
 .boot .bskel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
   margin-top:40px;width:100%;max-width:620px}
@@ -505,16 +514,16 @@
   .link{white-space:nowrap}
 
   /* ---------- working card, in the yellow "Sending the customer" look ---------- */
-  .proc-bg{background:rgba(40,38,30,.28);backdrop-filter:blur(2.5px)}
+  .proc-bg{background:rgba(15,30,28,.28);backdrop-filter:blur(2.5px)}
   .proc2{border-radius:16px;padding:22px 24px 20px;width:min(300px,calc(100vw - 32px));box-shadow:0 22px 50px -16px rgba(0,0,0,.4)}
   .proc2 .pmk{display:none}
-  .pblob{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle,#fff2b8 0,#fff8dc 55%,transparent 72%);display:grid;place-items:center;animation:pglow 1.4s ease-in-out infinite}
-  .pblob span{width:16px;height:16px;border-radius:50%;background:#f5c400;box-shadow:0 0 0 4px #ffe066;animation:pbeat 1.4s ease-in-out infinite}
+  .pblob{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle,#cdebe5 0,#e9f6f3 55%,transparent 72%);display:grid;place-items:center;animation:pglow 1.4s ease-in-out infinite}
+  .pblob span{width:16px;height:16px;border-radius:50%;background:#128c7e;box-shadow:0 0 0 4px #9ad8cd;animation:pbeat 1.4s ease-in-out infinite}
   @keyframes pglow{50%{transform:scale(1.12)}}
   @keyframes pbeat{50%{transform:scale(.82)}}
   .pdone{display:none;width:58px;height:58px;margin:0 auto 10px}
-  .pdone circle{fill:none;stroke:#2f8a46;stroke-width:3.5;stroke-dasharray:170;stroke-dashoffset:170;transform:rotate(-90deg);transform-origin:center}
-  .pdone path{fill:none;stroke:#2f8a46;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
+  .pdone circle{fill:none;stroke:#128c7e;stroke-width:3.5;stroke-dasharray:170;stroke-dashoffset:170;transform:rotate(-90deg);transform-origin:center}
+  .pdone path{fill:none;stroke:#128c7e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
   .proc2.done .pblob{display:none}
   .proc2.done .pdone{display:block}
   .proc2.done .pdone circle{animation:pdraw .45s ease-out forwards}
@@ -523,15 +532,15 @@
   .proc2.done .pbar,.proc2.done .psteps{display:none}
   .proc2 b#procT{font-size:15px}
   .proc2 .psub{font-size:12px}
-  .proc2 .pbar{height:3px;background:#f2ede0;margin:12px 0 14px}
-  .proc2 .pbar i{background:#f5c400}
+  .proc2 .pbar{height:3px;background:#e3eeec;margin:12px 0 14px}
+  .proc2 .pbar i{background:#128c7e}
   .proc2 .psteps{margin:0;gap:9px;font-size:12.5px}
-  .proc2 .psteps li i{border-color:#e3dccb}
-  .proc2 .psteps li.now i{border-color:#f5c400;border-right-color:transparent}
-  .proc2 .psteps li.dn i{background:#2f8a46;border-color:#2f8a46}
+  .proc2 .psteps li i{border-color:#d7e2df}
+  .proc2 .psteps li.now i{border-color:#128c7e;border-right-color:transparent}
+  .proc2 .psteps li.dn i{background:#128c7e;border-color:#128c7e}
 
   /* ================= door-and-key sign-in animation ================= */
-  .dl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(30,28,20,.38);backdrop-filter:blur(3px);animation:dlfade .2s ease-out}
+  .dl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(15,30,28,.38);backdrop-filter:blur(3px);animation:dlfade .2s ease-out}
   .dl.hidden{display:none}
   .dl.out{animation:dlout .35s ease-in forwards}
   @keyframes dlfade{from{opacity:0}to{opacity:1}}
@@ -556,16 +565,16 @@
   .dl.open .key{opacity:0}
   .dltitle{display:block;font-size:15px;color:#101b17}
   .dlok{display:none;width:58px;height:58px;margin:4px auto 10px}
-  .dlok circle{fill:none;stroke:#2f8a46;stroke-width:3.5;stroke-dasharray:170;stroke-dashoffset:170;transform:rotate(-90deg);transform-origin:center}
-  .dlok path{fill:none;stroke:#2f8a46;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
+  .dlok circle{fill:none;stroke:#128c7e;stroke-width:3.5;stroke-dasharray:170;stroke-dashoffset:170;transform:rotate(-90deg);transform-origin:center}
+  .dlok path{fill:none;stroke:#128c7e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
   .dl.ok .dlstage,.dl.ok .dlbar,.dl.ok .dlmsg{display:none}
   .dl.ok .dlok{display:block}
   .dl.ok .dlok circle{animation:pdraw .45s ease-out forwards}
   .dl.ok .dlok path{animation:pdraw .3s .35s ease-out forwards}
   .dlsub{display:block;color:#6b7a74;font-size:12px;margin-top:2px}
-  .dlbar{height:4px;background:#f3eedf;border-radius:3px;margin:12px 0 7px;overflow:hidden}
-  .dlbar i{display:block;height:100%;width:6%;background:linear-gradient(90deg,#f2b705,#ffd84d);border-radius:3px;transition:width .9s ease}
-  .dlmsg{font-size:12px;color:#9a6b00;font-weight:600}
+  .dlbar{height:4px;background:#e3eeec;border-radius:3px;margin:12px 0 7px;overflow:hidden}
+  .dlbar i{display:block;height:100%;width:6%;background:linear-gradient(90deg,#128c7e,#2bbfa9);border-radius:3px;transition:width .9s ease}
+  .dlmsg{font-size:12px;color:#0b6b60;font-weight:600}
   @media (prefers-reduced-motion:reduce){.dl *, .dl{animation:none !important;transition:none !important}}
 
   /* ================= panel motion: hovers and the folding menu ================= */
@@ -655,6 +664,7 @@
      screen the instant the page opens and stays until the first answer comes back. -->
 <div class="boot" id="bootView" role="status" aria-live="polite">
   <div class="bmk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+  <svg class="bok" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><path d="m21 33 8 8 15-17"/></svg>
   <h2 id="bootTitle">Team Attendance</h2>
   <div class="bt" id="bootTxt">Opening…</div>
   <div class="bbar"><i id="bootBar"></i></div>
@@ -685,18 +695,18 @@
   <div class="dlcard">
     <div class="dlstage">
       <svg viewBox="0 0 160 110" aria-hidden="true">
-        <rect x="8" y="104" width="144" height="2" rx="1" fill="#e5e0d3"/>
-        <rect class="mat" x="40" y="100" width="48" height="5" rx="2" fill="#f3dfa0"/>
-        <rect x="38" y="10" width="52" height="92" rx="3" fill="#2b2f2c"/>
-        <rect x="43" y="15" width="42" height="87" fill="#3b4a3f"/>
+        <rect x="8" y="104" width="144" height="2" rx="1" fill="#dde3e0"/>
+        <rect class="mat" x="40" y="100" width="48" height="5" rx="2" fill="#cfe9e4"/>
+        <rect x="38" y="10" width="52" height="92" rx="3" fill="#1e2a36"/>
+        <rect x="43" y="15" width="42" height="87" fill="#13202b"/>
         <g class="door">
-          <rect x="43" y="15" width="42" height="87" rx="2" fill="#f2b705"/>
-          <rect x="48" y="21" width="32" height="30" rx="2" fill="#ffcc2e"/>
-          <rect x="48" y="57" width="32" height="38" rx="2" fill="#ffcc2e"/>
-          <circle cx="79" cy="58" r="2.6" fill="#5a3d00"/>
-          <rect x="77.5" y="60" width="3" height="5" rx="1" fill="#5a3d00"/>
-          <g class="face"><circle cx="58" cy="38" r="2" fill="#5a3d00"/><circle cx="70" cy="38" r="2" fill="#5a3d00"/>
-            <path d="M58 44q6 5 12 0" stroke="#5a3d00" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+          <rect x="43" y="15" width="42" height="87" rx="2" fill="#128c7e"/>
+          <rect x="48" y="21" width="32" height="30" rx="2" fill="#1fa896"/>
+          <rect x="48" y="57" width="32" height="38" rx="2" fill="#1fa896"/>
+          <circle cx="79" cy="58" r="2.6" fill="#083f39"/>
+          <rect x="77.5" y="60" width="3" height="5" rx="1" fill="#083f39"/>
+          <g class="face"><circle cx="58" cy="38" r="2" fill="#083f39"/><circle cx="70" cy="38" r="2" fill="#083f39"/>
+            <path d="M58 44q6 5 12 0" stroke="#083f39" stroke-width="2" fill="none" stroke-linecap="round"/></g>
         </g>
         <g class="key">
           <circle cx="0" cy="0" r="6.5" fill="none" stroke="#33413c" stroke-width="3"/>
@@ -1408,14 +1418,14 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dat
    flashes a window at all, and a slow one explains itself. */
 const PROC_JOBS = {
   login:        ["Signing you in…",            ["Checking your Login ID and password", "Opening your panel securely", "Loading your data"], "Welcome", 0],
-  me:           ["Loading…",                   ["Connecting to the server", "Getting your data", "Updating your screen"], "Ready", 0],
-  report:       ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 0],
-  periodReport: ["Building your report…",      ["Connecting to the server", "Going through the attendance", "Updating your screen"], "Ready", 0],
-  adminData:    ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 0],
-  adminRequests:["Loading the requests…",      ["Connecting to the server", "Getting the requests", "Updating your screen"], "Up to date", 0],
+  me:           ["Loading…",                   ["Connecting to the server", "Getting your data", "Updating your screen"], "Ready", 1, "Your page is up to date."],
+  report:       ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 1, "Today's attendance is ready."],
+  periodReport: ["Building your report…",      ["Connecting to the server", "Going through the attendance", "Updating your screen"], "Report ready", 1, "Your report is ready to read."],
+  adminData:    ["Loading the latest data…",   ["Connecting to the server", "Getting the latest data", "Updating your screen"], "Up to date", 1, "Your team is up to date."],
+  adminRequests:["Loading the requests…",      ["Connecting to the server", "Getting the requests", "Updating your screen"], "Up to date", 1, "All requests are loaded."],
   post:         ["Posting…",                   ["Checking the details", "Saving your entry", "Getting WhatsApp ready"], "Posted", 1, "Your entry is saved. WhatsApp is ready to send."],
-  mtdReport:    ["Loading the MTD report…",   ["Connecting to the server", "Counting the month", "Updating your screen"], "Up to date", 0],
-  gps:          ["Getting your location…",    ["Asking your phone", "Reading the GPS", "Checking accuracy"], "Location found", 0],
+  mtdReport:    ["Loading the MTD report…",   ["Connecting to the server", "Counting the month", "Updating your screen"], "MTD ready", 1, "The month-to-date count is ready."],
+  gps:          ["Getting your location…",    ["Asking your phone", "Reading the GPS", "Checking accuracy"], "Location found", 1, "Your location is added to the message."],
   requestLogout:["Sending your request…",      ["Checking the details", "Sending it to your admin", "Updating your screen"], "Sent", 1, "Your request has gone to your admin."],
   decideRequest:["Saving your decision…",      ["Checking the details", "Saving securely", "Updating your screen"], "Done", 1, "The request is updated."],
   saveUser:     ["Saving…",                    ["Checking the details", "Saving securely", "Updating your screen"], "Saved", 1, "Your changes are saved."],
@@ -1462,7 +1472,8 @@ function procHide(){
     $("procBox").classList.add("done");
     $("procT").textContent = procJob[2];
     $("procS").textContent = procJob[4] || "All done";
-    procHideT = setTimeout(() => { $("proc").classList.remove("show"); $("procBox").classList.remove("done"); procOn = false; }, 1200);
+    const hold = /Loading|Building|Getting your location/.test(procJob[0]) ? 800 : 1200;
+    procHideT = setTimeout(() => { $("proc").classList.remove("show"); $("procBox").classList.remove("done"); procOn = false; }, hold);
   } else {
     $("proc").classList.remove("show");
     $("procBox").classList.remove("done");
@@ -3204,7 +3215,7 @@ function showBoot(title, steps){
   $("bootTxt").textContent = steps[0];
   $("bootBar").style.width = "8%";
   $("bootSlow").style.display = "none";
-  $("bootView").classList.remove("hidden");
+  $("bootView").classList.remove("hidden", "ok");
   let i = 0, t0 = Date.now();
   bootTimer = setInterval(() => {
     if ($("bootView").classList.contains("hidden")) return clearInterval(bootTimer);
@@ -3214,17 +3225,21 @@ function showBoot(title, steps){
     if (Date.now() - t0 > 9000) $("bootSlow").style.display = "block";
   }, 1400);
 }
-function hideBoot(){
+function hideBoot(tick){
   clearInterval(bootTimer);
   $("bootBar").style.width = "100%";
+  if (tick){                                       // a finished first load ends with the green tick
+    $("bootView").classList.add("ok"); $("bootTxt").textContent = "Ready";
+    setTimeout(() => { $("bootView").classList.add("hidden"); $("bootView").classList.remove("ok"); }, 900);
+    return;
+  }
   setTimeout(() => $("bootView").classList.add("hidden"), 180);
 }
 
 async function bootApp(){
   if (!token){ hideBoot(); return; }
   showBoot("Team Attendance", ["Checking your sign-in…", "Loading your team…", "Getting today's attendance ready…", "Almost there…"]);
-  try{ show(await call("me")); }catch(e){ signOut(); }
-  hideBoot();
+  try{ show(await call("me")); hideBoot(true); }catch(e){ signOut(); hideBoot(); }
 }
 (function(){
   bootApp();
