@@ -702,6 +702,45 @@
   .livebox{text-align:left;margin:12px 0 4px;padding:11px 13px;border-radius:10px;background:#fff8e6;border:1px solid #f1dca6;color:#5c4510;font-size:13px;line-height:1.5}
   .livebox ol{margin:6px 0 6px 18px;padding:0}
   .livebox small{color:#7a6326}
+
+  /* ================= extra-compact desktop (last, so it wins) ================= */
+  @media (min-width:901px){
+    body.adminShell{font-size:12.5px}
+    body.adminShell:not(.navmini) .side{width:190px;flex:0 0 190px}
+    .adminShell .side{padding:10px 0 10px}
+    .adminShell .side .brand{font-size:13.5px;padding:0 13px 10px}
+    .adminShell .side .brand i{width:24px;height:24px;flex:0 0 24px}
+    .adminShell .side .grp{padding:8px 14px 3px;font-size:9.5px}
+    .adminShell .side .nav button{padding:5px 9px;font-size:12px;gap:9px}
+    .adminShell .side .nav button svg{width:14px;height:14px;flex:0 0 14px}
+    .adminShell .topbar{padding:6px 14px;min-height:0}
+    .adminShell .topbar .search input{padding:5px 9px 5px 29px;font-size:12px}
+    .adminShell .topbar .who{font-size:11.5px}
+    .adminShell .av{width:26px;height:26px;flex:0 0 26px;font-size:11px}
+    .adminShell .navtog{width:30px;height:30px}
+    .adminShell .page{padding:10px 14px 24px}
+    .adminShell .ph{margin:0 0 8px}
+    .adminShell .ph h1{font-size:17px;margin:0}
+    .adminShell .ph p{font-size:11.5px;margin:1px 0 0}
+    .adminShell .toolbar{padding:8px 10px;gap:8px;margin-bottom:8px}
+    .adminShell label{font-size:11px;margin-bottom:2px}
+    .adminShell input,.adminShell select,.adminShell textarea{font-size:12px;padding:5px 9px}
+    .adminShell button{font-size:12px;padding:6px 11px}
+    .adminShell .seg button{padding:4px 10px;font-size:12px}
+    .adminShell .stat{padding:6px 11px;min-width:96px;border-radius:9px}
+    .adminShell .stat b{font-size:17px;line-height:1.2}
+    .adminShell .stat span{font-size:11px}
+    .adminShell .summary,.adminShell .stats{gap:6px}
+    .adminShell table th{padding:5px 10px;font-size:9.5px}
+    .adminShell table td{padding:4px 10px;font-size:12px}
+    .adminShell .badge,.adminShell .pill{font-size:10px;padding:1px 7px}
+    .adminShell td button{padding:2px 8px;font-size:11px}
+    .adminShell .sechead h2{font-size:13px}
+    .adminShell .setcard{padding:12px 14px}
+    .adminShell .hint{font-size:11px}
+    .adminShell .schips{gap:5px}
+    .adminShell .schips > *{padding:3px 6px 3px 10px;font-size:11.5px}
+  }
 </style>
 </head>
 <body class="auth">
