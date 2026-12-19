@@ -705,42 +705,48 @@
 
   /* ================= extra-compact desktop (last, so it wins) ================= */
   @media (min-width:901px){
-    body.adminShell{font-size:12.5px}
-    body.adminShell:not(.navmini) .side{width:190px;flex:0 0 190px}
-    .adminShell .side{padding:10px 0 10px}
-    .adminShell .side .brand{font-size:13.5px;padding:0 13px 10px}
-    .adminShell .side .brand i{width:24px;height:24px;flex:0 0 24px}
-    .adminShell .side .grp{padding:8px 14px 3px;font-size:9.5px}
-    .adminShell .side .nav button{padding:5px 9px;font-size:12px;gap:9px}
-    .adminShell .side .nav button svg{width:14px;height:14px;flex:0 0 14px}
-    .adminShell .topbar{padding:6px 14px;min-height:0}
-    .adminShell .topbar .search input{padding:5px 9px 5px 29px;font-size:12px}
-    .adminShell .topbar .who{font-size:11.5px}
-    .adminShell .av{width:26px;height:26px;flex:0 0 26px;font-size:11px}
-    .adminShell .navtog{width:30px;height:30px}
-    .adminShell .page{padding:10px 14px 24px}
-    .adminShell .ph{margin:0 0 8px}
-    .adminShell .ph h1{font-size:17px;margin:0}
-    .adminShell .ph p{font-size:11.5px;margin:1px 0 0}
-    .adminShell .toolbar{padding:8px 10px;gap:8px;margin-bottom:8px}
-    .adminShell label{font-size:11px;margin-bottom:2px}
-    .adminShell input,.adminShell select,.adminShell textarea{font-size:12px;padding:5px 9px}
-    .adminShell button{font-size:12px;padding:6px 11px}
-    .adminShell .seg button{padding:4px 10px;font-size:12px}
-    .adminShell .stat{padding:6px 11px;min-width:96px;border-radius:9px}
-    .adminShell .stat b{font-size:17px;line-height:1.2}
-    .adminShell .stat span{font-size:11px}
-    .adminShell .summary,.adminShell .stats{gap:6px}
-    .adminShell table th{padding:5px 10px;font-size:9.5px}
-    .adminShell table td{padding:4px 10px;font-size:12px}
-    .adminShell .badge,.adminShell .pill{font-size:10px;padding:1px 7px}
-    .adminShell td button{padding:2px 8px;font-size:11px}
-    .adminShell .sechead h2{font-size:13px}
-    .adminShell .setcard{padding:12px 14px}
-    .adminShell .hint{font-size:11px}
-    .adminShell .schips{gap:5px}
-    .adminShell .schips > *{padding:3px 6px 3px 10px;font-size:11.5px}
+    body.adminShell.dense{font-size:12.5px}
+    body.adminShell.dense:not(.navmini) .side{width:190px;flex:0 0 190px}
+    .adminShell.dense .side{padding:10px 0 10px}
+    .adminShell.dense .side .brand{font-size:13.5px;padding:0 13px 10px}
+    .adminShell.dense .side .brand i{width:24px;height:24px;flex:0 0 24px}
+    .adminShell.dense .side .grp{padding:8px 14px 3px;font-size:9.5px}
+    .adminShell.dense .side .nav button{padding:5px 9px;font-size:12px;gap:9px}
+    .adminShell.dense .side .nav button svg{width:14px;height:14px;flex:0 0 14px}
+    .adminShell.dense .topbar{padding:6px 14px;min-height:0}
+    .adminShell.dense .topbar .search input{padding:5px 9px 5px 29px;font-size:12px}
+    .adminShell.dense .topbar .who{font-size:11.5px}
+    .adminShell.dense .av{width:26px;height:26px;flex:0 0 26px;font-size:11px}
+    .adminShell.dense .navtog{width:30px;height:30px}
+    .adminShell.dense .page{padding:10px 14px 24px}
+    .adminShell.dense .ph{margin:0 0 8px}
+    .adminShell.dense .ph h1{font-size:17px;margin:0}
+    .adminShell.dense .ph p{font-size:11.5px;margin:1px 0 0}
+    .adminShell.dense .toolbar{padding:8px 10px;gap:8px;margin-bottom:8px}
+    .adminShell.dense label{font-size:11px;margin-bottom:2px}
+    .adminShell.dense input,.adminShell.dense select,.adminShell.dense textarea{font-size:12px;padding:5px 9px}
+    .adminShell.dense button{font-size:12px;padding:6px 11px}
+    .adminShell.dense .seg button{padding:4px 10px;font-size:12px}
+    .adminShell.dense .stat{padding:6px 11px;min-width:96px;border-radius:9px}
+    .adminShell.dense .stat b{font-size:17px;line-height:1.2}
+    .adminShell.dense .stat span{font-size:11px}
+    .adminShell.dense .summary,.adminShell.dense .stats{gap:6px}
+    .adminShell.dense table th{padding:5px 10px;font-size:9.5px}
+    .adminShell.dense table td{padding:4px 10px;font-size:12px}
+    .adminShell.dense .badge,.adminShell.dense .pill{font-size:10px;padding:1px 7px}
+    .adminShell.dense td button{padding:2px 8px;font-size:11px}
+    .adminShell.dense .sechead h2{font-size:13px}
+    .adminShell.dense .setcard{padding:12px 14px}
+    .adminShell.dense .hint{font-size:11px}
+    .adminShell.dense .schips{gap:5px}
+    .adminShell.dense .schips > *{padding:3px 6px 3px 10px;font-size:11.5px}
   }
+  .densetog{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;margin:0;height:auto;padding:5px 10px !important;border:1px solid var(--line);border-radius:9px;
+    background:#fff;color:var(--ink);font-size:12px !important;font-weight:600;box-shadow:none;cursor:pointer;white-space:nowrap;width:auto}
+  .densetog svg{width:15px;height:15px}
+  .densetog:hover{background:#eef4f1;border-color:#cfe5dd}
+  body.dense .densetog{background:#e6f4f1;color:var(--brand-dark);border-color:#bfe0d8}
+  @media (max-width:900px){ .densetog{display:none !important} }
 </style>
 </head>
 <body class="auth">
@@ -1014,6 +1020,10 @@
       <span class="drtitle" id="drTitle">Today</span>
       <button type="button" class="navtog" id="navToggle" aria-label="Hide menu" title="Hide menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="arr" d="M15.5 10l-2 2 2 2"/></svg>
+      </button>
+      <button type="button" class="densetog" id="denseToggle" title="Switch between compact and comfortable size" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        <span id="denseLbl">Compact</span>
       </button>
       <div class="search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16201e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -3206,6 +3216,17 @@ $("lSave").onclick = async () => {
 
 
 
+
+
+/* ---------- compact / comfortable size, remembered per browser ---------- */
+function setDense(on){
+  document.body.classList.toggle("dense", on);
+  $("denseToggle").setAttribute("aria-pressed", on ? "true" : "false");
+  $("denseLbl").textContent = on ? "Compact: on" : "Compact: off";
+  try { localStorage.setItem("att_dense", on ? "1" : "0"); } catch(e) {}
+}
+setDense((() => { try { return localStorage.getItem("att_dense") !== "0"; } catch(e) { return true; } })());
+$("denseToggle").onclick = () => setDense(!document.body.classList.contains("dense"));
 
 /* ---------- my profile ---------- */
 function myUser(){ return A.me || A.user || {}; }
