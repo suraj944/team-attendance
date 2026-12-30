@@ -2393,6 +2393,57 @@ const API = {
   #pViz .vcard{position:relative}
   .lcw{position:relative;margin-top:12px}.lcw .lc{margin-top:0}
   .lcdot{position:absolute;right:-5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#141414;animation:v2rise .4s both 1.6s}
+
+  /* ================= SOFT CARD STYLE (reference: iDraft) ================= */
+  @media (min-width:901px){
+    body.adminShell .shell{background:#ececea !important;border:1px solid #f7f7f6 !important;border-radius:30px !important;padding:14px;gap:16px;box-sizing:border-box}
+    body.adminShell .shell .side{background:#fff !important;border:0 !important;border-radius:24px;height:100%;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+    body.adminShell .shell .main{background:transparent !important;border-radius:24px}
+    body.adminShell .shell .topbar{background:transparent !important;border-bottom:0 !important}
+  }
+  .adminShell .side .nav button.on{background:#141414 !important;color:#fff !important;border-color:#141414 !important;border-radius:14px}
+  .adminShell .side .nav button.on svg{stroke:#fff}
+  .adminShell .side .nav button.on .chip{background:#fff;color:#141414}
+  .adminShell .side .nav button{border-radius:14px}
+  .adminShell .topbar .search input{border-radius:22px !important}
+  .adminShell .navtog,.adminShell .topbar .av{border-radius:50% !important}
+  .adminShell .navtog{background:#fff;border:0}
+  .adminShell .topbar .av{width:38px !important;height:38px !important;flex:0 0 38px !important}
+  .adminShell .ph h1{font-size:30px !important}
+  .adminShell button:not(.link):not(.chbtn){border-radius:999px}
+  .adminShell .seg button,.adminShell .chipset button{border-radius:999px}
+  .adminShell input,.adminShell select{border-radius:14px}
+  .adminShell .vcard,.adminShell .tblcard,.adminShell .setcard,.adminShell .stat,.adminShell .top3{border-radius:22px !important}
+  /* Today soft grid */
+  .zsgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,.95fr);gap:16px;margin:4px 0 16px}
+  .zsc{border-radius:24px;padding:20px 22px;animation:v2rise .6s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s,box-shadow .25s}
+  .zsc:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(0,0,0,.35)}
+  .zsc:nth-child(2){animation-delay:.07s}.zsc:nth-child(3){animation-delay:.14s}
+  .zsc.zdark{background:#2a2a2a;color:#fff}.zsc.zsoft{background:#f6f6f5;border:1px solid #fff}.zsc.zwhite{background:#fff;display:flex;flex-direction:column}
+  .zsch{display:flex;justify-content:space-between;align-items:center}.zsch b{font-size:17px;font-weight:500}.zsch span{color:#9a9a96}
+  .zsbig{display:flex;align-items:center;gap:18px;margin-top:18px}.zsbig > div{display:flex;align-items:center;gap:9px}
+  .zsbig strong{font-size:40px;font-weight:600;line-height:1}.zsbig span{font-size:12px;color:#a8a8a4;line-height:1.3}.zsbig > i{width:1px;height:36px;background:#4a4a4a}
+  .zsyd{margin-top:8px}.zsdl{font-style:normal;font-size:12px;color:#d9d9d6}
+  .zsbar{height:4px;border-radius:2px;background:#444;margin:16px 0;overflow:hidden}.zsbar em{display:block;height:100%;background:#fff;border-radius:2px;transform-origin:left;animation:v2growx .9s cubic-bezier(.2,.8,.2,1) both .3s}
+  .zstiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .zstiles > div{border-radius:16px;padding:12px 6px;text-align:center;color:#161616;transition:transform .2s}.zstiles > div:hover{transform:translateY(-2px)}
+  .zstiles .zt1{background:#bdbdb9}.zstiles .zt2{background:#d6d6d3}.zstiles .zt3{background:#f4f4f2}
+  .zstiles span{display:block;font-size:13px}.zstiles b{display:block;font-size:24px;font-weight:600;margin-top:2px}.zstiles small{display:block;font-size:11px;color:#3a3a3a}
+  .zslg{font-size:12.5px;color:#3a3a3a;margin-top:6px}
+  .zsc.zsoft .vbars{height:130px;border-bottom:2px solid #161616}.zsc.zsoft .vb i{background:#dcdcd9}.zsc.zsoft .vb i.on{background:#161616}
+  .zssub{font-size:12.5px;color:#5c5c5c;margin-top:4px}
+  .zsring{display:flex;align-items:center;gap:12px;margin:12px 0;flex:1}.zsring ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:12.5px;flex:1}
+  .zsring li{display:flex;align-items:center;gap:7px}.zsring li i{width:8px;height:8px;border-radius:50%}.zsring li b{margin-left:auto;font-weight:600}
+  .zsring svg{width:118px;height:118px;flex:none}
+  .zsact{display:flex;gap:9px}.zsround{width:40px !important;height:40px;border-radius:50% !important;padding:0 !important;background:#141414 !important;color:#fff !important}
+  .zspill{flex:1;height:40px;border-radius:999px !important;background:#fff !important;color:#161616 !important;border:1.5px solid #141414 !important;font-weight:500}
+  .zsbranches{margin-bottom:16px}.zsbh{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px}.zsbh b{font-size:17px;font-weight:500}.zsbh span{font-size:12.5px;color:#5c5c5c}
+  .zsbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .zsbc{background:#2a2a2a;color:#fff;border-radius:22px;padding:16px 18px;animation:v2rise .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s}.zsbc:hover{transform:translateY(-3px)}
+  .zsbt{display:flex;justify-content:space-between;align-items:center;gap:8px}.zsbt b{font-size:14.5px;font-weight:500}.zsbt svg{width:32px;height:32px;flex:none}
+  .zsbs{font-size:12px;color:#bdbdb9;margin-top:6px}.zsbm{font-size:12px;color:#d9d9d6;margin-top:8px}.zsbm b{color:#fff;font-weight:500}
+  @media (max-width:1100px){ .zsgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .zsc.zwhite{grid-column:1 / -1} }
+  @media (max-width:900px){ .zsgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body class="auth">
@@ -3984,21 +4035,44 @@ function renderReport(){
     [R.isOff ? "Weekly off" : "Not logged in", rows.length - logged, t => rows.length - upto(ins, t), P && P.notIn, "×"]
   ];
   const dlt = (now, before) => { if (before == null || before === false) return 'of ' + rows.length + ' callers'; const d = now - before; return '<b>' + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + '</b> vs yesterday'; };
-  $("rSummary").innerHTML = kp.map(k => '<div class="stat kpi"><span>'+k[0]+'<i class="kic" aria-hidden="true">'+k[4]+'</i></span><div class="kr"><b>'+k[1]+'</b><div class="spk" aria-hidden="true">'+spark(k[2])+'</div></div><small>'+dlt(k[1], k[3])+'</small></div>').join("");
-  // logins through the day + status donut
+  // ---- soft-card Today layout ----
   const per = slots.map((t, i) => ins.filter(x => x > (i ? slots[i-1] : 0) && x <= t).length);
   const pk = per.indexOf(Math.max(...per)), mxp = Math.max(1, ...per);
   const lab = t => { const h = Math.floor(t/60), m = t%60; return ((h+11)%12+1) + ":" + String(m).padStart(2,"0"); };
-  const done = cnt("Done"), working = cnt("Working") + pending, notIn = rows.length - logged, tot = Math.max(1, rows.length);
-  const C = 2*Math.PI*44, seg = (n, off, col, d) => '<circle cx="55" cy="55" r="44" fill="none" stroke="'+col+'" stroke-width="13" stroke-dasharray="'+(n/tot*C).toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-off/tot*C).toFixed(1)+'" transform="rotate(-90 55 55)" class="dseg" style="animation-delay:'+d+'s"/>';
-  $("rViz").innerHTML = rows.length ? '<div class="vcard"><div class="vh"><div><b>Logins through the day</b><span>How many callers logged in each half hour</span></div></div>' +
-    '<div class="vbars">' + per.map((n, i) => '<div class="vb"><em'+(i===pk&&n?'':' class="h"')+'>'+n+' in</em><i class="'+(i===pk&&n?"on":"")+'" style="height:'+Math.max(4, Math.round(n/mxp*100))+'%;animation-delay:'+(0.2+i*0.04).toFixed(2)+'s"></i></div>').join("") + '</div>' +
-    '<div class="vlab">' + slots.map(t => "<span>"+lab(t)+"</span>").join("") + '</div></div>' +
-    '<div class="vcard"><div class="vh"><div><b>Callers by status</b><span>All '+rows.length+' callers '+(R.isToday?"right now":"on this day")+'</span></div></div><div class="dn">' +
-    '<div class="dw"><svg viewBox="0 0 110 110" role="img" aria-label="'+done+' done, '+working+' working or pending, '+notIn+' not logged in"><circle cx="55" cy="55" r="44" fill="none" stroke="#efefed" stroke-width="13"/>' +
-    seg(done, 0, "#141414", .3) + seg(working, done, "#9c9c98", .45) + '</svg><div class="dnc"><b>'+rows.length+'</b><span>callers</span></div></div>' +
-    '<ul class="dnl">' + [["Done", done, "#141414"], ["Working / pending", working, "#9c9c98"], [R.isOff ? "Weekly off" : "Not logged in", notIn, "#efefed"]].map(x =>
-      '<li><i style="background:'+x[2]+'"></i>'+x[0]+'<b>'+x[1]+'</b><span>'+Math.round(x[1]/tot*100)+'%</span></li>').join("") + '</ul></div></div>' : "";
+  const done = cnt("Done"), working = cnt("Working"), notIn = rows.length - logged, tot = Math.max(1, rows.length);
+  const dl = (now, before) => before == null || before === false ? "" : '<em class="zsdl">' + ((now - before) > 0 ? "+" : (now - before) < 0 ? "−" : "±") + Math.abs(now - before) + ' vs yesterday</em>';
+  const C = 2*Math.PI*48, pctIn = Math.round(logged * 100 / tot);
+  $("rSummary").className = "zsgrid";
+  $("rSummary").innerHTML = rows.length ? (
+    '<div class="zsc zdark"><div class="zsch"><b>Today at a glance</b><span aria-hidden="true">⋮</span></div>' +
+      '<div class="zsbig"><div><strong>'+logged+'</strong><span>callers<br>logged in</span></div><i></i><div><strong>'+notIn+'</strong><span>'+(R.isOff ? "weekly<br>off" : "not logged<br>in yet")+'</span></div></div>' +
+      (P ? '<div class="zsyd">'+dl(logged, P.login)+'</div>' : '') +
+      '<div class="zsbar"><em style="width:'+pctIn+'%"></em></div>' +
+      '<div class="zstiles">' + [["↗", loggedOut, "Logged out", "zt1"], ["◌", working, "Working", "zt2"], ["◷", pending, "Logout pending", "zt3"]].map(x =>
+        '<div class="'+x[3]+'"><span aria-hidden="true">'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></div>').join("") + '</div></div>' +
+    '<div class="zsc zsoft"><div class="zsch"><b>Logins through the day</b><span aria-hidden="true">◔</span></div><div class="zslg"><span>● Logged in each half hour</span></div>' +
+      '<div class="vbars">' + per.map((n, i) => '<div class="vb"><em'+(i===pk&&n?'':' class="h"')+'>'+n+' in</em><i class="'+(i===pk&&n?"on":"")+'" style="height:'+Math.max(4, Math.round(n/mxp*100))+'%;animation-delay:'+(0.2+i*0.04).toFixed(2)+'s"></i></div>').join("") + '</div>' +
+      '<div class="vlab">' + slots.map((t, i) => "<span>"+(i % 2 ? "" : lab(t))+"</span>").join("") + '</div></div>' +
+    '<div class="zsc zwhite"><div class="zsch"><b>Callers by status</b><span aria-hidden="true">↗</span></div><div class="zssub">'+(R.isToday ? "Right now" : niceDate(R.date))+' · '+rows.length+' callers</div>' +
+      '<div class="zsring"><ul>' + [["Done", done, "#141414"], ["Working", working, "#6b6b6b"], ["Pending", pending, "#9a9a96"], [R.isOff ? "Weekly off" : "Not in", notIn, "#dcdcd9"]].map(x =>
+        '<li><i style="background:'+x[2]+'"></i>'+x[0]+'<b>'+x[1]+'</b></li>').join("") + '</ul>' +
+      '<svg viewBox="0 0 120 120" role="img" aria-label="'+pctIn+' percent logged in"><circle cx="60" cy="60" r="48" fill="none" stroke="#ececea" stroke-width="8"/>' +
+        '<circle class="dseg" cx="60" cy="60" r="48" fill="none" stroke="#161616" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(logged/tot*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 60 60)"/>' +
+        '<circle cx="60" cy="60" r="36" fill="none" stroke="#9a9a96" stroke-width="3" stroke-dasharray="'+(done/tot*226).toFixed(1)+' 226" transform="rotate(-90 60 60)"/>' +
+        '<text x="60" y="64" text-anchor="middle" font-size="20" font-weight="600" fill="#161616">'+pctIn+'%</text><text x="60" y="78" text-anchor="middle" font-size="8.5" fill="#6b6b6b">logged in</text></svg></div>' +
+      '<div class="zsact"><button type="button" class="zsround" id="rRemind2" aria-label="Send logout reminder to WhatsApp group">↗</button><button type="button" class="zspill" id="rRemind3">Send logout reminder</button></div></div>'
+  ) : "";
+  ["rRemind2","rRemind3"].forEach(id => { if ($(id)) $(id).onclick = () => $("rRemind").click(); });
+  // branches today
+  const byB = {};
+  rows.forEach(r => { const k = r.branch || "—"; const o = byB[k] || (byB[k] = { n: 0, in: 0, sm: {} }); o.n++; if (r.login) o.in++; if (r.sm) o.sm[r.sm] = 1; });
+  const bl = Object.keys(byB).sort((x, y) => byB[y].n - byB[x].n);
+  $("rViz").className = "zsbranches";
+  $("rViz").innerHTML = bl.length ? '<div class="zsbh"><b>Branches today</b><span>'+bl.length+' branches</span></div><div class="zsbg">' + bl.map((k, i) => {
+    const o = byB[k], f = o.in / o.n, sms = Object.keys(o.sm);
+    return '<div class="zsbc" style="animation-delay:'+(0.1+i*0.05).toFixed(2)+'s"><div class="zsbt"><b>'+esc(k)+'</b><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="#555" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="'+(88*f).toFixed(1)+' 88" transform="rotate(-90 18 18)"/><text x="18" y="21" text-anchor="middle" font-size="8" fill="#fff">'+o.in+'/'+o.n+'</text></svg></div>' +
+      '<div class="zsbs">● '+(o.in === o.n ? "Everyone in" : o.in ? "Logging in" : "Nobody yet")+'</div><div class="zsbm"><b>SM:</b> '+(sms.length ? esc(sms.slice(0, 2).join(", ")) : "—")+'</div></div>';
+  }).join("") + '</div>' : "";
   const ini = n => String(n||"?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
   $("rBody").innerHTML = rows.length ? rows.map(r => {
     const s = statusOf(r);
@@ -4008,8 +4082,8 @@ function renderReport(){
   }).join("") : '<tr><td colspan="8" style="color:var(--muted)">No active callers. Add them in the Callers tab.</td></tr>';
   const h = new Date().getHours(), nm = ((A && A.user && A.user.name) || "").split(" ")[0];
   if ((document.querySelector('[data-atab].on')||{}).dataset && document.querySelector('[data-atab].on').dataset.atab === "report") {
-    $("pgTitle").textContent = R.isToday ? "Here's your team today" : "Your team on " + niceDate(R.date);
-    $("pgSub").innerHTML = '<span class="livedot"></span>' + (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (nm ? ", " + esc(nm) : "") + " · " + (R.isToday ? "Live" : "Past day");
+    $("pgTitle").textContent = "Hi" + (nm ? ", " + nm : "") + "!";
+    $("pgSub").innerHTML = '<span class="livedot"></span>' + (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + " · " + (R.isToday ? "Live · here's your team today" : "Your team on " + niceDate(R.date));
   }
 }
 $("rAll").onclick = () => document.querySelector('[data-atab="callers"]').click();
