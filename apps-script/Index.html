@@ -1009,6 +1009,12 @@
   table.reg2 td.num b{font-weight:600}
   @media (max-width:900px){ .adminShell .summary.rg5{grid-template-columns:repeat(2,minmax(0,1fr))} .rlg{display:none} }
   @media (prefers-reduced-motion: reduce){ table.reg2 .rc,.rgb em{animation:none} }
+
+  .adminShell #pExcel,.adminShell #atExcel{background:#141414 !important;color:#fff !important;border-color:#141414 !important}
+  .adminShell #pExcel:hover,.adminShell #atExcel:hover{background:#000 !important}
+  #pViz .vcard{position:relative}
+  .lcw{position:relative;margin-top:12px}.lcw .lc{margin-top:0}
+  .lcdot{position:absolute;right:-5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#141414;animation:v2rise .4s both 1.6s}
 </style>
 </head>
 <body class="auth">
@@ -2717,6 +2723,11 @@ async function loadPeriod(){
   busy(false);
 }
 let PRprev = null;
+function rangeWords(){
+  const r = $("pRange") ? $("pRange").value : "custom";
+  return { prev: r === "today" ? "vs yesterday" : r === "month" || r === "lastmonth" ? "vs last month" : r === "7" ? "vs previous 7 days" : "vs previous period",
+           span: r === "today" ? "today" : r === "month" ? "this month" : r === "lastmonth" ? "last month" : r === "7" ? "in the last 7 days" : "in this period" };
+}
 /* the same number of days just before, for the "vs previous" badges */
 async function loadPrev(){
   const f = PR.from, t = PR.to, key = f + "|" + t;
@@ -2744,7 +2755,7 @@ function renderPeriod(){
     if (abs || was < 20) { const d = now - was; return '<span class="dlb">' + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + '</span>'; }
     const p = Math.round((now - was) * 100 / was); return '<span class="dlb">' + (p > 0 ? "+" : p < 0 ? "−" : "±") + Math.abs(p) + '%</span>'; };
   const big = [["Total calls", tot, "total"], ["Connected", con, "connect"], ["Site visits", sum("visits"), "visits"], ["Bookings", sum("booking"), "booking", true]];
-  $("pSummary").innerHTML = big.map(x => '<div class="stat rkc"><span>'+x[0]+'</span><div class="rkn"><b>'+n0(x[1])+'</b>'+delta(x[1], x[2], x[3])+'</div><small>vs previous '+(PRprev && PRprev.days ? PRprev.days + " days" : "period")+'</small></div>').join("");
+  $("pSummary").innerHTML = big.map(x => '<div class="stat rkc"><span>'+x[0]+'</span><div class="rkn"><b>'+n0(x[1])+'</b>'+delta(x[1], x[2], x[3])+'</div><small>'+rangeWords().prev+'</small></div>').join("");
   $("pMore").innerHTML = [["Callers", emps.filter(e => e.active === "yes").length], ["Attendance", pr + ab ? Math.round(pr*100/(pr+ab)) + "%" : "—"],
     ["Connect rate", tot ? Math.round(con*100/tot) + "%" : "—"], ["Leads", n0(sum("lead"))], ["Absent days", ab], ["Late logins", sum("late")], ["Logout missed", sum("missed")]]
     .map(x => '<span><b>'+x[1]+'</b> '+x[0]+'</span>').join("");
@@ -2770,16 +2781,20 @@ function renderPeriod(){
     const pt = (i, val) => (i * W / (dk.length - 1)).toFixed(1) + " " + (H - 10 - val / mx * (H - 30)).toFixed(1);
     const path = key => "M" + dk.map((d, i) => pt(i, byDay[d][key])).join(" L");
     const last = dk.length - 1;
-    const lineCard = '<div class="vcard"><div class="vh lg"><div><b>Calls and connects</b><span>Every day in this period</span></div><div class="lgd"><span><i></i>Calls</span><span><i class="g"></i>Connected</span></div></div>' +
-      '<svg class="lc" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Calls per day from '+n0(byDay[dk[0]].t)+' to '+n0(byDay[dk[last]].t)+'"><g stroke="#f0f0ee"><path d="M0 '+(H*0.25)+'H'+W+'M0 '+(H*0.5)+'H'+W+'M0 '+(H*0.75)+'H'+W+'"/></g>' +
+    const lineCard = '<div class="vcard"><div class="vh lg"><div><b>Calls and connects</b><span>Every working day '+rangeWords().span.replace(/^in /, "")+'</span></div><div class="lgd"><span><i></i>Calls</span><span><i class="g"></i>Connected</span></div></div>' +
+      '<div class="lcw"><svg class="lc" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Calls per day from '+n0(byDay[dk[0]].t)+' to '+n0(byDay[dk[last]].t)+'"><g stroke="#f0f0ee"><path d="M0 '+(H*0.25)+'H'+W+'M0 '+(H*0.5)+'H'+W+'M0 '+(H*0.75)+'H'+W+'"/></g>' +
       '<path class="ln" d="'+path("t")+'" fill="none" stroke="#141414" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
       '<path class="ln l2" d="'+path("c")+'" fill="none" stroke="#b8b8b4" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' +
+      '<span class="lcdot" style="top:'+((H - 10 - byDay[dk[last]].t / mx * (H - 30)) / H * 100).toFixed(1)+'%"></span></div>' +
       '<div class="vlab"><span>'+niceDate(dk[0])+'</span><span style="text-align:right">'+niceDate(dk[last])+'</span></div></div>';
     $("pViz").innerHTML = lineCard + $("pViz").innerHTML;
     $("pViz").classList.toggle("one", !cb.length);
   } else $("pViz").classList.add("one");
   const ini2 = n => String(n||"?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
-  $("pTopTitle").textContent = "Top performers · " + niceDate(PR.from) + " – " + niceDate(PR.to);
+  $("pTopTitle").textContent = "Top performers " + rangeWords().span;
+  const fmtD = d => { const x = new Date(d + "T00:00:00"); return x.getDate() + " " + x.toLocaleDateString("en-IN", { month:"long" }) + " " + x.getFullYear(); };
+  if ((document.querySelector('[data-atab].on')||{}).dataset && document.querySelector('[data-atab].on').dataset.atab === "reports")
+    $("pgSub").textContent = (PR.from === PR.to ? fmtD(PR.from) : (PR.from.slice(0,7) === PR.to.slice(0,7) ? Number(PR.from.slice(8)) + " – " + fmtD(PR.to) : fmtD(PR.from) + " – " + fmtD(PR.to))) + " · calls, connects, leads and bookings" + ($("pBranch").value ? " · " + $("pBranch").value : "");
   const top = (k, label, fmt) => {
     const list = emps.filter(e => e[k] != null && e[k] > 0).sort((a, c) => c[k] - a[k]).slice(0, 1);
     if (!list.length) return '<div class="top3"><h3>'+label+'</h3><span class="hint">No data yet</span></div>';
