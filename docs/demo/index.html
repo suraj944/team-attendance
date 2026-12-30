@@ -2346,6 +2346,47 @@ const API = {
 
   .adminShell #a_callers > .toolbar{background:transparent !important;border:0 !important;padding:0 !important;align-items:flex-end}
   .adminShell #a_callers > .toolbar input,.adminShell #a_callers > .toolbar select{background:#fff}
+
+  /* ---- reports (theme v2) ---- */
+  .adminShell .summary.rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .adminShell .stat.rkc{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+  .adminShell .stat.rkc > span{font-size:13px;color:#5c5c5c}
+  .rkn{display:flex;align-items:center;gap:8px}
+  .adminShell .stat.rkc .rkn b{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1}
+  .dlb{font-size:12px;padding:2px 8px;border-radius:20px;border:1px solid #e6e6e3;color:#161616;background:#fff}
+  .dl0{font-size:12px;color:#b8b8b4}
+  .adminShell .stat.rkc small{font-size:12px;color:#8a8a86}
+  #pMore{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 2px 0;font-size:12.5px;color:#6b6b6b}#pMore b{color:#161616;font-weight:600}
+  .topcard{margin:12px 0}.topcard .tops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+  .topcard .top3{border:1px solid #f0f0ee !important;box-shadow:none}
+  .vlab span:first-child{text-align:left}.vlab span:last-child{text-align:right}
+  @media (max-width:900px){ .adminShell .summary.rk,.topcard .tops{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+  /* ---- period dropdown + attendance register (theme v2) ---- */
+  .toolbar .cust{display:none !important}
+  .toolbar.custom .cust{display:block !important}
+  .toolbar.custom button.cust{display:inline-flex !important}
+  .adminShell section > .quick{display:none}
+  .rangesel{min-width:150px;font-weight:500}
+  .adminShell .summary.rg5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .adminShell .stat.rgc{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .adminShell .stat.rgc > span{font-size:13px;color:#5c5c5c}
+  .adminShell .stat.rgc b{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1}
+  .rgb{display:block;height:4px;border-radius:2px;background:#f0f0ee;overflow:hidden;margin-top:4px}
+  .rgb em{display:block;height:100%;background:#141414;border-radius:2px;transform-origin:left;animation:v2growx .8s cubic-bezier(.2,.8,.2,1) both}
+  #pAlt.regv .sechead{background:#fff;border:1px solid #ececea;border-bottom:0;border-radius:16px 16px 0 0;padding:14px 16px 6px;margin:14px 0 0}
+  #pAlt.regv .tablewrap{border-top:0 !important;border-radius:0 0 16px 16px !important}
+  .rlg{display:inline-flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#5c5c5c;margin-right:10px;align-items:center}
+  .rlg span{display:inline-flex;align-items:center;gap:5px}.rlg .rc{min-width:12px;width:12px;height:12px;padding:0;border-radius:4px}
+  table.reg2 th{font-size:11px;color:#8a8a86;line-height:1.25;background:#fff !important}
+  table.reg2 th span{font-weight:400}
+  table.reg2 td{padding:4px 3px !important}
+  table.reg2 td.nm{min-width:180px;background:#fff}
+  table.reg2 .rc{display:grid;place-items:center;min-width:30px;height:28px;border-radius:8px;font-size:11px;animation:v2pop .3s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes v2pop{from{opacity:0;transform:scale(.6)}}
+  table.reg2 td.num b{font-weight:600}
+  @media (max-width:900px){ .adminShell .summary.rg5{grid-template-columns:repeat(2,minmax(0,1fr))} .rlg{display:none} }
+  @media (prefers-reduced-motion: reduce){ table.reg2 .rc,.rgb em{animation:none} }
 </style>
 </head>
 <body class="auth">
@@ -2677,10 +2718,11 @@ const API = {
 
   <section id="a_reports" class="hidden">
     <div class="toolbar">
-      <div><label for="pFrom">From</label><input id="pFrom" type="date"></div>
-      <div><label for="pTo">To</label><input id="pTo" type="date"></div>
+<div class="rangew"><label for="pRange">Period</label><select id="pRange" class="rangesel"><option value="today">Today</option><option value="7">Last 7 days</option><option value="month" selected>This month</option><option value="lastmonth">Last month</option><option value="custom">Custom dates…</option></select></div>
+      <div class="cust"><label for="pFrom">From</label><input id="pFrom" type="date"></div>
+      <div class="cust"><label for="pTo">To</label><input id="pTo" type="date"></div>
       <div><label for="pBranch">Branch</label><select id="pBranch"></select></div>
-      <button type="button" id="pLoad">Show report</button>
+      <button type="button" id="pLoad" class="cust">Show report</button>
       <button type="button" id="pExcel" class="wa">⬇ Download Excel</button>
     </div>
     <div class="quick">
@@ -2690,18 +2732,16 @@ const API = {
       <button type="button" data-range="lastmonth">Last month</button>
     </div>
     <div id="pOut" class="hidden">
-      <div class="summary" id="pSummary"></div>
+      <div class="summary rk" id="pSummary"></div>
+      <p class="hint" id="pMore"></p>
+      <div class="viz2 one" id="pViz"></div>
+      <div class="vcard topcard"><div class="vh"><div><b id="pTopTitle">Top performers</b><span>The best caller in each area for this period</span></div></div><div class="tops" id="pTops"></div></div>
       <p class="hint" id="pRules"></p>
-
       <div class="sechead"><h2>Branch summary</h2><div class="tools"><button type="button" class="small ghost" data-copy="pBranchTable">Copy table</button></div></div>
       <div class="tablewrap"><table id="pBranchTable">
         <thead><tr><th>Branch</th><th class="num">Callers</th><th class="num">Present days</th><th class="num">Absent days</th><th class="num">Attendance</th><th class="num">Late</th><th class="num">Logout missed</th><th class="num">Total calls</th><th class="num">Connect</th><th class="num">Leads</th><th class="num">Site visits</th><th class="num">Bookings</th></tr></thead>
         <tbody id="pBranches"></tbody>
       </table></div>
-
-      <div class="viz2 one" id="pViz"></div>
-      <div class="sechead"><h2>Top performers</h2></div>
-      <div class="tops" id="pTops"></div>
 
       <div class="sechead"><h2>Employee attendance</h2>
         <div class="tools">
@@ -2735,10 +2775,11 @@ const API = {
         <option value="late">Late and missed logout</option>
         <option value="perf">Caller performance</option>
       </select></div>
-      <div><label for="atFrom">From</label><input id="atFrom" type="date"></div>
-      <div><label for="atTo">To</label><input id="atTo" type="date"></div>
+<div class="rangew"><label for="atRange">Period</label><select id="atRange" class="rangesel"><option value="today">Today</option><option value="7">Last 7 days</option><option value="month" selected>This month</option><option value="lastmonth">Last month</option><option value="custom">Custom dates…</option></select></div>
+      <div class="cust"><label for="atFrom">From</label><input id="atFrom" type="date"></div>
+      <div class="cust"><label for="atTo">To</label><input id="atTo" type="date"></div>
       <div><label for="atBranch">Branch</label><select id="atBranch"></select></div>
-      <button type="button" id="atLoad">Show report</button>
+      <button type="button" id="atLoad" class="cust">Show report</button>
       <button type="button" id="atExcel" class="wa">⬇ Download Excel</button>
     </div>
     <div class="quick">
@@ -4022,6 +4063,12 @@ async function decide(approve){
 $("dcApprove").onclick = () => decide(true);
 $("dcReject").onclick = () => decide(false);
 
+
+/* ---------- period dropdown (Today / Last 7 days / This month / Last month / Custom) ---------- */
+[["pRange", r => setRange(r), "pFrom"], ["atRange", r => setARange(r), "atFrom"]].forEach(([id, go, fromId]) => {
+  const sel = $(id), bar = sel.closest(".toolbar");
+  sel.onchange = () => { const v = sel.value; bar.classList.toggle("custom", v === "custom"); if (v !== "custom") go(v); else $(fromId).focus(); };
+});
 /* ---- period reports ---- */
 let PR = null;
 function keyOf(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
@@ -4032,6 +4079,7 @@ function setRange(r){
   if (r === "month") from = t.slice(0, 8) + "01";
   if (r === "lastmonth"){ from = keyOf(new Date(y, m-2, 1)); to = keyOf(new Date(y, m-1, 0)); }
   $("pFrom").value = from; $("pTo").value = to;
+  if ($("pRange")) { $("pRange").value = r; $("pRange").closest(".toolbar").classList.remove("custom"); }
   loadPeriod();
 }
 document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => setRange(b.dataset.range));
@@ -4042,9 +4090,20 @@ $("pSort").onchange = renderPeriod;
 $("pSearch").oninput = renderPeriod;
 async function loadPeriod(){
   busy(true);
-  try{ PR = await call("periodReport", { from: $("pFrom").value, to: $("pTo").value }); renderPeriod(); }
+  try{ PR = await call("periodReport", { from: $("pFrom").value, to: $("pTo").value }); renderPeriod(); loadPrev(); }
   catch(e){ if (e.message !== "SESSION_EXPIRED") popup("Report", e.message); }
   busy(false);
+}
+let PRprev = null;
+/* the same number of days just before, for the "vs previous" badges */
+async function loadPrev(){
+  const f = PR.from, t = PR.to, key = f + "|" + t;
+  if (PRprev && PRprev.key === key) return;
+  const d0 = new Date(f + "T00:00:00Z"), d1 = new Date(t + "T00:00:00Z"), days = Math.round((d1 - d0) / 864e5) + 1;
+  const iso = d => d.toISOString().slice(0, 10);
+  const pTo = new Date(d0.getTime() - 864e5), pFrom = new Date(pTo.getTime() - (days - 1) * 864e5);
+  try { const data = await call("periodReport", { from: iso(pFrom), to: iso(pTo) }); if (PR && PR.from + "|" + PR.to === key) { PRprev = { key, data, days }; renderPeriod(); } }
+  catch(e){ PRprev = { key, data: { employees: [] }, days }; }
 }
 const pct = x => x == null ? "—" : x + "%";
 const bar = x => x == null ? "" : '<span class="bar"><i class="'+(x < 75 ? "low" : "")+'" style="width:'+x+'%"></i></span>';
@@ -4057,17 +4116,20 @@ function renderPeriod(){
   const brs = PR.branches.filter(x => !b || x.branch === b);
   const sum = k => emps.reduce((t, e) => t + e[k], 0);
   const pr = sum("present"), ab = sum("absent"), tot = sum("total"), con = sum("connect");
-  $("pSummary").innerHTML = [
-    ["Callers", emps.filter(e => e.active === "yes").length],
-    ["Attendance", pr + ab ? Math.round(pr*100/(pr+ab)) + "%" : "—"],
-    ["Absent days", ab], ["Late logins", sum("late")], ["Logout missed", sum("missed")],
-    ["Total calls", n0(tot)], ["Connect", n0(con) + (tot ? " (" + Math.round(con*100/tot) + "%)" : "")],
-    ["Leads", n0(sum("lead"))], ["Site visits", n0(sum("visits"))], ["Bookings", n0(sum("booking"))]
-  ].map(s => '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+  const prevE = PRprev && PRprev.key === PR.from + "|" + PR.to ? PRprev.data.employees.filter(e => !b || e.branch === b) : null;
+  const psum = k => prevE ? prevE.reduce((t, e) => t + (e[k] || 0), 0) : null;
+  const delta = (now, k, abs) => { const was = psum(k); if (was == null) return '<span class="dl0">…</span>'; if (!was) return '<span class="dl0">—</span>';
+    if (abs || was < 20) { const d = now - was; return '<span class="dlb">' + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + '</span>'; }
+    const p = Math.round((now - was) * 100 / was); return '<span class="dlb">' + (p > 0 ? "+" : p < 0 ? "−" : "±") + Math.abs(p) + '%</span>'; };
+  const big = [["Total calls", tot, "total"], ["Connected", con, "connect"], ["Site visits", sum("visits"), "visits"], ["Bookings", sum("booking"), "booking", true]];
+  $("pSummary").innerHTML = big.map(x => '<div class="stat rkc"><span>'+x[0]+'</span><div class="rkn"><b>'+n0(x[1])+'</b>'+delta(x[1], x[2], x[3])+'</div><small>vs previous '+(PRprev && PRprev.days ? PRprev.days + " days" : "period")+'</small></div>').join("");
+  $("pMore").innerHTML = [["Callers", emps.filter(e => e.active === "yes").length], ["Attendance", pr + ab ? Math.round(pr*100/(pr+ab)) + "%" : "—"],
+    ["Connect rate", tot ? Math.round(con*100/tot) + "%" : "—"], ["Leads", n0(sum("lead"))], ["Absent days", ab], ["Late logins", sum("late")], ["Logout missed", sum("missed")]]
+    .map(x => '<span><b>'+x[1]+'</b> '+x[0]+'</span>').join("");
   $("pRules").textContent = niceDate(PR.from) + " to " + niceDate(PR.to) + " · Late = login after " + PR.lateAfter +
     " · Weekly off: " + (PR.weeklyOff === "None" ? "none" : PR.weeklyOff) + " (not counted as absent) · Days before a caller's joining date are not counted.";
 
-  $("pBranches").innerHTML = brs.map(x => "<tr><td>"+esc(x.branch)+'</td><td class="num">'+x.callers+'</td><td class="num">'+x.present+
+  $("pBranches").innerHTML = brs.filter(x => x.callers > 0).map(x => "<tr><td>"+esc(x.branch)+'</td><td class="num">'+x.callers+'</td><td class="num">'+x.present+
     '</td><td class="num">'+x.absent+'</td><td class="num">'+pct(x.attPct)+bar(x.attPct)+'</td><td class="num">'+x.late+'</td><td class="num">'+x.missed+
     '</td><td class="num">'+n0(x.total)+'</td><td class="num">'+n0(x.connect)+(x.connectPct!=null?" ("+x.connectPct+"%)":"")+
     '</td><td class="num">'+n0(x.lead)+'</td><td class="num">'+n0(x.visits)+'</td><td class="num">'+n0(x.booking)+"</td></tr>").join("") ||
@@ -4095,15 +4157,15 @@ function renderPeriod(){
     $("pViz").classList.toggle("one", !cb.length);
   } else $("pViz").classList.add("one");
   const ini2 = n => String(n||"?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
+  $("pTopTitle").textContent = "Top performers · " + niceDate(PR.from) + " – " + niceDate(PR.to);
   const top = (k, label, fmt) => {
-    const list = emps.filter(e => e[k] != null && e[k] > 0).sort((a, c) => c[k] - a[k]).slice(0, 3);
+    const list = emps.filter(e => e[k] != null && e[k] > 0).sort((a, c) => c[k] - a[k]).slice(0, 1);
     if (!list.length) return '<div class="top3"><h3>'+label+'</h3><span class="hint">No data yet</span></div>';
     return '<div class="top3"><h3>'+label+'</h3><div class="t1"><span class="tav">'+esc(ini2(list[0].name))+'</span><span><b>'+esc(list[0].name)+'</b><small>'+fmt(list[0])+'</small></span></div>' +
       (list.length > 1 ? "<ol start=\"2\">" + list.slice(1).map(e => "<li>"+esc(e.name)+" <span>"+fmt(e)+"</span></li>").join("") + "</ol>" : "") + "</div>";
   };
-  $("pTops").innerHTML = top("connect", "Most connect calls", e => n0(e.connect)) + top("visits", "Most site visits", e => n0(e.visits)) +
-    top("lead", "Most leads", e => n0(e.lead)) + top("booking", "Most bookings", e => n0(e.booking)) +
-    top("attPct", "Best attendance", e => e.attPct + "% (" + e.present + " days)");
+  $("pTops").innerHTML = top("connect", "Most connects", e => n0(e.connect) + " connects") + top("visits", "Most site visits", e => n0(e.visits) + " visits") +
+    top("booking", "Most bookings", e => n0(e.booking) + " bookings") + top("attPct", "Best attendance", e => e.attPct + "% · " + e.present + " days");
 
   const q = v("pSearch").toLowerCase(), k = $("pSort").value;
   const list = emps.filter(e => !q || e.name.toLowerCase().includes(q)).sort((a, c) =>
@@ -4126,6 +4188,7 @@ function setARange(r){
   if (r === "month") from = t.slice(0, 8) + "01";
   if (r === "lastmonth"){ from = keyOf(new Date(y, m-2, 1)); to = keyOf(new Date(y, m-1, 0)); }
   $("atFrom").value = from; $("atTo").value = to;
+  if ($("atRange")) { $("atRange").value = r; $("atRange").closest(".toolbar").classList.remove("custom"); }
   loadAttendance();
 }
 async function loadAttendance(){
@@ -4200,8 +4263,39 @@ function altData(type){
     summary: [["Total calls", n0(tot)], ["Connect %", tot ? Math.round(con * 100 / tot) + "%" : "—"], ["Leads", n0(sum("lead"))], ["Site visits", n0(sum("visits"))], ["Bookings", n0(sum("booking"))]] };
 }
 function DAYN(d){ return ["Su","Mo","Tu","We","Th","Fr","Sa"][new Date(d + "T00:00:00Z").getUTCDay()]; }
+
+/* register in the card layout: progress cards, initials, coloured day boxes, present % */
+function renderRegister(D){
+  const emps = altEmps(), sum = k => emps.reduce((t, e) => t + e[k], 0);
+  const pr = sum("present"), late = sum("late"), miss = sum("missed"), ab = sum("absent"), base = Math.max(1, pr + ab);
+  const cards = [["Present days", n0(pr), pr / base], ["Late", late, late / Math.max(1, pr)], ["Logout missed", miss, miss / Math.max(1, pr)], ["Absent", ab, ab / base], ["Attendance", pr + ab ? Math.round(pr * 100 / (pr + ab)) + "%" : "—", pr / base]];
+  $("aSummary").className = "summary rg5";
+  $("aSummary").innerHTML = cards.map((c, i) => '<div class="stat rgc"><span>'+c[0]+'</span><b>'+c[1]+'</b><i class="rgb"><em style="width:'+Math.min(100, Math.round(c[2]*100))+'%;animation-delay:'+(0.1+i*0.06).toFixed(2)+'s"></em></i></div>').join("");
+  $("aRules").textContent = niceDate(AR.from) + " to " + niceDate(AR.to) + ($("atBranch").value ? " · " + $("atBranch").value : " · All branches") + " · Late = login after " + AR.lateAfter + " · Weekly off: " + AR.weeklyOff;
+  $("aTitle").textContent = "Day by day";
+  $("aTools").innerHTML = '<span class="rlg">' + [["P","Present"],["L","Late"],["M","Logout missed"],["A","Absent"],["WO","Weekly off"]].map(x => '<span><i class="rc '+x[0]+'"></i>'+x[1]+'</span>').join("") + '</span><button type="button" class="small ghost" id="aCopy">Copy table</button>';
+  $("aCopy").onclick = async () => {
+    const text = [...$("aTable").querySelectorAll("tr")].map(r => [...r.children].map(c => c.innerText.trim().replace(/\s+/g, " ")).join("\t")).join("\n");
+    try{ await navigator.clipboard.writeText(text); toast("Table copied – paste into Excel or Google Sheets"); } catch(e){ toast("Copy blocked by the browser"); }
+  };
+  const ini = n => String(n||"?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
+  const t = $("aTable"); t.className = "reg reg2";
+  t.innerHTML = '<thead><tr><th class="nm">Caller</th>' + D.days.map(d => '<th>'+Number(d.slice(8))+'<br><span>'+DAYN(d).slice(0,2)+'</span></th>').join("") + '<th class="num">Present</th></tr></thead><tbody>' +
+    (D.rows.length ? D.rows.map((r, j) => {
+      const work = r.codes.filter(c => c && c !== "WO").length, pres = r.codes.filter(c => c === "P" || c === "L" || c === "M").length;
+      return '<tr class="click" data-emp="'+esc(r.e.username)+'"><td class="nm"><span class="nmc"><span class="ini">'+esc(ini(r.e.name))+'</span><span class="nm2"><b>'+esc(r.e.name)+'</b><small>'+esc(r.e.branch)+'</small></span></span></td>' +
+        r.codes.map((c, i) => '<td>' + (c ? '<span class="rc '+c+'" style="animation-delay:'+Math.min(1.2, (j*D.days.length+i)*0.004).toFixed(3)+'s">'+c+'</span>' : '<span class="rc X">·</span>') + '</td>').join("") +
+        '<td class="num"><b>' + (work ? Math.round(pres * 100 / work) + "%" : "—") + '</b></td></tr>';
+    }).join("") : '<tr><td colspan="'+(D.days.length+2)+'" style="color:var(--muted)">No data for this filter.</td></tr>') + '</tbody>';
+  $("aLegend").innerHTML = '<span class="hint">Tap a caller to see their day-by-day details.</span>';
+  t.querySelectorAll("[data-emp]").forEach(r => r.onclick = () => openEmp(r.dataset.emp, AR));
+  fitSoon();
+}
 function renderAlt(type){
   const D = altData(type);
+  $("pAlt").classList.toggle("regv", type === "register");
+  if (type === "register") return renderRegister(D);
+  $("aSummary").className = "summary";
   $("aSummary").innerHTML = stats(D.summary);
   $("aRules").textContent = niceDate(AR.from) + " to " + niceDate(AR.to) + ($("atBranch").value ? " · " + $("atBranch").value : " · All branches") +
     " · Late = login after " + AR.lateAfter + " · Weekly off: " + AR.weeklyOff;
