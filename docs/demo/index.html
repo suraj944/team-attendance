@@ -2654,6 +2654,50 @@ const API = {
   @media (min-width:901px){ body.adminShell .navtog{width:38px !important;height:38px !important;min-width:38px;padding:0 !important;border-radius:12px !important;background:#fff !important;border:1px solid #e6e6e3 !important;box-shadow:none !important;display:inline-flex !important;align-items:center;justify-content:center;color:#161616 !important}
   body.adminShell .navtog:hover{background:#f4f4f2 !important;border-color:#d6d6d2 !important}
   body.adminShell .navtog svg{width:18px;height:18px} }
+  /* ---- compact Callers tab ---- */
+  .cacts button{height:32px !important;padding:0 13px !important;font-size:12.5px !important}
+  .cfilter{gap:8px !important;margin-bottom:10px !important}
+  .cfilter .csearch,.cfilter .csearch input{height:38px !important;min-height:38px !important}
+  .cfilter .csearch input{font-size:13px !important}
+  #cChips button{height:38px !important;padding:0 16px !important;font-size:13px !important}
+  .cbr .fsbtn{height:38px !important}
+  .tblcard.ctbl{border-radius:18px !important}
+  .ctbl th{padding:9px 12px !important;font-size:10.5px !important}
+  .ctbl td{padding:6px 12px !important;font-size:12.5px !important}
+  .ctbl td .ini,.ctbl td .cav,.ctbl td [class*=av]{width:28px !important;height:28px !important;min-width:28px;font-size:10.5px !important}
+  .ctbl td b,.ctbl td .nm{font-size:13px !important}
+  .ctbl td small,.ctbl td .sub{font-size:11px !important;line-height:1.2}
+  .ctbl .pill,.ctbl .st,.ctbl td .badge{padding:2px 9px !important;font-size:11px !important}
+  .ctbl td button{height:28px !important;min-width:28px;padding:0 11px !important;font-size:12px !important}
+  .phact button,#phAct button{height:32px !important;padding:0 13px !important;font-size:12.5px !important}
+  @media (max-width:900px){
+    .cacts{display:grid !important;grid-template-columns:1fr 1fr 1fr !important;gap:8px !important;margin-bottom:10px !important}
+    .cacts button{width:100% !important;height:36px !important;margin:0 !important;padding:0 6px !important;font-size:12px !important;white-space:nowrap}
+    .cacts button:last-child{grid-column:1 / -1}
+    .ctbl th:nth-child(2),.ctbl td:nth-child(2),.ctbl th:nth-child(4),.ctbl td:nth-child(4),.ctbl th:nth-child(5),.ctbl td:nth-child(5){display:none}
+    .ctbl td,.ctbl th{padding:7px 8px !important}
+    .ctbl td button{padding:0 9px !important}
+    .ctbl table{min-width:0 !important;width:100% !important;table-layout:auto}
+    .ctbl td{white-space:normal !important}
+    .ctbl td:nth-child(1) small,.ctbl td:nth-child(1) .sub{display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ctbl td:nth-child(3){font-size:12px !important;line-height:1.25}
+    .ctbl td:last-child{white-space:nowrap !important;text-align:right}
+    .ctbl td:last-child button{height:28px !important;padding:0 8px !important;min-width:28px !important;width:auto !important}
+    .ctbl .acts{gap:4px !important;justify-content:flex-end}
+    .ctbl td:nth-child(6) .pill{padding:2px 7px !important;font-size:10.5px !important}
+    .ctbl td .ini,.ctbl td .cav,.ctbl td [class*=av]{display:none !important}
+  }
+  @media (max-width:900px){
+    body .tblcard.ctbl td .acts > button,body .tblcard.ctbl td .acts .morew > button{height:28px !important;min-width:28px !important;width:auto !important;padding:0 8px !important;font-size:11.5px !important;margin:0 !important}
+    body .tblcard.ctbl td .acts{gap:4px !important}
+  }
+  @media (max-width:420px){
+    body .tblcard.ctbl td,body .tblcard.ctbl th{padding:7px 5px !important}
+    body .tblcard.ctbl td:nth-child(1) b{font-size:12.5px !important}
+    body .tblcard.ctbl td:nth-child(1) small{max-width:96px !important}
+    body .tblcard.ctbl td:nth-child(3){font-size:11.5px !important;max-width:72px}
+    body .tblcard.ctbl td .acts > button{padding:0 7px !important}
+  }
 </style>
 </head>
 <body class="auth">
