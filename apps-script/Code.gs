@@ -1227,11 +1227,19 @@ const API = {
   report: function (p) {
     const me = auth_(p.token, 'manage'), sc = scopeOf_(me);
     const date = p.date || todayKey_();
-    const att = attendance_().filter(function (a) { return a.date === date; });
+    const all = attendance_();
+    const att = all.filter(function (a) { return a.date === date; });
     const callers = users_().filter(function (u) {
       return u.role === 'caller' && u.active === 'yes' && inScope_(sc, u.branch);
     });
+    // the day before, for the "vs yesterday" figures on the Today cards
+    const dp = date.split('-'), y = new Date(Number(dp[0]), Number(dp[1]) - 1, Number(dp[2]) - 1);
+    const yKey = y.getFullYear() + '-' + ('0' + (y.getMonth() + 1)).slice(-2) + '-' + ('0' + y.getDate()).slice(-2);
+    const mine = {}; callers.forEach(function (u) { mine[u.username] = 1; });
+    const yAtt = all.filter(function (a) { return a.date === yKey && mine[a.username]; });
+    const yIn = yAtt.filter(function (a) { return a.type === 'login'; }).length, yOut = yAtt.filter(function (a) { return a.type === 'logout'; }).length;
     return {
+      prev: { date: yKey, login: yIn, logout: yOut, pending: Math.max(0, yIn - yOut), notIn: Math.max(0, callers.length - yIn) },
       date: date,
       isToday: date === todayKey_(),
       isOff: DAYS_.indexOf(setting_('Weekly off', 'Monday')) === dow_(date),

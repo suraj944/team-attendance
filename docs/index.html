@@ -830,6 +830,7 @@
   .adminShell .stat.kpi .kr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
   .adminShell .stat.kpi b{font-size:26px;line-height:1}
   .adminShell .stat.kpi small{font-size:11.5px;color:#8a8a86}
+  .adminShell .stat.kpi small b{font-size:11.5px;color:#161616;font-weight:600;letter-spacing:0}
   .spk{display:flex;align-items:flex-end;gap:3px;height:28px}
   .spk i{width:4px;border-radius:2px;background:#d9d9d6;transform-origin:bottom;animation:v2grow .7s cubic-bezier(.2,.8,.2,1) both}
   .spk i.on{background:#141414}
@@ -906,6 +907,32 @@
     body.adminShell.navmini .side .nav button .chip{position:absolute;top:1px;right:1px;font-size:9px !important;line-height:14px;padding:0 4px;min-width:14px;margin:0;border-radius:7px;background:#141414;color:#fff}
     body.adminShell.navmini .side .nav button svg{width:17px;height:17px;flex:0 0 17px}
   }
+
+  /* ---- caller hero (theme v2) ---- */
+  @keyframes chrip{from{transform:scale(1);opacity:.4}to{transform:scale(1.32);opacity:0}}
+  .chero{text-align:center;padding:4px 0 8px;animation:v2rise .5s both}
+  .chello{display:flex;justify-content:space-between;align-items:center;text-align:left;margin:4px 0 14px}
+  .chello span{display:block;font-size:13px;color:#6b6b6b}.chello b{display:block;font-size:19px;font-weight:600;color:#161616}
+  .chav{width:40px;height:40px;border-radius:50%;background:#141414;color:#fff !important;display:grid !important;place-items:center;font-size:14px;font-weight:600}
+  .chclock b{font-size:46px;font-weight:600;letter-spacing:-.03em;color:#161616}.chclock span{font-size:20px;color:#8a8a86;margin-left:4px}
+  .chdate{font-size:13.5px;color:#6b6b6b;margin-top:2px}
+  .chbtnwrap{position:relative;width:168px;height:168px;margin:44px auto 40px}
+  .chrip{position:absolute;inset:0;border-radius:50%;border:2px solid #141414;opacity:0}
+  .chero.idle .chrip{animation:chrip 2.2s ease-out infinite}.chero.idle .chrip.r2{animation-delay:1.1s}
+  .chbtn{position:absolute;inset:0;border-radius:50% !important;background:#141414 !important;color:#fff !important;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;width:auto;margin:0;padding:0;transition:transform .15s}
+  .chbtn:active{transform:scale(.96)}.chbtn:disabled{background:#cfcfcb !important;cursor:not-allowed}
+  .chbtn.done{background:#fff !important;color:#141414 !important;border:2px solid #141414}
+  .chmsg{font-size:13px;color:#5c5c5c;min-height:18px;padding:0 10px}
+  .chmore{background:none !important;color:#5c5c5c !important;border:0;font-size:13px;font-weight:500;width:auto;margin:8px auto 0;padding:8px 10px;text-decoration:underline}
+  .chcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+  .chcards div{background:#fff;border:1px solid #ececea;border-radius:14px;padding:10px}
+  .chcards span{display:block;font-size:11.5px;color:#8a8a86}.chcards b{display:block;font-size:15px;font-weight:600;margin-top:3px;color:#161616}
+  /* details stay tucked away until asked for (logout always shows its number fields) */
+  body:not(.cOpen) #callerView #attForm > *:not(#logoutFields):not(.err){display:none !important}
+  #callerView #submitBtn{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  #callerView .status{display:none}
+  #callerView .top .who{font-size:12.5px}
+  @media (prefers-reduced-motion: reduce){ .chero.idle .chrip{animation:none} }
 </style>
 </head>
 <body class="auth">
@@ -1024,6 +1051,18 @@
   <div class="status">
     <span class="pill" id="pillLogin"></span>
     <span class="pill" id="pillLogout"></span>
+  </div>
+
+  <div class="chero" id="cHero">
+    <div class="chello"><div><span id="chGreet">Good morning</span><b id="chName"></b></div><span class="chav" id="chAv">A</span></div>
+    <div class="chclock"><b id="chTime">9:41</b><span id="chAp">AM</span></div>
+    <div class="chdate" id="chDate"></div>
+    <div class="chbtnwrap"><span class="chrip"></span><span class="chrip r2"></span>
+      <button type="button" class="chbtn" id="chBtn"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M8.5 8.5a5 5 0 0 1 8.5 3.5v2M7 12v1a5 5 0 0 0 2 4M12 3a9 9 0 0 0-9 9M21 12a9 9 0 0 0-3-6.7"/></svg><span id="chBtnTxt">Post login</span></button>
+    </div>
+    <div class="chmsg" id="chMsg" aria-live="polite"></div>
+    <button type="button" class="chmore" id="chMore" aria-expanded="false">Change time or see details ▾</button>
+    <div class="chcards"><div><span>Login</span><b id="chIn">—</b></div><div><span>Logout</span><b id="chOut">—</b></div><div><span>Last 7 days</span><b id="chWeek">—</b></div></div>
   </div>
 
   <div class="alert bad hidden" id="remindToday">
@@ -2018,6 +2057,7 @@ function refresh(){
     box.innerHTML = "<b>⚠️ Your details are not set yet</b>Your admin has not set your <b>" + missingFixed().join("</b>, <b>") +
       "</b>. Ask them to set it in the admin panel, then open this page again. You cannot post your Login until then.";
   }
+  syncHero(t, posted, blocked);
   $("submitBtn").disabled = blocked && !posted;
   $("submitBtn").textContent = blocked ? (posted ? "Open WhatsApp again"
       : (mode === "login" && missingFixed().length ? "Waiting for your admin" : "Login required first"))
@@ -2224,6 +2264,37 @@ function renderHistory(){
 }
 setInterval(() => { if (S && !$("callerView").classList.contains("hidden")) refresh(); }, 30000);
 
+
+/* ---------- caller hero: one big round button ---------- */
+let heroOpen = false;
+function setLoginNow(){
+  if ($("lHour").value && $("lMin").value) return;
+  const m = nowMinutes(), h = Math.floor(m / 60);
+  $("lHour").value = String(h % 12 || 12); $("lMin").value = pad(m % 60); $("lAp").value = h >= 12 ? "PM" : "AM";
+}
+function syncHero(t, posted, blocked){
+  const m = nowMinutes(), h = Math.floor(m / 60);
+  $("chGreet").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  $("chName").textContent = S.user.name; $("chAv").textContent = String(S.user.name || "?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
+  $("chTime").textContent = (h % 12 || 12) + ":" + pad(m % 60); $("chAp").textContent = h >= 12 ? "PM" : "AM";
+  $("chDate").textContent = new Date().toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"short" }) + (S.user.branch ? " · " + S.user.branch : "");
+  $("chIn").textContent = t.login ? t.login.time : "—"; $("chOut").textContent = t.logout ? t.logout.time : "—";
+  const wk = (S.history || []).slice(0, 7).filter(x => x.login).length; $("chWeek").textContent = wk + "/7";
+  if (mode === "login" && !posted) setLoginNow();
+  const btn = $("chBtn");
+  btn.disabled = blocked && !posted;
+  btn.classList.toggle("done", !!posted);
+  $("chBtnTxt").textContent = posted ? "Send again" : blocked ? "Not now" : (mode === "login" ? "Post login" : "Post logout");
+  $("cHero").classList.toggle("idle", !posted && !blocked);
+  $("chMsg").textContent = posted ? (mode === "login" ? "Login posted at " : "Logout posted at ") + posted.time + " · tap to open WhatsApp again"
+    : blocked ? "" : mode === "login" ? "Tap once to post · login time " + loginTimeText() + " · location is shared"
+    : "Fill in today's numbers below, then tap the button";
+  document.body.classList.toggle("cOpen", heroOpen || mode === "logout");
+}
+$("chBtn").onclick = () => $("submitBtn").click();
+$("chMore").onclick = () => { heroOpen = !heroOpen; $("chMore").setAttribute("aria-expanded", heroOpen); $("chMore").textContent = heroOpen ? "Hide details ▴" : "Change time or see details ▾"; document.body.classList.toggle("cOpen", heroOpen || mode === "logout"); };
+setInterval(() => { if (S && !$("callerView").classList.contains("hidden")) { const m = nowMinutes(), h = Math.floor(m/60); $("chTime").textContent = (h % 12 || 12) + ":" + pad(m % 60); $("chAp").textContent = h >= 12 ? "PM" : "AM"; } }, 15000);
+
 /* ---- caller: missed logout requests ---- */
 fill($("rqHour"), Array.from({length:12}, (_, i) => String(i+1)), "", "Hour");
 fill($("rqMin"),  Array.from({length:60}, (_, i) => pad(i)), "", "Min");
@@ -2429,13 +2500,15 @@ function renderReport(){
   const hours = Array.from({length:12}, (_, i) => 9*60 + i*60);           // 9 AM … 8 PM
   const spark = f => { const v = hours.map(f), mx = Math.max(1, ...v); return v.map((x, i) => '<i style="height:'+Math.max(8, Math.round(x/mx*100))+'%;animation-delay:'+(0.15+i*0.03).toFixed(2)+'s"'+(i===v.length-1?' class="on"':'')+'></i>').join(""); };
   const loggedOut = rows.filter(r => r.logout).length, pending = cnt("Logout pending") + cnt("Logout missed");
+  const P = R.prev && !$("rBranch").value ? R.prev : null;
   const kp = [
-    ["Logged in", logged, t => upto(ins, t)],
-    ["Logged out", loggedOut, t => upto(outs, t)],
-    ["Logout pending", pending, t => Math.max(0, upto(ins, t) - upto(outs, t))],
-    [R.isOff ? "Weekly off" : "Not logged in", rows.length - logged, t => rows.length - upto(ins, t)]
+    ["Logged in", logged, t => upto(ins, t), P && P.login],
+    ["Logged out", loggedOut, t => upto(outs, t), P && P.logout],
+    ["Logout pending", pending, t => Math.max(0, upto(ins, t) - upto(outs, t)), P && P.pending],
+    [R.isOff ? "Weekly off" : "Not logged in", rows.length - logged, t => rows.length - upto(ins, t), P && P.notIn]
   ];
-  $("rSummary").innerHTML = kp.map(k => '<div class="stat kpi"><span>'+k[0]+'</span><div class="kr"><b>'+k[1]+'</b><div class="spk" aria-hidden="true">'+spark(k[2])+'</div></div><small>of '+rows.length+' callers</small></div>').join("");
+  const dlt = (now, before) => { if (before == null || before === false) return 'of ' + rows.length + ' callers'; const d = now - before; return '<b>' + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + '</b> vs yesterday'; };
+  $("rSummary").innerHTML = kp.map(k => '<div class="stat kpi"><span>'+k[0]+'</span><div class="kr"><b>'+k[1]+'</b><div class="spk" aria-hidden="true">'+spark(k[2])+'</div></div><small>'+dlt(k[1], k[3])+'</small></div>').join("");
   // logins through the day + status donut
   const per = slots.map((t, i) => ins.filter(x => x > (i ? slots[i-1] : 0) && x <= t).length);
   const pk = per.indexOf(Math.max(...per)), mxp = Math.max(1, ...per);
