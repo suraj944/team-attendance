@@ -1172,6 +1172,27 @@
   .moremenu button,.fsmenu button{transition:background .15s,transform .12s}
   .moremenu button:active,.fsmenu button:active{transform:scale(.98)}
   @media (prefers-reduced-motion: reduce){ .rpl,.modal-bg:not(.hidden),.modal-bg:not(.hidden) .modal,.adminShell .page > section:not(.hidden),.chipset button.on{animation:none !important} button:active,.fsbtn:active{transform:none} }
+
+  /* ---- modals fit the screen; caller detail in the new style ---- */
+  .modal-bg{align-items:center;overflow:auto}
+  .modal-bg .modal{max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box}
+  #empModal .modal{max-width:1080px;width:100%;border-radius:26px;padding:22px 24px;background:#fafaf9}
+  #empModal .top{align-items:flex-start}
+  .ehead{display:flex;align-items:center;gap:14px}
+  .eav{width:48px;height:48px;border-radius:50%;background:#141414;color:#fff;display:grid;place-items:center;font-size:16px;font-weight:600;flex:none}
+  #empModal h2#eName{font-size:20px;font-weight:600}
+  #empModal #eInfo{font-size:12.5px;color:#6b6b6b;margin-top:2px}
+  #empModal [data-close]{height:36px;padding:0 18px !important;background:#fff !important;border:1px solid #e1e1de !important;color:#161616 !important}
+  #eStats{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+  #eStats .stat{background:#fff;border:1px solid #ececea;border-radius:16px;padding:10px 14px;min-width:0;display:flex;flex-direction:column;gap:4px}
+  #eStats .stat span{font-size:12px;color:#6b6b6b}#eStats .stat b{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  #eStats .stat.key{background:#2a2a2a;border-color:#2a2a2a}#eStats .stat.key span{color:#bdbdb9}#eStats .stat.key b{color:#fff}
+  #empModal .sechead{background:#fff;border:1px solid #ececea;border-bottom:0;border-radius:20px 20px 0 0;padding:12px 16px 8px;margin:16px 0 0 !important}
+  #empModal .sechead + .tablewrap{margin-top:-1px !important;background:#fff;border:1px solid #ececea !important;border-top:0 !important;border-radius:0 0 20px 20px !important;max-height:none}
+  #empModal .pill{font-size:11px !important;padding:2px 9px !important}
+  #empModal .pill.done{background:#141414;color:#fff}
+  #empModal .pill.warn{background:#fff;color:#161616;border:1px solid #cfcfcb}
+  #empModal .pill.bad{background:#fdecec;color:#8a1f14}
 </style>
 </head>
 <body class="auth">
@@ -1930,7 +1951,7 @@
 <div class="modal-bg hidden" id="empModal">
   <div class="modal wide">
     <div class="top" style="margin-bottom:6px">
-      <div><h2 id="eName" style="text-align:left;margin:0"></h2><div class="who" id="eInfo"></div></div>
+      <div class="ehead"><span class="eav" id="eAv">A</span><div><h2 id="eName" style="text-align:left;margin:0"></h2><div class="who" id="eInfo"></div></div></div>
       <button type="button" class="small ghost" data-close="empModal" style="margin:0">Close</button>
     </div>
     <div class="summary" id="eStats"></div>
@@ -3156,11 +3177,12 @@ const statusCls = { "Present":"done", "Late":"warn", "Logout missed":"bad", "Abs
 function openEmp(username, src){
   const e = (src || PR).employees.find(x => x.username === username); if (!e) return;
   $("eName").textContent = e.name;
+  $("eAv").textContent = String(e.name || "?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
   $("eInfo").textContent = [e.branch, e.phone, e.joining ? "Joined " + niceDate(e.joining) : "", "Login ID: " + e.username].filter(Boolean).join(" · ");
   $("eStats").innerHTML = [["Present", e.present], ["Absent", e.absent], ["Attendance", pct(e.attPct)], ["Late", e.late],
     ["Logout missed", e.missed], ["Avg login", e.avgLogin || "—"],
     ["Calls", n0(e.total)], ["Connect", n0(e.connect) + (e.connectPct!=null ? " ("+e.connectPct+"%)" : "")], ["Leads", n0(e.lead)], ["Site visits", n0(e.visits)], ["Bookings", n0(e.booking)]]
-    .map(s => '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+    .map((s, i) => '<div class="stat'+(i < 3 ? ' key' : '')+'"><span>'+s[0]+'</span><b>'+s[1]+'</b></div>').join("");
   $("eDays").innerHTML = e.daily.map(d => "<tr><td>"+niceDate(d.date)+"</td><td>"+d.day+'</td><td><span class="pill '+(statusCls[d.status]||"")+'">'+d.status+
     "</span></td><td>"+(esc(d.login)||"—")+"</td><td>"+(esc(d.logout)||"—")+"</td><td>"+(d.hours||"—")+"</td><td>"+(esc(d.sm)||"—")+
     '</td><td class="num">'+(esc(d.total)||"—")+'</td><td class="num">'+(esc(d.connect)||"—")+'</td><td class="num">'+(esc(d.lead)||"—")+
