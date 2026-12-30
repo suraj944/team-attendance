@@ -822,6 +822,52 @@
   /* caller screen */
   #callerView .seg button.on{background:#141414;color:#fff}
   @media (prefers-reduced-motion: reduce){ .auth-hero .orb,.hero-text h2,.hero-text p,body.auth #signInView,.adminShell .page > section > *,.adminShell .stats > .stat,.adminShell .summary > *{animation:none !important} }
+
+  /* ---- THEME v2 layouts ---- */
+  @keyframes v2grow{from{transform:scaleY(0)}} @keyframes v2growx{from{transform:scaleX(0)}} @keyframes v2dash{from{stroke-dasharray:0 400}}
+  .adminShell .summary .stat.kpi{display:flex;flex-direction:column;gap:6px;padding:12px 14px;min-width:150px;flex:1 1 150px}
+  .adminShell .stat.kpi > span{font-size:12.5px;color:#5c5c5c}
+  .adminShell .stat.kpi .kr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .adminShell .stat.kpi b{font-size:26px;line-height:1}
+  .adminShell .stat.kpi small{font-size:11.5px;color:#8a8a86}
+  .spk{display:flex;align-items:flex-end;gap:3px;height:28px}
+  .spk i{width:4px;border-radius:2px;background:#d9d9d6;transform-origin:bottom;animation:v2grow .7s cubic-bezier(.2,.8,.2,1) both}
+  .spk i.on{background:#141414}
+  .viz2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;margin:12px 0}
+  .viz2.one{grid-template-columns:minmax(0,1fr)}
+  .viz2:empty{display:none}
+  .vcard{background:#fff;border:1px solid #ececea;border-radius:16px;padding:14px 16px;animation:v2rise .5s cubic-bezier(.2,.8,.2,1) both .1s}
+  .vh b{display:block;font-size:14px;font-weight:600}.vh span{display:block;font-size:12px;color:#6b6b6b;margin-top:2px}
+  .vbars{display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:12px;border-bottom:1px solid #ececea}
+  .vb{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+  .vb em{font-style:normal;font-size:10.5px;background:#141414;color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .vb em.h{display:none}
+  .vb i{width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:#e4e4e1;transform-origin:bottom;animation:v2grow .7s cubic-bezier(.2,.8,.2,1) both}
+  .vb i.on{background:#141414}
+  .vlab{display:flex;gap:8px;margin-top:6px}.vlab span{flex:1;text-align:center;font-size:10.5px;color:#8a8a86}
+  .dn{display:flex;align-items:center;gap:18px;margin-top:12px}
+  .dw{position:relative;width:120px;height:120px;flex:none}.dw svg{width:120px;height:120px}
+  .dseg{animation:v2dash 1.1s cubic-bezier(.2,.8,.2,1) both}
+  .dnc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.dnc b{font-size:24px;font-weight:600;line-height:1}.dnc span{font-size:11px;color:#6b6b6b}
+  .dnl{list-style:none;margin:0;padding:0;flex:1;display:grid;gap:9px}
+  .dnl li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+  .dnl li i{width:9px;height:9px;border-radius:50%;border:1px solid #cfcfcb;flex:none}
+  .dnl li b{margin-left:auto;font-weight:600}.dnl li span{width:34px;text-align:right;color:#8a8a86}
+  .hb{margin-top:11px}.hbt{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}.hbt b{font-weight:600}
+  .hbb{height:8px;border-radius:4px;background:#f0f0ee;overflow:hidden}
+  .hbb i{display:block;height:100%;border-radius:4px;background:#b8b8b4;transform-origin:left;animation:v2growx .8s cubic-bezier(.2,.8,.2,1) both}.hbb i.on{background:#141414}
+  .nmc{display:inline-flex;align-items:center;gap:9px}
+  .ini{width:26px;height:26px;border-radius:50%;background:#f1f1ef;border:1px solid #e6e6e3;display:inline-grid;place-items:center;font-size:10.5px;font-weight:600;color:#161616;flex:none}
+  .livedot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#141414;margin-right:7px;vertical-align:1px;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .adminShell .pill.done{background:#141414;color:#fff;border-color:#141414}
+  .rc{min-width:26px;padding:5px 2px;border-radius:7px;border:1px solid transparent}
+  .rc.P{background:#141414;color:#fff}.rc.L{background:#fff;color:#141414;border-color:#141414}
+  .rc.M{background:#d9d9d6;color:#161616}.rc.A{background:#fff;color:#6b6b6b;border-color:#cfcfcb}
+  .rc.WO{background:#f4f4f2;color:#5c5c5c}
+  .adminShell .top3{background:#fff;border:1px solid #ececea;border-radius:14px}
+  @media (max-width:900px){ .viz2{grid-template-columns:minmax(0,1fr)} .vb em{font-size:9.5px} }
+  @media (prefers-reduced-motion: reduce){ .spk i,.vb i,.dseg,.hbb i,.vcard,.livedot{animation:none !important} }
 </style>
 </head>
 <body class="auth">
@@ -1112,6 +1158,7 @@
       <button type="button" class="wa" id="rRemind">Send logout reminder to group</button>
     </div>
     <div class="summary" id="rSummary"></div>
+    <div class="viz2" id="rViz"></div>
     <div class="tablewrap"><table>
       <thead><tr><th>Caller</th><th>Branch</th><th>SM</th><th>Login</th><th>Logout</th><th>Calls (conn.)</th><th>Bookings</th><th>Status</th></tr></thead>
       <tbody id="rBody"></tbody>
@@ -1160,6 +1207,7 @@
         <tbody id="pBranches"></tbody>
       </table></div>
 
+      <div class="viz2 one" id="pViz"></div>
       <div class="sechead"><h2>Top performers</h2></div>
       <div class="tops" id="pTops"></div>
 
@@ -2328,16 +2376,46 @@ function renderReport(){
   const rows = reportRows();
   const cnt = k => rows.filter(r => statusOf(r)[0] === k).length;
   const logged = rows.filter(r => r.login).length;
-  $("rSummary").innerHTML = [
-    ["Callers", rows.length], ["Logged in", logged], ["Logged out", rows.filter(r => r.logout).length],
-    [R.isOff ? "Weekly off" : "Not logged in", rows.length - logged], ["Logout pending", cnt("Logout pending") + cnt("Logout missed")]
-  ].map(s => '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+  const toMin = t => { const m = String(t||"").match(/(\d+):(\d+)\s*(AM|PM)/i); if (!m) return null; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h*60 + +m[2]; };
+  const ins = rows.map(r => toMin(r.login)).filter(x => x != null), outs = rows.map(r => toMin(r.logout)).filter(x => x != null);
+  const slots = Array.from({length:12}, (_, i) => 8*60 + 30 + i*30);           // 8:30 … 2:00
+  const upto = (arr, t) => arr.filter(x => x <= t).length;
+  const hours = Array.from({length:12}, (_, i) => 9*60 + i*60);           // 9 AM … 8 PM
+  const spark = f => { const v = hours.map(f), mx = Math.max(1, ...v); return v.map((x, i) => '<i style="height:'+Math.max(8, Math.round(x/mx*100))+'%;animation-delay:'+(0.15+i*0.03).toFixed(2)+'s"'+(i===v.length-1?' class="on"':'')+'></i>').join(""); };
+  const loggedOut = rows.filter(r => r.logout).length, pending = cnt("Logout pending") + cnt("Logout missed");
+  const kp = [
+    ["Logged in", logged, t => upto(ins, t)],
+    ["Logged out", loggedOut, t => upto(outs, t)],
+    ["Logout pending", pending, t => Math.max(0, upto(ins, t) - upto(outs, t))],
+    [R.isOff ? "Weekly off" : "Not logged in", rows.length - logged, t => rows.length - upto(ins, t)]
+  ];
+  $("rSummary").innerHTML = kp.map(k => '<div class="stat kpi"><span>'+k[0]+'</span><div class="kr"><b>'+k[1]+'</b><div class="spk" aria-hidden="true">'+spark(k[2])+'</div></div><small>of '+rows.length+' callers</small></div>').join("");
+  // logins through the day + status donut
+  const per = slots.map((t, i) => ins.filter(x => x > (i ? slots[i-1] : 0) && x <= t).length);
+  const pk = per.indexOf(Math.max(...per)), mxp = Math.max(1, ...per);
+  const lab = t => { const h = Math.floor(t/60), m = t%60; return ((h+11)%12+1) + ":" + String(m).padStart(2,"0"); };
+  const done = cnt("Done"), working = cnt("Working") + pending, notIn = rows.length - logged, tot = Math.max(1, rows.length);
+  const C = 2*Math.PI*44, seg = (n, off, col, d) => '<circle cx="55" cy="55" r="44" fill="none" stroke="'+col+'" stroke-width="13" stroke-dasharray="'+(n/tot*C).toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-off/tot*C).toFixed(1)+'" transform="rotate(-90 55 55)" class="dseg" style="animation-delay:'+d+'s"/>';
+  $("rViz").innerHTML = rows.length ? '<div class="vcard"><div class="vh"><div><b>Logins through the day</b><span>How many callers logged in each half hour</span></div></div>' +
+    '<div class="vbars">' + per.map((n, i) => '<div class="vb"><em'+(i===pk&&n?'':' class="h"')+'>'+n+' in</em><i class="'+(i===pk&&n?"on":"")+'" style="height:'+Math.max(4, Math.round(n/mxp*100))+'%;animation-delay:'+(0.2+i*0.04).toFixed(2)+'s"></i></div>').join("") + '</div>' +
+    '<div class="vlab">' + slots.map(t => "<span>"+lab(t)+"</span>").join("") + '</div></div>' +
+    '<div class="vcard"><div class="vh"><div><b>Callers by status</b><span>All '+rows.length+' callers '+(R.isToday?"right now":"on this day")+'</span></div></div><div class="dn">' +
+    '<div class="dw"><svg viewBox="0 0 110 110" role="img" aria-label="'+done+' done, '+working+' working or pending, '+notIn+' not logged in"><circle cx="55" cy="55" r="44" fill="none" stroke="#efefed" stroke-width="13"/>' +
+    seg(done, 0, "#141414", .3) + seg(working, done, "#9c9c98", .45) + '</svg><div class="dnc"><b>'+rows.length+'</b><span>callers</span></div></div>' +
+    '<ul class="dnl">' + [["Done", done, "#141414"], ["Working / pending", working, "#9c9c98"], [R.isOff ? "Weekly off" : "Not logged in", notIn, "#efefed"]].map(x =>
+      '<li><i style="background:'+x[2]+'"></i>'+x[0]+'<b>'+x[1]+'</b><span>'+Math.round(x[1]/tot*100)+'%</span></li>').join("") + '</ul></div></div>' : "";
+  const ini = n => String(n||"?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
   $("rBody").innerHTML = rows.length ? rows.map(r => {
     const s = statusOf(r);
-    return "<tr><td>"+esc(r.name)+"</td><td>"+esc(r.branch)+"</td><td>"+esc(r.sm||"—")+"</td><td>"+esc(r.login||"—")+
+    return '<tr><td><span class="nmc"><span class="ini">'+esc(ini(r.name))+'</span>'+esc(r.name)+"</span></td><td>"+esc(r.branch)+"</td><td>"+esc(r.sm||"—")+"</td><td>"+esc(r.login||"—")+
       "</td><td>"+esc(r.logout||"—")+"</td><td>"+(r.total ? esc(r.total)+" ("+esc(r.connect)+")" : "—")+"</td><td>"+(r.booking !== "" && r.booking != null ? esc(r.booking) : "—")+
       '</td><td><span class="pill '+s[1]+'">'+s[0]+"</span></td></tr>";
   }).join("") : '<tr><td colspan="8" style="color:var(--muted)">No active callers. Add them in the Callers tab.</td></tr>';
+  const h = new Date().getHours(), nm = ((A && A.user && A.user.name) || "").split(" ")[0];
+  if ((document.querySelector('[data-atab].on')||{}).dataset && document.querySelector('[data-atab].on').dataset.atab === "report") {
+    $("pgTitle").textContent = R.isToday ? "Here's your team today" : "Your team on " + niceDate(R.date);
+    $("pgSub").innerHTML = '<span class="livedot"></span>' + (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (nm ? ", " + esc(nm) : "") + " · " + (R.isToday ? "Live" : "Past day");
+  }
 }
 $("rRemind").onclick = () => {
   if (!R) return;
@@ -2446,6 +2524,10 @@ function renderPeriod(){
     '</td><td class="num">'+n0(x.lead)+'</td><td class="num">'+n0(x.visits)+'</td><td class="num">'+n0(x.booking)+"</td></tr>").join("") ||
     '<tr><td colspan="12" style="color:var(--muted)">No branches.</td></tr>';
 
+  const cb = brs.filter(x => x.total > 0).map(x => ({ b: x.branch, p: x.connectPct != null ? x.connectPct : Math.round(x.connect*100/x.total) })).sort((a, c) => c.p - a.p);
+  const cmx = Math.max(1, ...cb.map(x => x.p));
+  $("pViz").innerHTML = cb.length ? '<div class="vcard"><div class="vh"><div><b>Connect rate by branch</b><span>Connected calls ÷ total calls</span></div></div>' + cb.map((x, i) =>
+    '<div class="hb"><div class="hbt"><span>'+esc(x.b)+'</span><b>'+x.p+'%</b></div><div class="hbb"><i class="'+(i===0?"on":"")+'" style="width:'+Math.round(x.p/cmx*100)+'%;animation-delay:'+(0.15+i*0.05).toFixed(2)+'s"></i></div></div>').join("") + '</div>' : "";
   const top = (k, label, fmt) => {
     const list = emps.filter(e => e[k] != null && e[k] > 0).sort((a, c) => c[k] - a[k]).slice(0, 3);
     return '<div class="top3"><h3>'+label+'</h3>' + (list.length ? "<ol>" + list.map(e =>
@@ -2699,7 +2781,7 @@ function renderCallers(){
   const rank = u => u.role === "admin" ? 0 : u.role === "branch" ? 1 : 2;
   list.sort((x, y) => rank(x) - rank(y));
   $("cBody").innerHTML = list.length ? list.map(u =>
-    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td>"+esc(u.name)+"</td><td>"+esc(u.phone||"—")+"</td><td>"+esc(u.username)+
+    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td><span class=\"nmc\"><span class=\"ini\">"+esc(String(u.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())+"</span>"+esc(u.name)+"</span></td><td>"+esc(u.phone||"—")+"</td><td>"+esc(u.username)+
     "</td><td>"+(u.password ? '<span class="pw">'+esc(u.password)+"</span>" : '<span class="muted">not set</span>')+
     "</td><td>"+esc(branchText(u))+"</td><td>"+esc(niceDate(u.joining)||"—")+
     "</td><td>"+roleTag(u.role)+'</td><td><span class="pill '+(u.active==="yes"?"done":"bad")+'">'+
