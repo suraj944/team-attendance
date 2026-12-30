@@ -355,7 +355,7 @@
 .scopebadge b{display:block;font-size:12.5px;color:#fff;font-weight:650;margin-top:1px}
 .adminShell td .pw{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f4f3;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11.5px;letter-spacing:.3px}
 .adminShell td .muted{color:var(--muted);font-size:12px}
-.adminShell tr.staffrow td{background:#f6faf9}
+.adminShell tr.staffrow td{background:#fafaf9}
 .adminShell .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:650}
 .adminShell .tag.admin{background:#e9eef7;color:#2f4f8f}
 .adminShell .tag.mgr{background:#e7f1ec;color:#1c6b53}
@@ -653,7 +653,7 @@
   @keyframes navpop{from{transform:scaleY(0)}to{transform:scaleY(1)}}
   .adminShell .page tbody tr{transition:background .15s, box-shadow .15s}
   .adminShell .page tbody tr:hover td{background:#f1f8f5}
-  .adminShell .page tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 #1f8f6a}
+  .adminShell .page tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 #141414}
   .adminShell .page tbody tr.tot:hover td{background:#f3f3f2}
   .adminShell .page button,.adminShell .page .btn,.adminShell .topbar .link{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,filter .16s,background .16s}
   .adminShell .page button:hover:not(:disabled),.adminShell .page .btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px -4px rgba(16,24,40,.28)}
@@ -1083,6 +1083,28 @@
   .bar i.low{background:#9a9a96}
   .bnm{font-weight:500}
   #pAlt.regv .sechead + .tablewrap{padding:0 6px 8px}
+
+  /* ---- callers tab (preview layout) ---- */
+  .cfilter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+  .csearch{flex:1 1 320px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6e6e3;border-radius:999px;padding:0 16px;height:46px;margin:0}
+  .csearch input{border:0 !important;outline:0;box-shadow:none !important;background:transparent !important;height:44px;padding:0 !important;flex:1;font-size:14px}
+  .cfilter .chipset{align-self:center}.cfilter .chipset button{height:46px;padding:0 20px !important;font-size:13.5px}
+  .cbr{margin:0}.cbr select{height:46px;border-radius:999px !important;padding:0 16px;background:#fff;min-width:150px}
+  .vhide{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ctbl{animation:v2rise .5s both .1s}
+  .ctbl th{background:#fff !important;font-size:12px;text-transform:none;letter-spacing:0;color:#8a8a86;font-weight:500;padding:14px 16px !important}
+  .ctbl td{padding:12px 16px !important;font-size:13.5px;border-bottom:1px solid #f4f4f2}
+  .ctbl .ini{width:36px;height:36px;font-size:12px}
+  .ctbl .nm2 b{font-size:14px}.ctbl .nm2 small{font-size:12px}
+  .ctbl .pill{font-size:12px !important;padding:4px 12px !important}.ctbl .pill::before{display:none}
+  .ctbl .acts{display:flex;gap:8px;justify-content:flex-end}
+  .ctbl .acts .small{height:34px;padding:0 14px !important;background:#fff !important;border:1px solid #e6e6e3 !important;color:#161616 !important}
+  .ctbl .nm2 .tag{font-size:10px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+  .mpw{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;color:#6b6b6b;border-bottom:1px solid #f0f0ee;margin-bottom:4px}
+  .mpw b{font-family:ui-monospace,Menlo,monospace;color:#161616}.mpw button{width:auto !important;margin-left:auto !important;padding:3px 8px !important;border:1px solid #e6e6e3 !important;border-radius:999px !important;font-size:11px !important}
+  .phact .toolbar.cacts button.ghost{background:#fff !important;border:1px solid #e6e6e3 !important;color:#161616 !important}
+  .adminShell #a_callers > .toolbar.cacts{background:transparent !important;border:0 !important;padding:0 !important;justify-content:flex-end}
+  @media (max-width:900px){ .cfilter .chipset button{height:40px} .csearch{height:42px} }
 </style>
 </head>
 <body class="auth">
@@ -1495,19 +1517,21 @@
 
   <!-- Callers -->
   <section id="a_callers" class="hidden">
-    <div class="toolbar">
-      <div><label for="cSearch">Search</label><input id="cSearch" placeholder="Name, phone or Login ID"></div>
-      <div><label for="cBranch">Branch</label><select id="cBranch"></select></div>
-      <div class="chipset" id="cChips" role="group" aria-label="Show"><button type="button" class="on" data-cf="all">All</button><button type="button" data-cf="yes">Active</button><button type="button" data-cf="no">Inactive</button></div>
+    <div class="toolbar cacts">
+      <button type="button" id="cBulk" class="ghost">Upload list</button>
+      <button type="button" id="cDown" class="ghost">Download list</button>
+      <button type="button" id="cIssue" class="ghost">Issue passwords</button>
       <button type="button" id="cAdd">+ Add caller</button>
-      <button type="button" id="cBulk" class="ghost">⬆ Upload list</button>
-      <button type="button" id="cDown" class="ghost">⬇ Download list</button>
-      <button type="button" id="cIssue" class="ghost">🔑 Issue passwords</button>
     </div>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Name</th><th>Phone</th><th>Password</th><th>Branch</th><th>Joined</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <div class="cfilter">
+      <label class="csearch"><span class="vhide">Search</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a86" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cSearch" placeholder="Search name, phone or Login ID"></label>
+      <div class="chipset" id="cChips" role="group" aria-label="Show"><button type="button" class="on" data-cf="all">All</button><button type="button" data-cf="yes">Active</button><button type="button" data-cf="no">Inactive</button></div>
+      <label class="cbr"><span class="vhide">Branch</span><select id="cBranch"></select></label>
+    </div>
+    <div class="tblcard ctbl"><div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Phone</th><th>Branch</th><th>SM</th><th>Joined</th><th>Status</th><th></th></tr></thead>
       <tbody id="cBody"></tbody>
-    </table></div>
+    </table></div></div>
   </section>
 
   <!-- Lists -->
@@ -2526,7 +2550,6 @@ let movedBar = null, movedHome = null;
 function moveToolbar(tab){
   if (movedBar && movedHome) { movedHome.insertBefore(movedBar, movedHome.firstChild); movedBar.classList.remove("inhead"); movedBar = movedHome = null; }
   if (!matchMedia("(min-width:901px)").matches) return;
-  if (tab === "callers") return;                       // too many controls for the title row
   const sec = $("a_" + tab); if (!sec) return;
   const bar = sec.querySelector(":scope > .toolbar"); if (!bar) return;
   movedHome = sec; movedBar = bar; bar.classList.add("inhead"); $("phAct").appendChild(bar);
@@ -3172,21 +3195,22 @@ function renderCallers(){
   const rank = u => u.role === "admin" ? 0 : u.role === "branch" ? 1 : 2;
   list.sort((x, y) => rank(x) - rank(y));
   $("cBody").innerHTML = list.length ? list.map(u =>
-    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td><span class=\"nmc\"><span class=\"ini\">"+esc(String(u.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())+"</span><span class=\"nm2\"><b>"+esc(u.name)+"</b><small>"+esc(u.username)+"</small></span></span></td><td>"+esc(u.phone||"—")+
-    "</td><td>"+(u.password ? '<span class="pw">'+esc(u.password)+"</span>" : '<span class="muted">not set</span>')+
-    "</td><td>"+esc(branchText(u))+"</td><td>"+esc(niceDate(u.joining)||"—")+
-    "</td><td>"+roleTag(u.role)+'</td><td><span class="pill '+(u.active==="yes"?"done":"bad")+'">'+
+    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td><span class=\"nmc\"><span class=\"ini\">"+esc(String(u.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())+"</span><span class=\"nm2\"><b>"+esc(u.name)+(u.role!=="caller" ? " "+roleTag(u.role) : "")+"</b><small>"+esc(u.username)+"</small></span></span></td><td>"+esc(u.phone ? "+91 " + String(u.phone).replace(/^\+?91/, "").replace(/(\d{5})(\d{5})/, "$1 $2") : "—")+
+    "</td><td>"+esc(branchText(u))+"</td><td>"+esc(u.sm||"—")+"</td><td>"+esc(niceDate(u.joining)||"—")+
+    '</td><td><span class="pill '+(u.active==="yes"?"done":"out")+'">'+
     (u.active==="yes"?"Active":"Inactive")+'</span></td><td><div class="acts">'+
     '<button class="small ghost" data-edit="'+esc(u.username)+'">Edit</button>'+
     (A.isOwner ? '<span class="morew"><button type="button" class="small ghost more" aria-label="More actions for '+esc(u.name)+'" aria-haspopup="true" aria-expanded="false">⋯</button><span class="moremenu" role="menu">'+
+      (u.password ? '<span class="mpw">Password <b>'+esc(u.password)+'</b><button type="button" role="menuitem" data-cpw="'+esc(u.password)+'">Copy</button></span>' : '<span class="mpw">Password not set</span>')+
       '<button type="button" role="menuitem" data-pw="'+esc(u.username)+'">Set password</button>'+
       (u.role==="caller" ? '<button type="button" role="menuitem" data-move="'+esc(u.username)+'">Change branch</button>' : "")+
       '</span></span>' : "")+
     "</div></td></tr>"
-  ).join("") : '<tr><td colspan="9" style="color:var(--muted)">No callers found.</td></tr>';
+  ).join("") : '<tr><td colspan="7" style="color:var(--muted)">No callers found.</td></tr>';
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openUser(b.dataset.edit));
   document.querySelectorAll("[data-move]").forEach(b => b.onclick = () => openTransfer(b.dataset.move));
   document.querySelectorAll("[data-pw]").forEach(b => b.onclick = () => { closeMenus(); openPw(b.dataset.pw); });
+  document.querySelectorAll("[data-cpw]").forEach(b => b.onclick = async e => { e.stopPropagation(); try { await navigator.clipboard.writeText(b.dataset.cpw); toast("Password copied"); } catch(x) { toast("Copy blocked by the browser"); } closeMenus(); });
   document.querySelectorAll("#cBody .more").forEach(b => b.onclick = e => { e.stopPropagation(); const w = b.parentNode, open = !w.classList.contains("open"); closeMenus(); w.classList.toggle("open", open); b.setAttribute("aria-expanded", open); });
   CLIST = list;
   fitSoon();
