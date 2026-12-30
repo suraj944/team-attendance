@@ -1319,6 +1319,27 @@
     body .tblcard.ctbl td:nth-child(3){font-size:11.5px !important;max-width:72px}
     body .tblcard.ctbl td .acts > button{padding:0 7px !important}
   }
+
+  /* ---- MTD sub tabs (one per branch) ---- */
+  .mtabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;padding:4px;background:#fff;border:1px solid #ececea;border-radius:999px;width:max-content;max-width:100%}
+  .mtabs button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px !important;margin:0 !important;width:auto !important;border:0 !important;border-radius:999px !important;background:transparent !important;color:#5c5c5c !important;font-size:12.5px !important;font-weight:500 !important;box-shadow:none !important;white-space:nowrap;flex:0 0 auto;transition:background .2s,color .2s}
+  .mtabs button:hover{background:#f4f4f2 !important;color:#161616 !important}
+  .mtabs button.on{background:#141414 !important;color:#fff !important}
+  .mtabs button i{font-style:normal;font-size:10.5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;background:#efefed;color:#5c5c5c}
+  .mtabs button.on i{background:rgba(255,255,255,.18);color:#fff}
+  .mkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .mkpi{background:#fff;border:1px solid #ececea;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .mkpi span{font-size:11.5px;color:#6b6b6b}
+  .mkpi b{font-size:20px;font-weight:600;color:#161616;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mkpi b small{font-size:11.5px;font-weight:500;color:#6b6b6b;margin-left:4px}
+  .mkpi.key{background:#141414;border-color:#141414}.mkpi.key span{color:#a8a8a8}.mkpi.key b{color:#fff}.mkpi.key b small{color:#bdbdbd}
+  #mOne:not(.hidden){animation:tabin .25s ease}
+  @media (max-width:900px){
+    .mtabs{width:100%;flex-wrap:nowrap;overflow-x:auto;border-radius:16px;scrollbar-width:none}
+    .mtabs::-webkit-scrollbar{display:none}
+    .mkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .mkpi{padding:10px 12px;border-radius:14px}.mkpi b{font-size:17px}
+  }
 </style>
 </head>
 <body class="auth">
@@ -1640,10 +1661,17 @@
     </div>
     <div id="mOut" class="hidden">
       <div class="mtdhead"><h2 id="mTitle"></h2><p id="mPeriod"></p></div>
+      <div class="mtabs" id="mTabs" role="tablist" aria-label="MTD report view"></div>
+      <div id="mOne" class="hidden">
+        <div class="mkpis" id="mKpis"></div>
+        <div id="mOneTable"></div>
+      </div>
+      <div id="mAll">
       <h3 class="mtdsec">Branch-wise MTD summary</h3>
       <div class="mtdwrap"><table class="mtd" id="mSummary"></table></div>
       <h3 class="mtdsec">Branch-wise telecaller MTD detail</h3>
       <div id="mBranches"></div>
+      </div>
     </div>
     <p class="hint" id="mEmpty"></p>
   </section>
@@ -4161,14 +4189,39 @@ function renderMtd(){
   }).join("");
   const g = mtdTotals(grand);
   $("mSummary").innerHTML = head + "<tbody>" + body + "<tr class='tot'><td></td><td>Grand Total</td><td class='num'>" + actN(grand) + "</td>" + MCOLS.map(c => mcell(c[0], g)).join("") + "</tr></tbody>";
-  $("mBranches").innerHTML = D.branches.map(b => {
+  $("mBranches").innerHTML = D.branches.map(b => mtdBranchTable(b)).join("");
+  mtdTabs();
+}
+let MTAB = "all";
+function mtdBranchTable(b){
+  {
     const t = mtdTotals(b.rows);
     return '<div class="mtdwrap"><table class="mtd"><caption>' + esc(b.branch.toUpperCase()) + "</caption><thead><tr><th>Sr No</th><th>SM Name</th><th>Telecaller</th><th>Status</th>" +
       MCOLS.map(c => "<th class='num'>" + c[1] + "</th>").join("") + "</tr></thead><tbody>" +
       b.rows.map((r, i) => "<tr" + (r.status === "Inactive" ? " class='inact'" : "") + "><td>" + (i + 1) + "</td><td>" + esc(r.sm || "—") + "</td><td>" + esc(r.name) + "</td><td>" + r.status + "</td>" + MCOLS.map(c => mcell(c[0], r)).join("") + "</tr>").join("") +
       "<tr class='tot'><td colspan='3'>" + esc(b.branch) + " – Total</td><td class='num'>" + actN(b.rows) + " active</td>" + MCOLS.map(c => mcell(c[0], t)).join("") + "</tr></tbody></table></div>";
-  }).join("");
+  }
 }
+function mtdTabs(){
+  const D = MT; if (!D) return;
+  if (MTAB !== "all" && !D.branches.some(b => b.branch === MTAB)) MTAB = "all";
+  const tab = (key, label, n) => '<button type="button" role="tab" data-mt="' + esc(key) + '" aria-selected="' + (MTAB === key) + '" class="' + (MTAB === key ? "on" : "") + '">' + esc(label) + '<i>' + n + '</i></button>';
+  let all = []; D.branches.forEach(b => all = all.concat(b.rows));
+  $("mTabs").innerHTML = tab("all", "All branches", actN(all)) + D.branches.map(b => tab(b.branch, b.branch, actN(b.rows))).join("");
+  const b = D.branches.find(x => x.branch === MTAB);
+  $("mAll").classList.toggle("hidden", !!b); $("mOne").classList.toggle("hidden", !b);
+  if (!b) return;
+  const t = mtdTotals(b.rows), f = n => (Number(n) || 0).toLocaleString("en-IN");
+  const k = (lab, val, key) => '<div class="mkpi' + (key ? " key" : "") + '"><span>' + lab + '</span><b>' + val + '</b></div>';
+  $("mKpis").innerHTML = k("Active telecallers", actN(b.rows), 1) + k("Total calls", f(t.total), 1) + k("Connected", f(t.connect) + " <small>" + pctTxt(t.pct) + "</small>", 1) +
+    k("Leads", f(t.leads)) + k("SVCT", f(t.svct)) + k("FTD VC", f(t.ftdvc)) + k("Visits done", f(t.visits)) + k("Bookings", f(t.bookings));
+  $("mOneTable").innerHTML = mtdBranchTable(b);
+}
+$("mTabs").addEventListener("click", e => {
+  const x = e.target.closest("[data-mt]"); if (!x) return;
+  MTAB = x.dataset.mt; mtdTabs();
+  const on = $("mTabs").querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+});
 $("mLoad").onclick = loadMtd;
 $("mMonth").onchange = loadMtd;
 function loadExcelJS(){
