@@ -1340,6 +1340,48 @@
     .mkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .mkpi{padding:10px 12px;border-radius:14px}.mkpi b{font-size:17px}
   }
+
+  /* ---- Callers tab charts ---- */
+  .ccharts{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:10px;margin:0 0 10px}
+  .ccard{background:#fff;border:1px solid #ececea;border-radius:18px;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .cct{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .cct span{font-size:12.5px;font-weight:600;color:#161616;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cct small{font-size:11px;color:#6b6b6b;white-space:nowrap}
+  .cckey{background:#141414;border-color:#141414}.cckey .cct span{color:#bdbdbd;font-weight:500}
+  .cckrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1}
+  .ccbig{display:block;font-size:30px;font-weight:600;color:#fff;line-height:1.05;letter-spacing:-.02em}
+  .cckey p{margin:3px 0 0;font-size:11.5px;color:#a8a8a8}
+  .cckey svg{flex:0 0 auto}
+  .ccbars{display:flex;flex-direction:column;gap:6px}
+  .ccb{display:grid;grid-template-columns:minmax(0,108px) 1fr 22px;align-items:center;gap:8px;font-size:11.5px}
+  .ccb span{color:#5c5c5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ccb i{height:6px;background:#efefed;border-radius:99px;overflow:hidden;display:block}
+  .ccb em{display:block;height:100%;background:#141414;border-radius:99px;animation:ccgrow .6s cubic-bezier(.2,.8,.2,1)}
+  .ccb b{text-align:right;font-weight:600;color:#161616}
+  .ccmore,.ccnone{margin:0;font-size:11px;color:#8a8a86}
+  .ccjoin{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:74px}
+  .ccj{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+  .ccj b{font-size:10.5px;font-weight:600;color:#161616;min-height:13px}
+  .ccj i{display:block;width:100%;max-width:22px;background:#d9d9d6;border-radius:5px 5px 2px 2px;transform-origin:bottom;animation:ccrise .6s cubic-bezier(.2,.8,.2,1)}
+  .ccj.now i{background:#141414}
+  .ccj span{font-size:10px;color:#8a8a86}
+  @keyframes ccgrow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+  @keyframes ccrise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @media (prefers-reduced-motion: reduce){ .ccb em,.ccj i{animation:none} }
+  @media (max-width:900px){
+    .ccharts{grid-template-columns:1fr 1fr;gap:8px}
+    .ccharts .cckey{grid-column:1 / -1}
+    .ccard{padding:10px 12px;border-radius:16px}
+    .ccb{grid-template-columns:minmax(0,64px) 1fr 18px;gap:6px;font-size:11px}
+    .ccjoin{height:64px;gap:4px}
+    .ccbig{font-size:26px}
+  }
+  @media (max-width:420px){
+    .ccharts{grid-template-columns:1fr}
+    .cckey{padding:10px 14px}.cckey svg{width:48px;height:48px}.ccbig{font-size:24px}
+    .ccb{grid-template-columns:minmax(0,96px) 1fr 18px}
+    .ccjoin{height:54px}
+  }
 </style>
 </head>
 <body class="auth">
@@ -1765,6 +1807,7 @@
       <button type="button" id="cIssue" class="ghost">Issue passwords</button>
       <button type="button" id="cAdd">+ Add caller</button>
     </div>
+    <div class="ccharts" id="cCharts" aria-label="Team at a glance"></div>
     <div class="cfilter">
       <label class="csearch"><span class="vhide">Search</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a86" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cSearch" placeholder="Search name, phone or Login ID"></label>
       <div class="chipset" id="cChips" role="group" aria-label="Show"><button type="button" class="on" data-cf="all">All</button><button type="button" data-cf="yes">Active</button><button type="button" data-cf="no">Inactive</button></div>
@@ -3429,8 +3472,35 @@ $("pExcel").onclick = async () => {
 /* ---- callers ---- */
 $("cSearch").oninput = renderCallers;
 $("cBranch").onchange = renderCallers;
+function renderCallerCharts(b){
+  const box = $("cCharts"); if (!box || !A || !A.users) return;
+  const all = A.users.filter(u => u.role === "caller" && (!b || u.branch === b));
+  const act = all.filter(u => u.active === "yes"), off = all.length - act.length;
+  const pct = all.length ? Math.round(act.length / all.length * 100) : 0;
+  const R = 26, C = 2 * Math.PI * R;
+  const ring = '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="7"/>' +
+    '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 32 32)"/>' +
+    '<text x="32" y="36" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">' + pct + '%</text></svg>';
+  // active callers per branch
+  const by = {}; act.forEach(u => { const k = u.branch || "No branch"; by[k] = (by[k] || 0) + 1; });
+  const rows = Object.keys(by).sort((x, y) => by[y] - by[x] || x.localeCompare(y));
+  const max = Math.max(1, ...rows.map(k => by[k]));
+  const bars = rows.length ? rows.slice(0, 5).map(k => '<div class="ccb"><span title="' + esc(k) + '">' + esc(k) + '</span><i><em style="width:' + Math.max(4, by[k] / max * 100) + '%"></em></i><b>' + by[k] + '</b></div>').join("") +
+    (rows.length > 5 ? '<p class="ccmore">+' + (rows.length - 5) + ' more branches</p>' : "") : '<p class="ccnone">No active callers yet</p>';
+  // joined in each of the last 6 months
+  const now = new Date(), months = [];
+  for (let i = 5; i >= 0; i--){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ key: d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2), lab: MONTHS[d.getMonth()].slice(0, 3), n: 0 }); }
+  all.forEach(u => { const j = String(u.joining || "").slice(0, 7); const m = months.find(x => x.key === j); if (m) m.n++; });
+  const jmax = Math.max(1, ...months.map(m => m.n)), jsum = months.reduce((a, m) => a + m.n, 0);
+  const cols = months.map((m, i) => '<div class="ccj' + (i === 5 ? " now" : "") + '"><b>' + (m.n || "") + '</b><i style="height:' + (m.n ? Math.max(8, m.n / jmax * 100) : 3) + '%"></i><span>' + m.lab + '</span></div>').join("");
+  box.innerHTML =
+    '<div class="ccard cckey"><div class="cct"><span>' + (b ? esc(b) : "All callers") + '</span></div><div class="cckrow"><div><b class="ccbig">' + all.length + '</b><p>' + act.length + ' active · ' + off + ' inactive</p></div>' + ring + '</div></div>' +
+    '<div class="ccard"><div class="cct"><span>Active callers by branch</span></div><div class="ccbars">' + bars + '</div></div>' +
+    '<div class="ccard"><div class="cct"><span>Joined in the last 6 months</span><small>' + jsum + ' new</small></div><div class="ccjoin">' + cols + '</div></div>';
+}
 function renderCallers(){
   const q = v("cSearch").toLowerCase(), b = $("cBranch").value;
+  renderCallerCharts(b);
   const cf = (document.querySelector("#cChips .on") || {}).dataset ? document.querySelector("#cChips .on").dataset.cf : "all";
   const list = A.users.filter(u => (!b || u.branch === b) && (cf === "all" || (cf === "yes" ? u.active === "yes" : u.active !== "yes")) &&
     (!q || u.name.toLowerCase().includes(q) || u.username.includes(q) || (u.phone||"").includes(q)));
