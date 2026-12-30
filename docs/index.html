@@ -1105,6 +1105,54 @@
   .phact .toolbar.cacts button.ghost{background:#fff !important;border:1px solid #e6e6e3 !important;color:#161616 !important}
   .adminShell #a_callers > .toolbar.cacts{background:transparent !important;border:0 !important;padding:0 !important;justify-content:flex-end}
   @media (max-width:900px){ .cfilter .chipset button{height:40px} .csearch{height:42px} }
+
+  /* ---- themed dropdowns ---- */
+  .fsw{position:relative;display:inline-block;width:100%}
+  .fshid{position:absolute !important;opacity:0 !important;pointer-events:none !important;width:1px !important;height:1px !important}
+  .fsbtn{display:flex !important;align-items:center;justify-content:space-between;gap:10px;width:100% !important;min-width:150px;height:40px;padding:0 16px !important;margin:0 !important;background:#fff !important;color:#161616 !important;border:1px solid #e1e1de !important;border-radius:999px !important;font-size:13px !important;font-weight:500 !important;text-align:left;box-shadow:none}
+  .fsbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsbtn i{font-style:normal;font-size:11px;color:#6b6b6b;transition:transform .2s}
+  .fsbtn:hover{border-color:#c9c9c5 !important;background:#fafaf9 !important}
+  .fsw.open .fsbtn{border-color:#141414 !important}.fsw.open .fsbtn i{transform:rotate(180deg)}
+  .fsmenu{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:40;min-width:100%;max-height:320px;overflow:auto;background:#fff;border:1px solid #e6e6e3;border-radius:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.3);padding:6px}
+  .fsw.open .fsmenu{display:block;animation:v2rise .18s both}
+  .fsmenu button{display:flex !important;align-items:center;justify-content:space-between;gap:12px;width:100% !important;margin:0 !important;padding:9px 12px !important;border:0 !important;border-radius:10px !important;background:none !important;color:#161616 !important;font-size:13px !important;font-weight:400 !important;text-align:left;white-space:nowrap;height:auto !important}
+  .fsmenu button:hover,.fsmenu button:focus{background:#f3f3f2 !important;outline:0}
+  .fsmenu button.on{font-weight:600 !important}.fsmenu button b{font-size:12px}
+  .cbr .fsbtn{height:46px}.phact .fsbtn{height:38px}
+  .cfilter .cbr{flex:0 0 190px}
+
+  /* ---- compact Add / Edit caller window ---- */
+  #userModal .modal{max-width:540px;padding:22px 24px 18px;border-radius:24px}
+  #userModal h2{font-size:18px;margin:0 0 14px;text-align:left;font-weight:600}
+  #userModal label{font-size:12px;font-weight:500;color:#3a3a3a;margin:10px 0 4px;display:block}
+  #userModal .row{gap:12px}
+  #userModal input,#userModal select{height:38px;font-size:13.5px;border-radius:12px !important;padding:0 12px;background:#fff;border:1px solid #e1e1de}
+  #userModal .fsbtn{height:38px;border-radius:12px !important;font-weight:400 !important;font-size:13.5px !important;padding:0 12px !important}
+  #userModal .phone{height:38px;border-radius:12px;border:1px solid #e1e1de;overflow:hidden;background:#fff}
+  #userModal .phone{display:flex;align-items:stretch}
+  #userModal .phone span{background:#f6f6f5;font-size:13px;padding:0 12px;border-right:1px solid #e1e1de;display:flex;align-items:center}
+  #userModal .phone input{border:0 !important;height:36px;border-radius:0 !important}
+  #userModal #uReset{height:36px;border-radius:0 !important;padding:0 14px !important;font-size:12.5px}
+  #userModal #uUser{background:#f6f6f5 !important}
+  #userModal .mhint{font-size:11.5px;margin:6px 0 2px;text-align:left;color:#8a8a86}
+  #userModal #uBranchNow{font-size:11.5px;text-align:left;margin:4px 0 0}
+  #userModal details{margin:10px 0 2px !important}#userModal details summary{font-size:13px !important;color:#161616 !important}
+  #userModal .alert{padding:8px 12px;font-size:12px !important;border-radius:12px;margin:10px 0 0}
+  #userModal .mbtns{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #f0f0ee}
+  #userModal .mbtns .sp{flex:1}
+  #userModal .mbtns button{width:auto !important;margin:0 !important;height:38px;padding:0 20px !important;font-size:13.5px}
+  #userModal .mbtns button[type=submit]{background:#141414 !important;color:#fff !important;min-width:110px}
+  #userModal .mbtns .ghost{background:#fff !important;border:1px solid #e1e1de !important;color:#161616 !important}
+  #userModal .mbtns .danger{border:0 !important;color:#a32d2d !important;padding:0 6px !important;background:none !important}
+  #userModal .err:empty{display:none}
+  .fsw.up .fsmenu{top:auto;bottom:calc(100% + 6px)}
+  .fsbtn:disabled{opacity:.6;cursor:not-allowed}
+
+  .cfilter,.adminShell .ph,.adminShell .page > section > .toolbar,.adminShell .phact{position:relative;z-index:5}
+  .fsw.open{z-index:60}
+
+  .modal-bg{z-index:200 !important}
+  .boot,.toast,.loading{z-index:300 !important}
 </style>
 </head>
 <body class="auth">
@@ -1694,10 +1742,12 @@
           <div><label for="uSm">SM name</label><select id="uSm"></select></div>
           <div><label for="uCp">CP firm</label><select id="uCp"></select></div>
         </div>
-        <label for="uLoc">Location</label><select id="uLoc"></select>
-        <p class="hint" style="text-align:left;margin:8px 0 12px">All three are needed. They are filled in on the caller's Login every day, and only you can change them.</p>
+        <div class="row">
+          <div><label for="uLoc">Location</label><select id="uLoc"></select></div>
+          <div><label for="uJoin">Joining date</label><input id="uJoin" type="date"></div>
+        </div>
+        <p class="hint mhint">SM, CP firm and location are filled in on the caller's Login every day. Only you can change them.</p>
         <div id="uBranchNow" class="hint hidden"></div>
-        <label for="uJoin">Joining date <span style="font-weight:400;color:var(--muted)">(tap to open calendar)</span></label><input id="uJoin" type="date">
       </div>
       <details id="uIdBlock" style="margin:6px 0 10px">
         <summary style="cursor:pointer;font-size:14px;font-weight:600;color:var(--brand)">Documents (optional)</summary>
@@ -1718,10 +1768,8 @@
         <div class="ticks" id="uManages"></div>
         <p class="hint" style="text-align:left;margin:6px 0 0">They see only these branches — in Today, Reports, Attendance, Callers and Requests. Nothing from any other branch.</p>
       </div>
-      <button type="submit">Save</button>
-      <button type="button" class="ghost" data-close="userModal">Cancel</button>
-      <button type="button" class="ghost danger hidden" id="uDelete">Delete this caller</button>
       <div class="err" id="uErr"></div>
+      <div class="mbtns"><button type="button" class="ghost danger hidden" id="uDelete">Delete caller</button><span class="sp"></span><button type="button" class="ghost" data-close="userModal">Cancel</button><button type="submit">Save</button></div>
     </form>
   </div>
 </div>
@@ -3305,7 +3353,7 @@ function applyRole(){
   $("uCallerBox").classList.toggle("hidden", !caller);
   $("uBranchBox").classList.toggle("hidden", !caller || !!editing);
   if (!editing) $("uTitle").textContent = caller ? "Add caller" : r === "branch" ? "Add branch manager" : "Add admin";
-  $("uDelete").textContent = caller ? "Delete this caller" : "Delete this login";
+  $("uDelete").textContent = caller ? "Delete caller" : "Delete login";
 }
 $("uRole").onchange = applyRole;
 $("userForm").addEventListener("submit", async e => {
@@ -3797,6 +3845,33 @@ document.querySelectorAll("#cChips [data-cf]").forEach(b => b.onclick = () => {
   document.querySelectorAll("#cChips [data-cf]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
   renderCallers();
 });
+
+/* ---------- themed dropdowns: a rounded menu over the real <select> ---------- */
+function fancySelect(sel){
+  if (!sel || sel.dataset.fancy) return; sel.dataset.fancy = "1";
+  const w = document.createElement("span"); w.className = "fsw";
+  sel.parentNode.insertBefore(w, sel); w.appendChild(sel); sel.classList.add("fshid"); sel.tabIndex = -1;
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "fsbtn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  const lab = sel.getAttribute("aria-label") || (sel.id && document.querySelector('label[for="' + sel.id + '"]') ? document.querySelector('label[for="' + sel.id + '"]').textContent.trim() : "");
+  if (lab) btn.setAttribute("aria-label", lab + ": choose");
+  const menu = document.createElement("span"); menu.className = "fsmenu"; menu.setAttribute("role", "listbox");
+  w.appendChild(btn); w.appendChild(menu);
+  const paint = () => { btn.disabled = sel.disabled; const o = sel.options[sel.selectedIndex]; btn.innerHTML = '<span>' + esc(o ? o.text : "") + '</span><i aria-hidden="true">▾</i>';
+    menu.innerHTML = [...sel.options].map((o, i) => '<button type="button" role="option" aria-selected="' + (i === sel.selectedIndex) + '" data-i="' + i + '" class="' + (i === sel.selectedIndex ? "on" : "") + '">' + esc(o.text) + (i === sel.selectedIndex ? '<b aria-hidden="true">✓</b>' : "") + '</button>').join(""); };
+  const close = () => { w.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  btn.onclick = e => { e.stopPropagation(); const open = !w.classList.contains("open"); document.querySelectorAll(".fsw.open").forEach(x => x.classList.remove("open")); if (open){ paint(); const r = btn.getBoundingClientRect(); w.classList.toggle("up", r.bottom > window.innerHeight - 280 && r.top > 300); w.classList.add("open"); btn.setAttribute("aria-expanded", "true"); const on = menu.querySelector(".on"); if (on) on.focus(); } };
+  menu.onclick = e => { const b = e.target.closest("[data-i]"); if (!b) return; e.stopPropagation(); sel.selectedIndex = Number(b.dataset.i); paint(); close(); btn.focus(); sel.dispatchEvent(new Event("change", { bubbles: true })); };
+  menu.onkeydown = e => { const items = [...menu.querySelectorAll("[data-i]")], i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown"){ e.preventDefault(); (items[i + 1] || items[0]).focus(); } else if (e.key === "ArrowUp"){ e.preventDefault(); (items[i - 1] || items[items.length - 1]).focus(); } else if (e.key === "Escape"){ close(); btn.focus(); } };
+  document.addEventListener("click", close);
+  new MutationObserver(paint).observe(sel, { childList: true, subtree: true, attributes: true });
+  sel.addEventListener("change", paint);
+  const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  Object.defineProperty(sel, "value", { get(){ return set.get.call(this); }, set(v){ set.set.call(this, v); paint(); } });
+  paint();
+}
+["cBranch","rBranch","pBranch","atBranch","pRange","atRange","atType","uBranch","uSm","uCp","uLoc","uRole","uActive"].forEach(id => fancySelect($(id)));
+
 /* ---------- my profile ---------- */
 function myUser(){ return A.me || A.user || {}; }
 function fillProfile(){
