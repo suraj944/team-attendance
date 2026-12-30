@@ -2572,6 +2572,51 @@ const API = {
   #empModal .pill.done{background:#141414;color:#fff}
   #empModal .pill.warn{background:#fff;color:#161616;border:1px solid #cfcfcb}
   #empModal .pill.bad{background:#fdecec;color:#8a1f14}
+
+  /* ================= compact pass (desktop + phone) ================= */
+  .adminShell .ph h1{font-size:24px !important}
+  .adminShell .ph p{font-size:12.5px !important}
+  .zsgrid{gap:12px;margin:2px 0 12px}
+  .zsc{padding:14px 16px;border-radius:20px}
+  .zsch b{font-size:14.5px}
+  .zsbig{margin-top:10px;gap:14px}.zsbig strong{font-size:30px}.zsbig span{font-size:11px}.zsbig > i{height:28px}
+  .zsyd{margin-top:4px}.zsdl{font-size:11px}
+  .zsbar{margin:10px 0}
+  .zstiles{gap:7px}.zstiles > div{padding:8px 4px;border-radius:13px}.zstiles span{font-size:11px}.zstiles b{font-size:19px}.zstiles small{font-size:10.5px}
+  .zslg{font-size:11.5px;margin-top:2px}
+  .zsc.zsoft .vbars{height:96px}
+  .zssub{font-size:11.5px}
+  .zsring{margin:8px 0;gap:10px}.zsring ul{font-size:12px;gap:6px}.zsring svg{width:92px;height:92px}
+  .zsround{width:34px !important;height:34px}.zspill{height:34px;font-size:12.5px}
+  .zsbh b{font-size:14.5px}.zsbg{gap:10px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .zsbc{padding:12px 14px;border-radius:18px}.zsbt b{font-size:13px}.zsbt svg{width:26px;height:26px}.zsbs,.zsbm{font-size:11px}.zsbm{margin-top:5px}
+  .adminShell .summary.rk .stat.rkc .rkn b,.adminShell .stat.rgc b{font-size:24px !important}
+  .adminShell .stat.rkc,.adminShell .stat.rgc{padding:11px 14px !important}
+  .adminShell .side .nav button{padding:7px 12px !important;font-size:12.5px !important}
+  .phact .toolbar.inhead input,.phact .toolbar.inhead select,.phact .fsbtn,.phact .toolbar.inhead button{height:34px !important}
+  .adminShell .vcard{padding:12px 14px}
+  @media (max-width:900px){
+    .fsbtn{height:40px !important;min-width:0}
+    .adminShell .summary.rg5,.adminShell .summary.rk{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px}
+    .adminShell .stat.rgc,.adminShell .stat.rkc{padding:9px 10px !important}
+    .adminShell .stat.rgc b,.adminShell .summary.rk .stat.rkc .rkn b{font-size:19px !important}
+    .adminShell .stat.rgc > span,.adminShell .stat.rkc > span{font-size:11px}
+    .zstiles b{font-size:17px}
+    /* caller detail as a bottom sheet */
+    #empModal{padding:0 !important;align-items:flex-end !important}
+    #empModal .modal{max-width:none;width:100%;max-height:92vh;border-radius:22px 22px 0 0;padding:14px 14px 18px}
+    #empModal .modal::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#d9d9d6;margin:0 auto 10px}
+    .eav{width:38px;height:38px;font-size:13px}
+    #empModal h2#eName{font-size:17px}
+    #empModal #eInfo{font-size:11.5px;line-height:1.35}
+    #empModal [data-close]{height:32px;padding:0 12px !important;font-size:12px}
+    #eStats{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px;margin-top:10px}
+    #eStats .stat{padding:7px 9px;border-radius:12px}
+    #eStats .stat span{font-size:10.5px}#eStats .stat b{font-size:15px}
+    #empModal .sechead{padding:10px 12px 6px;margin-top:12px !important}
+    #empModal .sechead h2{font-size:14px}
+    #empModal td,#empModal th{padding:6px 8px !important;font-size:12px}
+  }
 </style>
 </head>
 <body class="auth">
