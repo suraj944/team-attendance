@@ -868,6 +868,44 @@
   .adminShell .top3{background:#fff;border:1px solid #ececea;border-radius:14px}
   @media (max-width:900px){ .viz2{grid-template-columns:minmax(0,1fr)} .vb em{font-size:9.5px} }
   @media (prefers-reduced-motion: reduce){ .spk i,.vb i,.dseg,.hbb i,.vcard,.livedot{animation:none !important} }
+
+  /* ---- THEME v2: frame, breadcrumb, sidebar card, reports ---- */
+  @keyframes v2line{from{stroke-dashoffset:2000}}
+  .crumb{font-size:12.5px;color:#8a8a86;margin-bottom:6px}.crumb span{color:#161616}
+  .adminShell .side .plan{display:flex;flex-direction:column;gap:2px}
+  .adminShell .side .plan .me{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #ececea;cursor:pointer}
+  .meav{width:32px;height:32px;border-radius:50%;background:#141414;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
+  .me b{display:block;font-size:13px;color:#161616}.me small{display:block;font-size:11.5px;color:#6b6b6b}
+  .lc{width:100%;height:170px;margin-top:12px;display:block}
+  .ln{stroke-dasharray:2000;animation:v2line 1.6s ease both .3s}.ln.l2{animation-delay:.45s}
+  .vh.lg{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .lgd{display:flex;gap:12px;font-size:12px;color:#5c5c5c}.lgd span{display:flex;align-items:center;gap:6px}.lgd i{width:14px;height:3px;border-radius:2px;background:#141414}.lgd i.g{background:#b8b8b4}
+  .top3 h3{font-size:12px;color:#8a8a86;text-transform:none;letter-spacing:0;font-weight:500}
+  .t1{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
+  .tav{width:34px;height:34px;border-radius:50%;background:#141414;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+  .t1 b{display:block;font-size:13.5px}.t1 small{display:block;font-size:12px;color:#6b6b6b}
+  .top3 ol{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#5c5c5c}
+  .chipset{display:flex;gap:6px;align-self:flex-end}
+  .chipset button{background:#fff;color:#161616;border:1px solid #e1e1de;padding:7px 14px;border-radius:11px;font-size:12.5px;font-weight:500;width:auto;margin:0}
+  .chipset button.on{background:#141414;color:#fff;border-color:#141414}
+  @media (min-width:901px){
+    body.adminShell{background:#ededeb !important}
+    body.adminShell .shell{margin:14px;width:calc(100% - 28px);height:calc(100vh - 28px);border:1px solid #e6e6e3;border-radius:22px;overflow:hidden;background:#fafaf9}
+    body.adminShell .shell .side{height:100%}
+    body.adminShell .shell .main{height:100%}
+  }
+  @media (prefers-reduced-motion: reduce){ .ln{animation:none} }
+
+  /* folded menu must win over the theme and compact rules */
+  @media (min-width:901px){
+    body.adminShell.navmini .side{width:64px !important;flex:0 0 64px !important;overflow-x:hidden}
+    body.adminShell.navmini .side .brand{font-size:0 !important;gap:0 !important;justify-content:center;padding-left:0;padding-right:0}
+    body.adminShell.navmini .side .grp,body.adminShell.navmini .side .plan,body.adminShell.navmini .side .scopebadge{display:none !important}
+    body.adminShell.navmini .side .nav{padding:0 10px}
+    body.adminShell.navmini .side .nav button{font-size:0 !important;gap:0 !important;justify-content:center !important;padding:9px 0 !important}
+    body.adminShell.navmini .side .nav button .chip{position:absolute;top:1px;right:1px;font-size:9px !important;line-height:14px;padding:0 4px;min-width:14px;margin:0;border-radius:7px;background:#141414;color:#fff}
+    body.adminShell.navmini .side .nav button svg{width:17px;height:17px;flex:0 0 17px}
+  }
 </style>
 </head>
 <body class="auth">
@@ -1126,6 +1164,7 @@
       <h4 id="navPlanName">Team Attendance</h4>
       <p id="navPlanSub">—</p>
       <small id="navPlanFoot"></small>
+      <div class="me" role="button" tabindex="0" id="sideMe" title="My profile"><span class="meav" id="sideAv">A</span><span><b id="sideName">Admin</b><small id="sideRole">Admin</small></span></div>
     </div>
   </aside>
 
@@ -1148,7 +1187,7 @@
       <div class="av" id="navAv" role="button" tabindex="0" title="My profile">A</div>
     </div>
     <div class="page">
-      <div class="ph"><h1 id="pgTitle">Today</h1><p id="pgSub"></p></div>
+      <div class="ph"><div class="crumb">Workspace / <span id="crumbNow">Today</span></div><h1 id="pgTitle">Today</h1><p id="pgSub"></p></div>
 
   <!-- Attendance report -->
   <section id="a_report">
@@ -1269,6 +1308,7 @@
     <div class="toolbar">
       <div><label for="cSearch">Search</label><input id="cSearch" placeholder="Name, phone or Login ID"></div>
       <div><label for="cBranch">Branch</label><select id="cBranch"></select></div>
+      <div class="chipset" id="cChips" role="group" aria-label="Show"><button type="button" class="on" data-cf="all">All</button><button type="button" data-cf="yes">Active</button><button type="button" data-cf="no">Inactive</button></div>
       <button type="button" id="cAdd">+ Add caller</button>
       <button type="button" id="cBulk" class="ghost">⬆ Upload list</button>
       <button type="button" id="cDown" class="ghost">⬇ Download list</button>
@@ -2272,6 +2312,7 @@ function setPageHead(tab){
   const h = PAGE_HEAD[tab] || PAGE_HEAD.report;
   $("pgTitle").textContent = h[0];
   $("pgSub").textContent = h[1];
+  if ($("crumbNow")) $("crumbNow").textContent = h[0];
 }
 
 /* Give every table exactly the height that is left under it, so the window itself never
@@ -2315,6 +2356,11 @@ function renderSidebar(){
   $("navPlanName").textContent = callers + " active caller" + (callers === 1 ? "" : "s");
   $("navPlanSub").textContent = (A.branches || []).length + " branch" + ((A.branches || []).length === 1 ? "" : "es");
   $("navPlanFoot").textContent = owner ? "All branches" : "Other branches are not shown";
+  const meN = (A.me && A.me.name) || (A.user && A.user.name) || "Admin";
+  $("sideName").textContent = meN; $("sideAv").textContent = meN.trim().charAt(0).toUpperCase();
+  $("sideRole").textContent = owner ? "Admin" : "Branch manager";
+  $("sideMe").onclick = () => document.querySelector('[data-atab="profile"]').click();
+  $("sideMe").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("sideMe").click(); } };
 }
 $("navSearch").oninput = () => {
   const q = v("navSearch");
@@ -2528,10 +2574,29 @@ function renderPeriod(){
   const cmx = Math.max(1, ...cb.map(x => x.p));
   $("pViz").innerHTML = cb.length ? '<div class="vcard"><div class="vh"><div><b>Connect rate by branch</b><span>Connected calls ÷ total calls</span></div></div>' + cb.map((x, i) =>
     '<div class="hb"><div class="hbt"><span>'+esc(x.b)+'</span><b>'+x.p+'%</b></div><div class="hbb"><i class="'+(i===0?"on":"")+'" style="width:'+Math.round(x.p/cmx*100)+'%;animation-delay:'+(0.15+i*0.05).toFixed(2)+'s"></i></div></div>').join("") + '</div>' : "";
+  // calls and connects per day (line chart)
+  const byDay = {};
+  emps.forEach(e => (e.daily || []).forEach(r => { if (r.total === undefined || r.total === "") return; const d = byDay[r.date] || (byDay[r.date] = { t: 0, c: 0 }); d.t += +r.total || 0; d.c += +r.connect || 0; }));
+  const dk = Object.keys(byDay).sort();
+  if (dk.length > 1){
+    const W = 640, H = 170, mx = Math.max(1, ...dk.map(d => byDay[d].t));
+    const pt = (i, val) => (i * W / (dk.length - 1)).toFixed(1) + " " + (H - 10 - val / mx * (H - 30)).toFixed(1);
+    const path = key => "M" + dk.map((d, i) => pt(i, byDay[d][key])).join(" L");
+    const last = dk.length - 1;
+    const lineCard = '<div class="vcard"><div class="vh lg"><div><b>Calls and connects</b><span>Every day in this period</span></div><div class="lgd"><span><i></i>Calls</span><span><i class="g"></i>Connected</span></div></div>' +
+      '<svg class="lc" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Calls per day from '+n0(byDay[dk[0]].t)+' to '+n0(byDay[dk[last]].t)+'"><g stroke="#f0f0ee"><path d="M0 '+(H*0.25)+'H'+W+'M0 '+(H*0.5)+'H'+W+'M0 '+(H*0.75)+'H'+W+'"/></g>' +
+      '<path class="ln" d="'+path("t")+'" fill="none" stroke="#141414" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '<path class="ln l2" d="'+path("c")+'" fill="none" stroke="#b8b8b4" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' +
+      '<div class="vlab"><span>'+niceDate(dk[0])+'</span><span style="text-align:right">'+niceDate(dk[last])+'</span></div></div>';
+    $("pViz").innerHTML = lineCard + $("pViz").innerHTML;
+    $("pViz").classList.toggle("one", !cb.length);
+  } else $("pViz").classList.add("one");
+  const ini2 = n => String(n||"?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase();
   const top = (k, label, fmt) => {
     const list = emps.filter(e => e[k] != null && e[k] > 0).sort((a, c) => c[k] - a[k]).slice(0, 3);
-    return '<div class="top3"><h3>'+label+'</h3>' + (list.length ? "<ol>" + list.map(e =>
-      "<li>"+esc(e.name)+" <span>"+fmt(e)+"</span></li>").join("") + "</ol>" : '<span class="hint">No data yet</span>') + "</div>";
+    if (!list.length) return '<div class="top3"><h3>'+label+'</h3><span class="hint">No data yet</span></div>';
+    return '<div class="top3"><h3>'+label+'</h3><div class="t1"><span class="tav">'+esc(ini2(list[0].name))+'</span><span><b>'+esc(list[0].name)+'</b><small>'+fmt(list[0])+'</small></span></div>' +
+      (list.length > 1 ? "<ol start=\"2\">" + list.slice(1).map(e => "<li>"+esc(e.name)+" <span>"+fmt(e)+"</span></li>").join("") + "</ol>" : "") + "</div>";
   };
   $("pTops").innerHTML = top("connect", "Most connect calls", e => n0(e.connect)) + top("visits", "Most site visits", e => n0(e.visits)) +
     top("lead", "Most leads", e => n0(e.lead)) + top("booking", "Most bookings", e => n0(e.booking)) +
@@ -2775,7 +2840,8 @@ $("cSearch").oninput = renderCallers;
 $("cBranch").onchange = renderCallers;
 function renderCallers(){
   const q = v("cSearch").toLowerCase(), b = $("cBranch").value;
-  const list = A.users.filter(u => (!b || u.branch === b) &&
+  const cf = (document.querySelector("#cChips .on") || {}).dataset ? document.querySelector("#cChips .on").dataset.cf : "all";
+  const list = A.users.filter(u => (!b || u.branch === b) && (cf === "all" || (cf === "yes" ? u.active === "yes" : u.active !== "yes")) &&
     (!q || u.name.toLowerCase().includes(q) || u.username.includes(q) || (u.phone||"").includes(q)));
   // admins and branch managers first, then the callers
   const rank = u => u.role === "admin" ? 0 : u.role === "branch" ? 1 : 2;
@@ -3370,6 +3436,12 @@ $("lSave").onclick = async () => {
 /* ---------- compact size: always on ---------- */
 document.body.classList.add("dense");
 
+
+/* callers: All / Active / Inactive chips */
+document.querySelectorAll("#cChips [data-cf]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#cChips [data-cf]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  renderCallers();
+});
 /* ---------- my profile ---------- */
 function myUser(){ return A.me || A.user || {}; }
 function fillProfile(){
