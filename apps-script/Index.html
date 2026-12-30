@@ -1153,6 +1153,25 @@
 
   .modal-bg{z-index:200 !important}
   .boot,.toast,.loading{z-index:300 !important}
+
+  /* ---- click animations ---- */
+  @keyframes rplgo{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}
+  .rpl{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);animation:rplgo .6s cubic-bezier(.2,.8,.2,1) forwards}
+  button,.fsbtn{transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,box-shadow .2s}
+  button:active:not(:disabled),.fsbtn:active{transform:scale(.96)}
+  .adminShell .side .nav button:active{transform:scale(.97)}
+  @keyframes mpop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+  @keyframes mfade{from{opacity:0}}
+  .modal-bg:not(.hidden){animation:mfade .2s ease both}
+  .modal-bg:not(.hidden) .modal{animation:mpop .32s cubic-bezier(.2,.9,.25,1.05) both}
+  @keyframes tabin{from{opacity:0;transform:translateY(8px)}}
+  .adminShell .page > section:not(.hidden){animation:tabin .35s cubic-bezier(.2,.8,.2,1) both}
+  .adminShell .side .nav button.on{transition:background .25s,color .25s,transform .12s}
+  .chipset button.on,.seg button.on{animation:chipon .25s cubic-bezier(.2,.9,.25,1.1)}
+  @keyframes chipon{from{transform:scale(.9)}}
+  .moremenu button,.fsmenu button{transition:background .15s,transform .12s}
+  .moremenu button:active,.fsmenu button:active{transform:scale(.98)}
+  @media (prefers-reduced-motion: reduce){ .rpl,.modal-bg:not(.hidden),.modal-bg:not(.hidden) .modal,.adminShell .page > section:not(.hidden),.chipset button.on{animation:none !important} button:active,.fsbtn:active{transform:none} }
 </style>
 </head>
 <body class="auth">
@@ -3871,6 +3890,26 @@ function fancySelect(sel){
   paint();
 }
 ["cBranch","rBranch","pBranch","atBranch","pRange","atRange","atType","uBranch","uSm","uCp","uLoc","uRole","uActive"].forEach(id => fancySelect($(id)));
+
+
+/* ---------- click feedback: ripple from the tap point ---------- */
+(function(){
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  document.addEventListener("pointerdown", e => {
+    if (still.matches) return;
+    const b = e.target.closest("button, .fsbtn, [data-atab], .me, .chbtn");
+    if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+    const dot = document.createElement("span");
+    dot.className = "rpl";
+    const dark = getComputedStyle(b).backgroundColor.match(/\d+/g), lum = dark ? (+dark[0] + +dark[1] + +dark[2]) / 3 : 255;
+    dot.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - r.left - d / 2) + "px;top:" + (e.clientY - r.top - d / 2) + "px;background:" + (lum < 110 ? "rgba(255,255,255,.28)" : "rgba(0,0,0,.09)");
+    if (getComputedStyle(b).position === "static") b.style.position = "relative";
+    b.style.overflow = "hidden";
+    b.appendChild(dot);
+    setTimeout(() => dot.remove(), 650);
+  }, { passive: true });
+})();
 
 /* ---------- my profile ---------- */
 function myUser(){ return A.me || A.user || {}; }
