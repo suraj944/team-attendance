@@ -2444,6 +2444,23 @@ const API = {
   .zsbs{font-size:12px;color:#bdbdb9;margin-top:6px}.zsbm{font-size:12px;color:#d9d9d6;margin-top:8px}.zsbm b{color:#fff;font-weight:500}
   @media (max-width:1100px){ .zsgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .zsc.zwhite{grid-column:1 / -1} }
   @media (max-width:900px){ .zsgrid{grid-template-columns:minmax(0,1fr)} }
+
+  /* ---- tables as soft cards ---- */
+  .adminShell .page .sechead{background:#fff;border:1px solid #ececea;border-bottom:0;border-radius:22px 22px 0 0;padding:14px 18px 10px;margin:16px 0 0;animation:v2rise .5s both}
+  .adminShell .page .sechead h2{font-size:15px;font-weight:600;margin:0}
+  .adminShell .page .sechead .tools input,.adminShell .page .sechead .tools select{background:#f6f6f5;border-color:#ececea}
+  .adminShell .page .sechead + .tablewrap{background:#fff;border:1px solid #ececea !important;border-top:0 !important;border-radius:0 0 22px 22px !important;padding:0 6px 8px;animation:v2rise .5s both}
+  .adminShell .page .sechead + .tablewrap table{background:#fff}
+  .adminShell .page .sechead{margin-bottom:0 !important}
+  .adminShell .page .sechead + .tablewrap{margin-top:-1px !important}
+  .adminShell .page .sechead + .tablewrap th{background:#fff !important;border-bottom:1px solid #f0f0ee}
+  .adminShell .page .sechead + .tablewrap td{border-bottom:1px solid #f6f6f4}
+  .adminShell .page .sechead + .tablewrap tr:last-child td{border-bottom:0}
+  .bar{width:52px;height:6px;background:#efefed;border-radius:3px}
+  .bar i{background:#141414;border-radius:3px;transform-origin:left;animation:v2growx .8s cubic-bezier(.2,.8,.2,1) both}
+  .bar i.low{background:#9a9a96}
+  .bnm{font-weight:500}
+  #pAlt.regv .sechead + .tablewrap{padding:0 6px 8px}
 </style>
 </head>
 <body class="auth">
@@ -4214,7 +4231,7 @@ function renderPeriod(){
   $("pRules").textContent = niceDate(PR.from) + " to " + niceDate(PR.to) + " · Late = login after " + PR.lateAfter +
     " · Weekly off: " + (PR.weeklyOff === "None" ? "none" : PR.weeklyOff) + " (not counted as absent) · Days before a caller's joining date are not counted.";
 
-  $("pBranches").innerHTML = brs.filter(x => x.callers > 0).map(x => "<tr><td>"+esc(x.branch)+'</td><td class="num">'+x.callers+'</td><td class="num">'+x.present+
+  $("pBranches").innerHTML = brs.filter(x => x.callers > 0).map(x => "<tr><td><b class=\"bnm\">"+esc(x.branch)+'</b></td><td class="num">'+x.callers+'</td><td class="num">'+x.present+
     '</td><td class="num">'+x.absent+'</td><td class="num">'+pct(x.attPct)+bar(x.attPct)+'</td><td class="num">'+x.late+'</td><td class="num">'+x.missed+
     '</td><td class="num">'+n0(x.total)+'</td><td class="num">'+n0(x.connect)+(x.connectPct!=null?" ("+x.connectPct+"%)":"")+
     '</td><td class="num">'+n0(x.lead)+'</td><td class="num">'+n0(x.visits)+'</td><td class="num">'+n0(x.booking)+"</td></tr>").join("") ||
@@ -4260,7 +4277,7 @@ function renderPeriod(){
   const list = emps.filter(e => !q || e.name.toLowerCase().includes(q)).sort((a, c) =>
     k === "name" ? a.name.localeCompare(c.name) :
     k === "attPct" ? (a.attPct == null ? 999 : a.attPct) - (c.attPct == null ? 999 : c.attPct) : c[k] - a[k]);
-  $("pEmps").innerHTML = list.map(e => '<tr class="click" data-emp="'+esc(e.username)+'"><td>'+esc(e.name)+(e.active!=="yes"?' <span class="pill bad">Inactive</span>':"")+
+  $("pEmps").innerHTML = list.map(e => '<tr class="click" data-emp="'+esc(e.username)+'"><td><span class="nmc"><span class="ini">'+esc(String(e.name||"?").trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase())+'</span>'+esc(e.name)+'</span>'+(e.active!=="yes"?' <span class="pill bad">Inactive</span>':"")+
     "</td><td>"+esc(e.branch)+'</td><td class="num">'+e.present+'</td><td class="num">'+e.absent+'</td><td class="num">'+pct(e.attPct)+bar(e.attPct)+
     '</td><td class="num">'+e.late+'</td><td class="num">'+e.missed+"</td><td>"+(e.avgLogin||"—")+
     '</td><td class="num">'+n0(e.total)+'</td><td class="num">'+n0(e.connect)+(e.connectPct!=null?" ("+e.connectPct+"%)":"")+
