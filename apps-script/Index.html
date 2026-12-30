@@ -933,6 +933,41 @@
   #callerView .status{display:none}
   #callerView .top .who{font-size:12.5px}
   @media (prefers-reduced-motion: reduce){ .chero.idle .chrip{animation:none} }
+
+  /* ---- THEME v2: header row, kpi icons, table card, pills, row menu ---- */
+  @media (min-width:901px){
+    .adminShell .ph{display:grid;grid-template-columns:minmax(320px,1fr) auto;column-gap:16px;align-items:end;margin-bottom:16px}
+    .adminShell .ph .crumb,.adminShell .ph h1,.adminShell .ph p{grid-column:1}
+    .adminShell .ph .phact{grid-column:2;grid-row:1 / span 3;align-self:end}
+    .adminShell .ph h1{font-size:28px !important;margin:2px 0 4px !important}
+    .adminShell .ph p{font-size:13px !important}
+    .phact .toolbar.inhead{background:transparent !important;border:0 !important;padding:0 !important;margin:0 !important;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;box-shadow:none;animation:none !important}
+    .phact .toolbar.inhead > div{min-width:0}
+    .phact .toolbar.inhead label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .phact .toolbar.inhead input,.phact .toolbar.inhead select{height:38px;border-radius:11px;background:#fff;min-width:140px}
+    .phact .toolbar.inhead button{height:38px;padding:0 16px !important;border-radius:11px;white-space:nowrap}
+  }
+  .kic{float:right;width:22px;height:22px;border-radius:7px;border:1px solid #ececea;display:grid;place-items:center;font-style:normal;font-size:11px;color:#5c5c5c}
+  .tblcard{background:#fff;border:1px solid #ececea;border-radius:16px;overflow:hidden;animation:v2rise .5s both .15s}
+  .tblhead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px}
+  .tblhead b{font-size:14px;font-weight:600}.tblhead .link{font-size:12.5px;color:#5c5c5c;font-weight:500}
+  .tblcard .tablewrap{border:0 !important;border-radius:0 !important}
+  .adminShell .pill{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent}
+  .adminShell .pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+  .adminShell .pill.wk{background:#f1f1ef;color:#161616;border-color:#e4e4e1}
+  .adminShell .pill.out{background:#fff;color:#8a8a86;border-color:#e6e6e3}
+  .adminShell .pill.warn{background:#fff;color:#161616;border-color:#cfcfcb}
+  .nm2 b{display:block;font-weight:500;color:#161616}.nm2 small{display:block;font-size:11px;color:#8a8a86}
+  .morew{position:relative;display:inline-block}
+  .morew .more{min-width:30px;padding:3px 8px !important}
+  .moremenu{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid #e6e6e3;border-radius:12px;box-shadow:0 12px 28px -12px rgba(0,0,0,.25);padding:5px;min-width:150px}
+  .morew.open .moremenu{display:block;animation:v2rise .18s both}
+  .moremenu button{display:block;width:100%;text-align:left;background:none !important;color:#161616 !important;border:0;border-radius:8px;padding:8px 10px !important;font-size:12.5px;font-weight:500;margin:0}
+  .moremenu button:hover{background:#f3f3f2 !important}
+  .adminShell td:last-child{overflow:visible}
+
+  .adminShell #a_callers > .toolbar{background:transparent !important;border:0 !important;padding:0 !important;align-items:flex-end}
+  .adminShell #a_callers > .toolbar input,.adminShell #a_callers > .toolbar select{background:#fff}
 </style>
 </head>
 <body class="auth">
@@ -1226,7 +1261,7 @@
       <div class="av" id="navAv" role="button" tabindex="0" title="My profile">A</div>
     </div>
     <div class="page">
-      <div class="ph"><div class="crumb">Workspace / <span id="crumbNow">Today</span></div><h1 id="pgTitle">Today</h1><p id="pgSub"></p></div>
+      <div class="ph"><div class="crumb">Workspace / <span id="crumbNow">Today</span></div><h1 id="pgTitle">Today</h1><p id="pgSub"></p><div class="phact" id="phAct"></div></div>
 
   <!-- Attendance report -->
   <section id="a_report">
@@ -1237,10 +1272,11 @@
     </div>
     <div class="summary" id="rSummary"></div>
     <div class="viz2" id="rViz"></div>
+    <div class="tblcard"><div class="tblhead"><b>Today's callers</b><button type="button" class="link" id="rAll">View all callers →</button></div>
     <div class="tablewrap"><table>
       <thead><tr><th>Caller</th><th>Branch</th><th>SM</th><th>Login</th><th>Logout</th><th>Calls (conn.)</th><th>Bookings</th><th>Status</th></tr></thead>
       <tbody id="rBody"></tbody>
-    </table></div>
+    </table></div></div>
     <p class="hint">Full details of every entry are saved in the "Attendance" tab of your Google Sheet.</p>
   </section>
 
@@ -1354,7 +1390,7 @@
       <button type="button" id="cIssue" class="ghost">🔑 Issue passwords</button>
     </div>
     <div class="tablewrap"><table>
-      <thead><tr><th>Name</th><th>Phone</th><th>Login ID</th><th>Password</th><th>Branch</th><th>Joining date</th><th>Role</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Phone</th><th>Password</th><th>Branch</th><th>Joined</th><th>Role</th><th>Status</th><th></th></tr></thead>
       <tbody id="cBody"></tbody>
     </table></div>
   </section>
@@ -2359,6 +2395,7 @@ document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-atab]").forEach(x => x.classList.toggle("on", x === b));
   ["report","reports","mtd","attendance","callers","lists","requests","transfers","profile"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
   setPageHead(b.dataset.atab);
+  moveToolbar(b.dataset.atab);
   if (b.dataset.atab === "requests") loadRequests();
   if (b.dataset.atab === "report") loadReport();
   if (b.dataset.atab === "profile") fillProfile();
@@ -2367,6 +2404,19 @@ document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
   if (b.dataset.atab === "attendance" && !AR) setARange("month");
   fitSoon();
 });
+
+
+/* ---------- the active page's filters sit on the title row (desktop) ---------- */
+let movedBar = null, movedHome = null;
+function moveToolbar(tab){
+  if (movedBar && movedHome) { movedHome.insertBefore(movedBar, movedHome.firstChild); movedBar.classList.remove("inhead"); movedBar = movedHome = null; }
+  if (!matchMedia("(min-width:901px)").matches) return;
+  if (tab === "callers") return;                       // too many controls for the title row
+  const sec = $("a_" + tab); if (!sec) return;
+  const bar = sec.querySelector(":scope > .toolbar"); if (!bar) return;
+  movedHome = sec; movedBar = bar; bar.classList.add("inhead"); $("phAct").appendChild(bar);
+}
+matchMedia("(min-width:901px)").addEventListener("change", () => { const on = document.querySelector("[data-atab].on"); moveToolbar(on ? on.dataset.atab : "report"); });
 
 const PAGE_HEAD = {
   report:     ["Today", "Who is in, who is late and who has not posted — live from your Google Sheet"],
@@ -2465,6 +2515,7 @@ function renderAdmin(){
   setReqBadge(A.pendingRequests || 0);
   renderSidebar();
   setPageHead((document.querySelector('[data-atab].on') || {}).dataset ? document.querySelector('[data-atab].on').dataset.atab : 'report');
+  moveToolbar((document.querySelector('[data-atab].on') || {}).dataset ? document.querySelector('[data-atab].on').dataset.atab : 'report');
 }
 
 /* ---- attendance report ---- */
@@ -2478,11 +2529,11 @@ async function loadReport(){
   busy(false);
 }
 function statusOf(r){
-  if (!r.login) return R.isOff ? ["Weekly off",""] : R.isToday ? ["Not logged in","warn"] : ["Absent","bad"];
+  if (!r.login) return R.isOff ? ["Weekly off",""] : R.isToday ? ["Not in","out"] : ["Absent","bad"];
   if (!r.logout){
     const [h,m] = R.reminderAt.split(":").map(Number);
     if (!R.isToday || r.missed) return ["Logout missed","bad"];
-    return R.serverMinutes >= h*60+m ? ["Logout pending","bad"] : ["Working","done"];
+    return R.serverMinutes >= h*60+m ? ["Logout pending","bad"] : ["Working","wk"];
   }
   return ["Done","done"];
 }
@@ -2502,13 +2553,13 @@ function renderReport(){
   const loggedOut = rows.filter(r => r.logout).length, pending = cnt("Logout pending") + cnt("Logout missed");
   const P = R.prev && !$("rBranch").value ? R.prev : null;
   const kp = [
-    ["Logged in", logged, t => upto(ins, t), P && P.login],
-    ["Logged out", loggedOut, t => upto(outs, t), P && P.logout],
-    ["Logout pending", pending, t => Math.max(0, upto(ins, t) - upto(outs, t)), P && P.pending],
-    [R.isOff ? "Weekly off" : "Not logged in", rows.length - logged, t => rows.length - upto(ins, t), P && P.notIn]
+    ["Logged in", logged, t => upto(ins, t), P && P.login, "✓"],
+    ["Logged out", loggedOut, t => upto(outs, t), P && P.logout, "↗"],
+    ["Logout pending", pending, t => Math.max(0, upto(ins, t) - upto(outs, t)), P && P.pending, "◷"],
+    [R.isOff ? "Weekly off" : "Not logged in", rows.length - logged, t => rows.length - upto(ins, t), P && P.notIn, "×"]
   ];
   const dlt = (now, before) => { if (before == null || before === false) return 'of ' + rows.length + ' callers'; const d = now - before; return '<b>' + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + '</b> vs yesterday'; };
-  $("rSummary").innerHTML = kp.map(k => '<div class="stat kpi"><span>'+k[0]+'</span><div class="kr"><b>'+k[1]+'</b><div class="spk" aria-hidden="true">'+spark(k[2])+'</div></div><small>'+dlt(k[1], k[3])+'</small></div>').join("");
+  $("rSummary").innerHTML = kp.map(k => '<div class="stat kpi"><span>'+k[0]+'<i class="kic" aria-hidden="true">'+k[4]+'</i></span><div class="kr"><b>'+k[1]+'</b><div class="spk" aria-hidden="true">'+spark(k[2])+'</div></div><small>'+dlt(k[1], k[3])+'</small></div>').join("");
   // logins through the day + status donut
   const per = slots.map((t, i) => ins.filter(x => x > (i ? slots[i-1] : 0) && x <= t).length);
   const pk = per.indexOf(Math.max(...per)), mxp = Math.max(1, ...per);
@@ -2536,6 +2587,7 @@ function renderReport(){
     $("pgSub").innerHTML = '<span class="livedot"></span>' + (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (nm ? ", " + esc(nm) : "") + " · " + (R.isToday ? "Live" : "Past day");
   }
 }
+$("rAll").onclick = () => document.querySelector('[data-atab="callers"]').click();
 $("rRemind").onclick = () => {
   if (!R) return;
   const pend = reportRows().filter(r => r.login && !r.logout);
@@ -2920,23 +2972,29 @@ function renderCallers(){
   const rank = u => u.role === "admin" ? 0 : u.role === "branch" ? 1 : 2;
   list.sort((x, y) => rank(x) - rank(y));
   $("cBody").innerHTML = list.length ? list.map(u =>
-    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td><span class=\"nmc\"><span class=\"ini\">"+esc(String(u.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())+"</span>"+esc(u.name)+"</span></td><td>"+esc(u.phone||"—")+"</td><td>"+esc(u.username)+
+    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td><span class=\"nmc\"><span class=\"ini\">"+esc(String(u.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())+"</span><span class=\"nm2\"><b>"+esc(u.name)+"</b><small>"+esc(u.username)+"</small></span></span></td><td>"+esc(u.phone||"—")+
     "</td><td>"+(u.password ? '<span class="pw">'+esc(u.password)+"</span>" : '<span class="muted">not set</span>')+
     "</td><td>"+esc(branchText(u))+"</td><td>"+esc(niceDate(u.joining)||"—")+
     "</td><td>"+roleTag(u.role)+'</td><td><span class="pill '+(u.active==="yes"?"done":"bad")+'">'+
     (u.active==="yes"?"Active":"Inactive")+'</span></td><td><div class="acts">'+
     '<button class="small ghost" data-edit="'+esc(u.username)+'">Edit</button>'+
-    (A.isOwner ? '<button class="small ghost" data-pw="'+esc(u.username)+'">Password</button>' : "")+
-    (u.role==="caller" && A.isOwner ? '<button class="small" data-move="'+esc(u.username)+'">Change branch</button>' : "")+
+    (A.isOwner ? '<span class="morew"><button type="button" class="small ghost more" aria-label="More actions for '+esc(u.name)+'" aria-haspopup="true" aria-expanded="false">⋯</button><span class="moremenu" role="menu">'+
+      '<button type="button" role="menuitem" data-pw="'+esc(u.username)+'">Set password</button>'+
+      (u.role==="caller" ? '<button type="button" role="menuitem" data-move="'+esc(u.username)+'">Change branch</button>' : "")+
+      '</span></span>' : "")+
     "</div></td></tr>"
   ).join("") : '<tr><td colspan="9" style="color:var(--muted)">No callers found.</td></tr>';
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openUser(b.dataset.edit));
   document.querySelectorAll("[data-move]").forEach(b => b.onclick = () => openTransfer(b.dataset.move));
-  document.querySelectorAll("[data-pw]").forEach(b => b.onclick = () => openPw(b.dataset.pw));
+  document.querySelectorAll("[data-pw]").forEach(b => b.onclick = () => { closeMenus(); openPw(b.dataset.pw); });
+  document.querySelectorAll("#cBody .more").forEach(b => b.onclick = e => { e.stopPropagation(); const w = b.parentNode, open = !w.classList.contains("open"); closeMenus(); w.classList.toggle("open", open); b.setAttribute("aria-expanded", open); });
   CLIST = list;
   fitSoon();
 }
 let CLIST = [];
+function closeMenus(){ document.querySelectorAll(".morew.open").forEach(w => { w.classList.remove("open"); w.querySelector(".more").setAttribute("aria-expanded","false"); }); }
+document.addEventListener("click", closeMenus);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
 function roleTag(r){
   if (r === "admin") return '<span class="tag admin">Admin</span>';
   if (r === "branch") return '<span class="tag mgr">Branch manager</span>';
