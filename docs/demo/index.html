@@ -2842,6 +2842,12 @@ const API = {
     body.adminShell .main{transition:padding .42s cubic-bezier(.22,.9,.24,1)}
   }
   @media (prefers-reduced-motion: reduce){ body.adminShell .side,body.adminShell .side *{transition:none !important} }
+
+  /* ---- dropdown always above the page header and buttons ---- */
+  section[id^="a_"]:has(.fsw.open){position:relative;z-index:130 !important}
+  .cfilter:has(.fsw.open),.toolbar:has(.fsw.open),.phact:has(.fsw.open),.ph:has(.fsw.open),.cbr:has(.fsw.open){position:relative;z-index:120 !important}
+  .fsw.open{z-index:121 !important}
+  .fsw .fsmenu{z-index:122 !important}
 </style>
 </head>
 <body class="auth">
@@ -5637,7 +5643,9 @@ function fancySelect(sel){
   const paint = () => { btn.disabled = sel.disabled; const o = sel.options[sel.selectedIndex]; btn.innerHTML = '<span>' + esc(o ? o.text : "") + '</span><i aria-hidden="true">▾</i>';
     menu.innerHTML = [...sel.options].map((o, i) => '<button type="button" role="option" aria-selected="' + (i === sel.selectedIndex) + '" data-i="' + i + '" class="' + (i === sel.selectedIndex ? "on" : "") + '">' + esc(o.text) + (i === sel.selectedIndex ? '<b aria-hidden="true">✓</b>' : "") + '</button>').join(""); };
   const close = () => { w.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
-  btn.onclick = e => { e.stopPropagation(); const open = !w.classList.contains("open"); document.querySelectorAll(".fsw.open").forEach(x => x.classList.remove("open")); if (open){ paint(); const r = btn.getBoundingClientRect(); w.classList.toggle("up", r.bottom > window.innerHeight - 280 && r.top > 300); w.classList.add("open"); btn.setAttribute("aria-expanded", "true"); const on = menu.querySelector(".on"); if (on) on.focus(); } };
+  btn.onclick = e => { e.stopPropagation(); const open = !w.classList.contains("open"); document.querySelectorAll(".fsw.open").forEach(x => x.classList.remove("open")); if (open){ paint(); const r = btn.getBoundingClientRect(), below = window.innerHeight - r.bottom - 12, above = r.top - 12, want = Math.min(320, menu.children.length * 40 + 14);
+    const up = below < Math.min(want, 220) && above > below; w.classList.toggle("up", up);
+    menu.style.maxHeight = Math.max(140, Math.min(320, (up ? above : below) - 8)) + "px"; w.classList.add("open"); btn.setAttribute("aria-expanded", "true"); const on = menu.querySelector(".on"); if (on) on.focus(); } };
   menu.onclick = e => { const b = e.target.closest("[data-i]"); if (!b) return; e.stopPropagation(); sel.selectedIndex = Number(b.dataset.i); paint(); close(); btn.focus(); sel.dispatchEvent(new Event("change", { bubbles: true })); };
   menu.onkeydown = e => { const items = [...menu.querySelectorAll("[data-i]")], i = items.indexOf(document.activeElement);
     if (e.key === "ArrowDown"){ e.preventDefault(); (items[i + 1] || items[0]).focus(); } else if (e.key === "ArrowUp"){ e.preventDefault(); (items[i - 1] || items[items.length - 1]).focus(); } else if (e.key === "Escape"){ close(); btn.focus(); } };
