@@ -1382,6 +1382,87 @@
     .ccb{grid-template-columns:minmax(0,96px) 1fr 18px}
     .ccjoin{height:54px}
   }
+
+  /* ---- Billing tab ---- */
+  .bzgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .bzcard{background:#fff;border:1px solid #ececea;border-radius:18px;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative}
+  .bzl{font-size:12px;color:#6b6b6b}
+  .bzbig{font-size:24px;font-weight:600;color:#161616;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bzcard p{margin:0;font-size:11.5px;color:#6b6b6b}
+  .bzkey{background:#141414;border-color:#141414}.bzkey .bzl,.bzkey p{color:#a8a8a8}.bzkey .bzbig{color:#fff}
+  .bztag{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff}
+  .bzbar{height:6px;background:#efefed;border-radius:99px;overflow:hidden;margin:2px 0}
+  .bzbar i{display:block;height:100%;background:#141414;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .bzrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .bzh b{font-size:13px;font-weight:600;color:#161616}
+  .bzpm{display:flex;align-items:center;gap:12px;padding:6px 0}
+  .bzpmi{width:38px;height:38px;border-radius:12px;background:#f4f4f2;display:grid;place-items:center;font-weight:600;color:#161616;flex:0 0 auto}
+  .bzpm b{display:block;font-size:13px;color:#161616}.bzpm small{font-size:11.5px;color:#6b6b6b}
+  .bzdl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:2px 0 4px;font-size:12.5px}
+  .bzdl dt{color:#6b6b6b}.bzdl dd{margin:0;color:#161616;font-weight:500}
+  .bzcard > button.small{align-self:flex-start;margin-top:auto}
+  .btbl td,.btbl th{padding:8px 12px !important;font-size:12.5px}
+  .adminShell #a_billing > .toolbar.bacts{background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;justify-content:flex-end}
+  .phact .toolbar.bacts button.ghost{background:#fff !important;border:1px solid #e6e6e3 !important;color:#161616 !important}
+  #a_billing .btbl > .sechead{border:0 !important;box-shadow:none !important;background:transparent !important;margin:0 !important;padding:14px 16px 6px !important;border-radius:0 !important}
+  .bznote{margin:8px 2px 0;font-size:11px;color:#8a8a86}
+  @media (max-width:900px){
+    .bzgrid{grid-template-columns:1fr 1fr;gap:8px}
+    .bzrow{grid-template-columns:1fr;gap:8px}
+    .bzcard{padding:12px 14px;border-radius:16px}.bzbig{font-size:20px}
+    .bacts{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;margin-bottom:10px !important}
+    .bacts button{width:100% !important;height:36px !important;margin:0 !important}
+    .btbl th:nth-child(2),.btbl td:nth-child(2){display:none}
+    .btbl td,.btbl th{padding:7px 8px !important}
+    .btbl table{min-width:0 !important;width:100% !important}
+  }
+  @media (max-width:400px){
+    body .btbl td,body .btbl th{padding:7px 5px !important;font-size:12px}
+    body .btbl td button.small{padding:0 8px !important;height:28px !important}
+  }
+
+  /* ---- MTD branch tabs v2: card strip ---- */
+  .mtabs2{position:relative;margin:4px 0 14px}
+  .mtabs2 .mtabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x proximity;padding:2px;margin:0;background:none;border:0;border-radius:0;width:100%;max-width:100%;scrollbar-width:none}
+  .mtabs2 .mtabs::-webkit-scrollbar{display:none}
+  .mtabs2 .mtabs button{flex:0 0 172px !important;height:auto !important;display:flex !important;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px 11px !important;border:1px solid #e6e6e3 !important;border-radius:14px !important;background:#fff !important;color:#161616 !important;text-align:left;scroll-snap-align:start;transition:transform .18s ease,border-color .2s,background .25s,box-shadow .25s}
+  .mtabs2 .mtabs button:hover{border-color:#c9c9c5 !important;transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.06) !important;background:#fff !important}
+  .mtabs2 .mtabs button.on{background:#141414 !important;border-color:#141414 !important;color:#fff !important;box-shadow:0 6px 18px rgba(0,0,0,.16) !important}
+  .mtn{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mts{font-size:11px;color:#6b6b6b;white-space:nowrap}.mts b{color:#161616;font-weight:600}
+  .mtabs2 .mtabs button.on .mts{color:#a8a8a8}.mtabs2 .mtabs button.on .mts b{color:#fff}
+  .mtb{display:block;width:100%;height:4px;border-radius:99px;background:#efefed;overflow:hidden;margin-top:2px}
+  .mtb em{display:block;height:100%;border-radius:99px;background:#141414;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .mtabs2 .mtabs button.on .mtb{background:rgba(255,255,255,.16)}.mtabs2 .mtabs button.on .mtb em{background:#fff}
+  .mtarr{position:absolute;top:50%;z-index:2;width:30px !important;height:30px !important;min-width:30px;padding:0 !important;margin:0 !important;border-radius:50% !important;border:1px solid #e1e1de !important;background:#fff !important;color:#161616 !important;font-size:18px !important;line-height:1;display:none !important;align-items:center;justify-content:center;transform:translateY(-50%);box-shadow:0 2px 10px rgba(0,0,0,.08) !important;transition:opacity .2s}
+  .mtarr.l{left:-10px}.mtarr.r{right:-10px}
+  .mtabs2.scroll .mtarr{display:inline-flex !important}
+  .mtabs2.atstart .mtarr.l,.mtabs2.atend .mtarr.r{opacity:0;pointer-events:none}
+  .mtabs2.scroll::after{content:"";position:absolute;top:0;bottom:0;right:0;width:40px;pointer-events:none;background:linear-gradient(90deg,rgba(236,236,234,0),#ececea);border-radius:0 14px 14px 0;transition:opacity .2s}
+  .mtabs2.scroll.atend::after{opacity:0}
+  @media (max-width:900px){
+    .mtabs2 .mtabs button{flex-basis:168px !important;padding:9px 11px !important}
+    .mtabs2 .mts{font-size:10.5px}
+    .mtabs2 .mtarr,.mtabs2.scroll .mtarr{display:none !important}
+  }
+
+  /* ---- navanim: smooth hide / show menu ---- */
+  @media (min-width:901px){
+    body.adminShell .side{transition:width .42s cubic-bezier(.22,.9,.24,1),flex-basis .42s cubic-bezier(.22,.9,.24,1),padding .42s cubic-bezier(.22,.9,.24,1) !important}
+    body.adminShell .side .nl{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:middle;max-width:190px;opacity:1;transform:none;transition:max-width .42s cubic-bezier(.22,.9,.24,1),opacity .22s ease .14s,transform .32s ease .1s}
+    body.adminShell.navmini .side .nl{max-width:0;opacity:0;transform:translateX(-8px);transition:max-width .36s cubic-bezier(.22,.9,.24,1),opacity .12s ease,transform .2s ease}
+    body.adminShell.navmini .side .nav button{font-size:13.5px !important;gap:0 !important}
+    body.adminShell.navmini .side .brand{font-size:17px !important;gap:0 !important}
+    body.adminShell .side .nav button,body.adminShell .side .brand{transition:gap .42s cubic-bezier(.22,.9,.24,1),padding .42s cubic-bezier(.22,.9,.24,1),background .2s,color .2s,transform .18s !important}
+    body.adminShell .side .grp,body.adminShell .side .plan{transition:opacity .22s ease .16s,display .22s allow-discrete,max-height .42s cubic-bezier(.22,.9,.24,1);opacity:1}
+    @starting-style{ body.adminShell .side .grp,body.adminShell .side .plan{opacity:0} }
+    body.adminShell.navmini .side .grp,body.adminShell.navmini .side .plan{opacity:0}
+    body.adminShell .navtog svg{transition:transform .42s cubic-bezier(.22,.9,.24,1)}
+    body.adminShell.navmini .navtog svg{transform:scaleX(-1)}
+    body.adminShell.navmini .side .nav button .pro{position:absolute;top:1px;right:1px;font-size:9px !important;line-height:14px;padding:0 4px;min-width:14px;margin:0;border-radius:7px;background:#141414 !important;color:#fff !important}
+    body.adminShell .main{transition:padding .42s cubic-bezier(.22,.9,.24,1)}
+  }
+  @media (prefers-reduced-motion: reduce){ body.adminShell .side,body.adminShell .side *{transition:none !important} }
 </style>
 </head>
 <body class="auth">
@@ -1646,6 +1727,7 @@
     <nav class="nav">
       <button type="button" data-atab="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2L5.4 5.4"/></svg>Settings</button>
       <button type="button" data-atab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg>My profile</button>
+      <button type="button" data-atab="billing" id="navBilling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.8" y="5.5" width="18.4" height="13" rx="2.6"/><path d="M2.8 10h18.4M6.5 15h3"/></svg>Billing</button>
     </nav>
 
     <div class="plan" id="navPlan">
@@ -1703,7 +1785,9 @@
     </div>
     <div id="mOut" class="hidden">
       <div class="mtdhead"><h2 id="mTitle"></h2><p id="mPeriod"></p></div>
-      <div class="mtabs" id="mTabs" role="tablist" aria-label="MTD report view"></div>
+      <div class="mtabs2"><button type="button" class="mtarr l" id="mtL" aria-label="Scroll branches left">‹</button>
+        <div class="mtabs" id="mTabs" role="tablist" aria-label="MTD report view"></div>
+        <button type="button" class="mtarr r" id="mtR" aria-label="Scroll branches right">›</button></div>
       <div id="mOne" class="hidden">
         <div class="mkpis" id="mKpis"></div>
         <div id="mOneTable"></div>
@@ -1863,6 +1947,30 @@
   </section>
 
   <!-- My profile -->
+  <section id="a_billing" class="hidden">
+    <div class="toolbar bacts">
+      <button type="button" class="ghost" data-bprev="Invoices download">Download invoices</button>
+      <button type="button" data-bprev="Pay now">Pay now</button>
+    </div>
+    <div class="bzgrid">
+      <div class="bzcard bzkey"><span class="bzl">Current plan</span><b class="bzbig">Team plan</b><p><span id="bRate"></span> a month · fixed price</p><span class="bztag">Active</span></div>
+      <div class="bzcard"><span class="bzl">Active callers</span><b class="bzbig" id="bUsers">0</b><p id="bLimit"></p></div>
+      <div class="bzcard"><span class="bzl">This month's bill</span><b class="bzbig" id="bAmt">₹0</b><p id="bCalc"></p></div>
+      <div class="bzcard"><span class="bzl">Next payment due</span><b class="bzbig" id="bDue"></b><p id="bDueIn"></p></div>
+    </div>
+    <div class="bzrow">
+      <div class="bzcard bzpay"><div class="bzh"><b>Payment method</b></div>
+        <div class="bzpm"><span class="bzpmi">₹</span><div><b>UPI / card</b><small>No payment method added yet</small></div></div>
+        <button type="button" class="ghost small" data-bprev="Add payment method">Add payment method</button></div>
+      <div class="bzcard bzdet"><div class="bzh"><b>Billing details</b></div>
+        <dl class="bzdl"><dt>Billed to</dt><dd id="bTo">Admin</dd><dt>GSTIN</dt><dd>Not added</dd><dt>Invoices sent to</dt><dd>Not added</dd></dl>
+        <button type="button" class="ghost small" data-bprev="Edit billing details">Edit details</button></div>
+    </div>
+    <div class="tblcard btbl"><div class="sechead"><b>Invoices</b><small>Your last 6 months</small></div><div class="tablewrap"><table>
+      <thead><tr><th>Month</th><th>Invoice no.</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead>
+      <tbody id="bBody"></tbody></table></div></div>
+    <p class="bznote">Preview. Nothing here charges money yet.</p>
+  </section>
   <section id="a_profile" class="hidden">
     <div class="pfwrap">
       <div class="pfhead"><div class="pfav" id="pfAv">A</div>
@@ -2817,12 +2925,13 @@ async function loadAdmin(){
 }
 document.querySelectorAll("[data-atab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-atab]").forEach(x => x.classList.toggle("on", x === b));
-  ["report","reports","mtd","attendance","callers","lists","requests","transfers","profile"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
+  ["report","reports","mtd","attendance","callers","lists","requests","transfers","profile","billing"].forEach(n => $("a_" + n).classList.toggle("hidden", n !== b.dataset.atab));
   setPageHead(b.dataset.atab);
   moveToolbar(b.dataset.atab);
   if (b.dataset.atab === "requests") loadRequests();
   if (b.dataset.atab === "report") loadReport();
   if (b.dataset.atab === "profile") fillProfile();
+  if (b.dataset.atab === "billing") renderBilling();
   if (b.dataset.atab === "reports" && !PR) setRange("month");
   if (b.dataset.atab === "mtd" && !MT) loadMtd();
   if (b.dataset.atab === "attendance" && !AR) setARange("month");
@@ -2851,7 +2960,32 @@ const PAGE_HEAD = {
   lists:      ["Settings", "Branches, sales managers, locations, CP firms and the daily timings"],
   requests:   ["Requests", "Missed-logout requests waiting for your approval"],
   transfers:  ["Branch history", "Every branch change, who made it and when"],
+  billing:    ["Billing", "Your plan, this month's bill and past invoices"],
 };
+const BILL_PRICE = 6000;
+function renderBilling(){
+  const inr = n => "₹" + Number(n).toLocaleString("en-IN");
+  const users = (A && A.users ? A.users : []).filter(u => u.role === "caller" && u.active === "yes").length;
+  const now = new Date(), due = new Date(now.getFullYear(), now.getMonth() + 1, 5);
+  const days = Math.round((due - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  $("bRate").textContent = inr(BILL_PRICE);
+  $("bUsers").textContent = users;
+  $("bLimit").textContent = "All included in your plan";
+  $("bAmt").textContent = inr(BILL_PRICE);
+  $("bCalc").textContent = "Same every month";
+  $("bDue").textContent = due.getDate() + " " + MONTHS[due.getMonth()].slice(0, 3) + " " + due.getFullYear();
+  $("bDueIn").textContent = "In " + days + " day" + (days === 1 ? "" : "s");
+  $("bTo").textContent = (A && A.me && A.me.name) || "Admin";
+  const rows = [];
+  for (let i = 0; i < 6; i++){
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const cur = i === 0;
+    rows.push("<tr><td>" + MONTHS[d.getMonth()] + " " + d.getFullYear() + "</td><td>TA-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + "</td><td class='num'>" + inr(BILL_PRICE) +
+      "</td><td><span class='pill " + (cur ? "out" : "done") + "'>" + (cur ? "Due" : "Paid") + "</span></td><td class='num'><button type='button' class='small ghost' data-bprev='Invoice download'>Download</button></td></tr>");
+  }
+  $("bBody").innerHTML = rows.join("");
+}
+document.addEventListener("click", e => { const x = e.target.closest("[data-bprev]"); if (x) toast(x.dataset.bprev + " — coming soon (preview)"); });
 function setPageHead(tab){
   const h = PAGE_HEAD[tab] || PAGE_HEAD.report;
   $("pgTitle").textContent = h[0];
@@ -2879,7 +3013,7 @@ function renderSidebar(){
   $("navCallers").textContent = callers || "";
   // a branch manager has no Settings and no branch history
   const owner = A.isOwner !== false;
-  ["lists", "transfers"].forEach(t => {
+  ["lists", "transfers", "billing"].forEach(t => {
     const b = document.querySelector('[data-atab="' + t + '"]');
     if (b) b.classList.toggle("hidden", !owner);
   });
@@ -4205,6 +4339,10 @@ document.querySelectorAll(".side .nav button[data-atab]").forEach(b => b.addEven
   if (matchMedia("(max-width:900px)").matches) setTimeout(() => drawer(false), 150);
 }));
 
+/* navanim: wrap the menu words so they can fade and slide while the menu folds */
+document.querySelectorAll(".side .nav button, .side .brand").forEach(b => {
+  [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()){ const sp = document.createElement("span"); sp.className = "nl"; sp.textContent = n.textContent.trim(); b.replaceChild(sp, n); } });
+});
 /* ---------- folding menu: remembered per browser ---------- */
 function setNavMini(on){
   document.body.classList.toggle("navmini", on);
@@ -4275,9 +4413,14 @@ function mtdBranchTable(b){
 function mtdTabs(){
   const D = MT; if (!D) return;
   if (MTAB !== "all" && !D.branches.some(b => b.branch === MTAB)) MTAB = "all";
-  const tab = (key, label, n) => '<button type="button" role="tab" data-mt="' + esc(key) + '" aria-selected="' + (MTAB === key) + '" class="' + (MTAB === key ? "on" : "") + '">' + esc(label) + '<i>' + n + '</i></button>';
+  const tab = (key, label, rows) => { const t = mtdTotals(rows), pc = Math.max(0, Math.min(100, Number(t.pct) || 0));
+    return '<button type="button" role="tab" data-mt="' + esc(key) + '" aria-selected="' + (MTAB === key) + '" class="' + (MTAB === key ? "on" : "") + '" title="' + esc(label) + '">' +
+      '<span class="mtn">' + esc(label) + '</span><span class="mts"><b>' + actN(rows) + '</b> callers · ' + pctTxt(t.pct) + ' connect</span><span class="mtb"><em style="width:' + pc + '%"></em></span></button>'; };
   let all = []; D.branches.forEach(b => all = all.concat(b.rows));
-  $("mTabs").innerHTML = tab("all", "All branches", actN(all)) + D.branches.map(b => tab(b.branch, b.branch, actN(b.rows))).join("");
+  const keep = $("mTabs").scrollLeft;
+  $("mTabs").innerHTML = tab("all", "All branches", all) + D.branches.map(b => tab(b.branch, b.branch, b.rows)).join("");
+  $("mTabs").style.scrollBehavior = "auto"; $("mTabs").scrollLeft = keep; $("mTabs").style.scrollBehavior = "";
+  mtArrows();
   const b = D.branches.find(x => x.branch === MTAB);
   $("mAll").classList.toggle("hidden", !!b); $("mOne").classList.toggle("hidden", !b);
   if (!b) return;
@@ -4287,6 +4430,18 @@ function mtdTabs(){
     k("Leads", f(t.leads)) + k("SVCT", f(t.svct)) + k("FTD VC", f(t.ftdvc)) + k("Visits done", f(t.visits)) + k("Bookings", f(t.bookings));
   $("mOneTable").innerHTML = mtdBranchTable(b);
 }
+function mtArrows(){
+  const t = $("mTabs"), w = t.parentElement;
+  const can = t.scrollWidth > t.clientWidth + 2;
+  w.classList.toggle("scroll", can);
+  w.classList.toggle("atstart", t.scrollLeft < 4);
+  w.classList.toggle("atend", t.scrollLeft + t.clientWidth > t.scrollWidth - 4);
+}
+$("mTabs").addEventListener("scroll", mtArrows, { passive: true });
+if (window.ResizeObserver) new ResizeObserver(() => { if (MT) mtArrows(); }).observe($("mTabs"));
+else window.addEventListener("resize", () => { if (MT) mtArrows(); });
+$("mtL").onclick = () => $("mTabs").scrollBy({ left: -360, behavior: "smooth" });
+$("mtR").onclick = () => $("mTabs").scrollBy({ left: 360, behavior: "smooth" });
 $("mTabs").addEventListener("click", e => {
   const x = e.target.closest("[data-mt]"); if (!x) return;
   MTAB = x.dataset.mt; mtdTabs();
