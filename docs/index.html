@@ -3099,9 +3099,9 @@ const PAGE_HEAD = {
   billing:    ["Billing", "Your plan, this month's bill and past invoices"],
 };
 const PLANS = [
-  { k: "basic", n: "Basic", d: "For teams that only need attendance", p: [2500, 4000, 6000], f: ["Login and logout posting", "Today page", "Callers and Requests", "Branch history"] },
-  { k: "pro", n: "Pro", d: "Attendance plus all the reports", p: [4500, 6000, 8000], tag: "Most popular", f: ["Everything in Basic", "Reports tab", "MTD report with branch tabs", "Attendance register and Excel"] },
-  { k: "premium", n: "Premium", d: "Everything, with automation", p: [6500, 8500, 10000], f: ["Everything in Pro", "TA Assistant", "WhatsApp auto-post (coming soon)", "Priority support"] }
+  { k: "basic", n: "Basic", d: "For teams that only need attendance", p: [3000, 5000, 6000], f: ["Login and logout posting", "Today page", "Callers and Requests", "Branch history"] },
+  { k: "pro", n: "Pro", d: "Attendance plus all the reports", p: [5000, 7500, 8000], tag: "Most popular", f: ["Everything in Basic", "Reports tab", "MTD report with branch tabs", "Attendance register and Excel"] },
+  { k: "premium", n: "Premium", d: "Everything, with automation", p: [7000, 10000, 10000], f: ["Everything in Pro", "TA Assistant", "WhatsApp auto-post (coming soon)", "Priority support"] }
 ];
 let BILL_PLAN = (() => { const v = store.get("att_plan"); return PLANS.some(x => x.k === v) ? v : "pro"; })();
 let BILL_CYC = store.get("att_cyc") === "y" ? "y" : "m";
