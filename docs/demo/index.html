@@ -2933,6 +2933,29 @@ const API = {
   .tafoot{font-size:10px;margin:0 0 8px;text-align:left;padding:0 12px}
   @media (max-width:900px){ .tapanel{top:auto;left:0;right:0;bottom:0;width:auto;height:min(82vh,640px);border-radius:16px 16px 0 0} }
   @media (prefers-reduced-motion: reduce){ .tapanel,.tafab,.tam{transition:none !important;animation:none !important} }
+
+  /* ---- 3 plans ---- */
+  .bzplans{margin-bottom:10px;gap:12px}
+  .bzfh{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .bzfh b{display:block;font-size:13.5px;color:#141414}.bzfh small{font-size:12px;color:#6b6b6b}
+  .bzcyc{display:inline-flex;padding:3px;background:#f2f2f0;border-radius:99px;gap:2px}
+  .bzcyc button{height:30px !important;padding:0 14px !important;border:0 !important;border-radius:99px !important;background:transparent !important;color:#5c5c5c !important;font-size:12.5px !important;font-weight:500 !important;width:auto !important;margin:0 !important;box-shadow:none !important;transition:background .2s,color .2s}
+  .bzcyc button.on{background:#fff !important;color:#141414 !important;box-shadow:0 1px 4px rgba(0,0,0,.1) !important}
+  .bzcyc em{font-style:normal;font-size:10.5px;color:#1e7a3c;margin-left:4px}
+  .bzpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .bzp{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px;border:1.5px solid #e6e6e3;border-radius:16px;background:#fff;transition:border-color .2s,box-shadow .2s,transform .15s}
+  .bzp:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.06)}
+  .bzp.on{border-color:#141414;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  .bzptag{position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#141414;color:#fff}
+  .bzpn{font-size:16px;color:#141414}.bzp > small{font-size:12px;color:#6b6b6b}
+  .bzpp{display:flex;align-items:baseline;gap:5px;margin-top:8px}.bzpp b{font-size:26px;letter-spacing:-.02em;color:#141414}.bzpp span{font-size:12px;color:#6b6b6b}
+  .bzpsave{margin:0;font-size:11.5px;color:#1e7a3c;min-height:16px}
+  .bzp ul{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#3a3a3a}
+  .bzp li{position:relative;padding-left:20px}
+  .bzp li::before{content:"";position:absolute;left:2px;top:4px;width:10px;height:6px;border-left:2px solid #141414;border-bottom:2px solid #141414;transform:rotate(-45deg)}
+  .bzp > button{margin-top:auto !important;height:36px !important;border-radius:10px !important;font-size:12.5px !important;font-weight:600 !important;width:100% !important}
+  .bzp > button.bzpcur{background:#141414 !important;color:#fff !important;border:0 !important;opacity:1 !important;cursor:default}
+  @media (max-width:900px){ .bzpg{grid-template-columns:1fr} .bzpp b{font-size:22px} }
 </style>
 </head>
 <body class="auth">
@@ -3423,11 +3446,14 @@ const API = {
       <button type="button" data-bprev="Pay now">Pay now</button>
     </div>
     <div class="bzgrid">
-      <div class="bzcard bzkey"><span class="bzl">Current plan</span><b class="bzbig">Team plan</b><p><span id="bRate"></span> a month · fixed price</p><span class="bztag">Active</span></div>
+      <div class="bzcard bzkey"><span class="bzl">Current plan</span><b class="bzbig" id="bPlanN">Pro plan</b><p><span id="bRate"></span> <span id="bPer"></span></p><span class="bztag">Active</span></div>
       <div class="bzcard"><span class="bzl">Active callers</span><b class="bzbig" id="bUsers">0</b><p id="bLimit"></p></div>
-      <div class="bzcard"><span class="bzl">This month's bill</span><b class="bzbig" id="bAmt">₹0</b><p id="bCalc"></p></div>
+      <div class="bzcard"><span class="bzl" id="bAmtL">This month's bill</span><b class="bzbig" id="bAmt">₹0</b><p id="bCalc"></p></div>
       <div class="bzcard"><span class="bzl">Next payment due</span><b class="bzbig" id="bDue"></b><p id="bDueIn"></p></div>
     </div>
+    <div class="bzcard bzplans"><div class="bzfh"><div><b>Choose your plan</b><small id="bSlab"></small></div>
+      <div class="bzcyc" role="group" aria-label="Billing cycle"><button type="button" data-cyc="m">Monthly</button><button type="button" data-cyc="y">Yearly <em>2 months free</em></button></div></div>
+      <div class="bzpg" id="bPlans"></div></div>
     <div class="bzrow">
       <div class="bzcard bzpay"><div class="bzh"><b>Payment method</b></div>
         <div class="bzpm"><span class="bzpmi">₹</span><div><b>UPI / card</b><small>No payment method added yet</small></div></div>
@@ -4451,17 +4477,55 @@ const PAGE_HEAD = {
   transfers:  ["Branch history", "Every branch change, who made it and when"],
   billing:    ["Billing", "Your plan, this month's bill and past invoices"],
 };
-const BILL_PRICE = 6000;
+const PLANS = [
+  { k: "basic", n: "Basic", d: "For teams that only need attendance", p: [2500, 4000], f: ["Login and logout posting", "Today page", "Callers and Requests", "Branch history"] },
+  { k: "pro", n: "Pro", d: "Attendance plus all the reports", p: [4500, 6000], tag: "Most popular", f: ["Everything in Basic", "Reports tab", "MTD report with branch tabs", "Attendance register and Excel"] },
+  { k: "premium", n: "Premium", d: "Everything, with automation", p: [6500, 8500], f: ["Everything in Pro", "TA Assistant", "WhatsApp auto-post (coming soon)", "Priority support"] }
+];
+let BILL_PLAN = (() => { const v = store.get("att_plan"); return PLANS.some(x => x.k === v) ? v : "pro"; })();
+let BILL_CYC = store.get("att_cyc") === "y" ? "y" : "m";
+let BILL_PRICE = 6000;
+const billSlab = n => n <= 50 ? 0 : n <= 150 ? 1 : 2;
+function renderPlans(users){
+  const inr = n => "₹" + Number(n).toLocaleString("en-IN"), sl = billSlab(users);
+  $("bSlab").textContent = sl === 2 ? "You have " + users + " active callers — above 150, so we'll make you a custom price." : "Prices for your team size: " + (sl ? "51–150" : "up to 50") + " callers (you have " + users + ").";
+  document.querySelectorAll("[data-cyc]").forEach(b => b.classList.toggle("on", b.dataset.cyc === BILL_CYC));
+  $("bPlans").innerHTML = PLANS.map(pl => { const m = sl === 2 ? null : pl.p[sl], on = pl.k === BILL_PLAN;
+    const price = m == null ? "Custom" : inr(BILL_CYC === "y" ? m * 10 : m);
+    return '<div class="bzp' + (on ? " on" : "") + '">' + (pl.tag ? '<span class="bzptag">' + pl.tag + "</span>" : "") +
+      "<b class='bzpn'>" + pl.n + "</b><small>" + pl.d + "</small>" +
+      '<div class="bzpp"><b>' + price + "</b>" + (m == null ? "" : "<span>/ " + (BILL_CYC === "y" ? "year" : "month") + "</span>") + "</div>" +
+      (m != null && BILL_CYC === "y" ? '<p class="bzpsave">Save ' + inr(m * 2) + " a year</p>" : '<p class="bzpsave">' + (m == null ? "Talk to us for a quote" : "&nbsp;") + "</p>") +
+      "<ul>" + pl.f.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+      '<button type="button" class="' + (on ? "bzpcur" : "ghost") + '" data-plan="' + pl.k + '"' + (on ? " disabled" : "") + ">" + (on ? "Current plan" : m == null ? "Ask for a quote" : "Switch to " + pl.n) + "</button></div>"; }).join("");
+  const pl = PLANS.find(x => x.k === BILL_PLAN), m = sl === 2 ? null : pl.p[sl];
+  BILL_PRICE = m == null ? 0 : (BILL_CYC === "y" ? m * 10 : m);
+  return { pl, m, sl };
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest && e.target.closest("[data-cyc]");
+  if (c){ BILL_CYC = c.dataset.cyc; store.set("att_cyc", BILL_CYC); renderBilling(); return; }
+  const x = e.target.closest && e.target.closest("[data-plan]");
+  if (x && !x.disabled){
+    const pl = PLANS.find(p => p.k === x.dataset.plan);
+    if (x.textContent.indexOf("quote") > -1){ toast("We'll contact you with a custom price"); return; }
+    BILL_PLAN = pl.k; store.set("att_plan", BILL_PLAN); renderBilling(); toast("Plan set to " + pl.n + " (preview — no payment taken)");
+  }
+});
 function renderBilling(){
   const inr = n => "₹" + Number(n).toLocaleString("en-IN");
   const users = (A && A.users ? A.users : []).filter(u => u.role === "caller" && u.active === "yes").length;
   const now = new Date(), due = new Date(now.getFullYear(), now.getMonth() + 1, 5);
   const days = Math.round((due - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-  $("bRate").textContent = inr(BILL_PRICE);
+  const P = renderPlans(users), yr = BILL_CYC === "y";
+  $("bPlanN").textContent = P.pl.n + " plan";
+  $("bRate").textContent = P.m == null ? "Custom price" : inr(BILL_PRICE);
+  $("bPer").textContent = P.m == null ? "" : yr ? "a year · billed yearly" : "a month";
   $("bUsers").textContent = users;
-  $("bLimit").textContent = "All included in your plan";
-  $("bAmt").textContent = inr(BILL_PRICE);
-  $("bCalc").textContent = "Same every month";
+  $("bAmtL").textContent = yr ? "This year's bill" : "This month's bill";
+  $("bLimit").textContent = P.sl === 2 ? "Above 150 callers" : (P.sl ? "In the 51–150 callers band" : "In the up-to-50 callers band");
+  $("bAmt").textContent = P.m == null ? "—" : inr(BILL_PRICE);
+  $("bCalc").textContent = P.m == null ? "We'll send you a quote" : yr ? "Paid once for 12 months" : P.pl.n + " plan, every month";
   $("bDue").textContent = due.getDate() + " " + MONTHS[due.getMonth()].slice(0, 3) + " " + due.getFullYear();
   $("bDueIn").textContent = "In " + days + " day" + (days === 1 ? "" : "s");
   $("bTo").textContent = (A && A.me && A.me.name) || "Admin";
@@ -4469,7 +4533,7 @@ function renderBilling(){
   for (let i = 0; i < 6; i++){
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const cur = i === 0;
-    rows.push("<tr><td>" + MONTHS[d.getMonth()] + " " + d.getFullYear() + "</td><td>TA-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + "</td><td class='num'>" + inr(BILL_PRICE) +
+    rows.push("<tr><td>" + MONTHS[d.getMonth()] + " " + d.getFullYear() + "</td><td>TA-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + "</td><td class='num'>" + (cur ? (BILL_PRICE ? inr(BILL_PRICE) : "—") : inr(6000)) +
       "</td><td><span class='pill " + (cur ? "out" : "done") + "'>" + (cur ? "Due" : "Paid") + "</span></td><td class='num'><button type='button' class='small ghost' data-bprev='Invoice download'>Download</button></td></tr>");
   }
   $("bBody").innerHTML = rows.join("");
