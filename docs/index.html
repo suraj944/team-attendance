@@ -3169,9 +3169,9 @@ const PAGE_HEAD = {
   billing:    ["Billing", "Your plan, this month's bill and past invoices"],
 };
 const PLANS = [
-  { k: "basic", n: "Basic", d: "For teams that only need attendance", p: [2999, 4999, 5999], f: ["Login and logout posting", "Today page", "Callers and Requests", "Branch history"] },
-  { k: "pro", n: "Pro", d: "Attendance plus all the reports", p: [4999, 7499, 7999], tag: "Most popular", f: ["Everything in Basic", "Reports tab", "MTD report with branch tabs", "Attendance register and Excel"] },
-  { k: "premium", n: "Premium", d: "Everything, with automation", p: [6999, 9999, 9999], f: ["Everything in Pro", "TA Assistant", "WhatsApp auto-post (coming soon)", "Priority support"] }
+  { k: "basic", n: "Basic", d: "For teams that only need attendance", p: [1999, 2999, 3499], f: ["Login and logout posting", "Today page", "Callers and Requests", "Branch history"] },
+  { k: "pro", n: "Pro", d: "Attendance plus all the reports", p: [2999, 4499, 4999], tag: "Most popular", f: ["Everything in Basic", "Reports tab", "MTD report with branch tabs", "Attendance register and Excel"] },
+  { k: "premium", n: "Premium", d: "Everything, with automation", p: [3999, 5999, 5999], f: ["Everything in Pro", "TA Assistant", "WhatsApp auto-post (coming soon)", "Priority support"] }
 ];
 let BILL_PLAN = (() => { const v = store.get("att_plan"); return PLANS.some(x => x.k === v) ? v : "pro"; })();
 let BILL_CYC = store.get("att_cyc") === "y" ? "y" : "m";
@@ -3179,7 +3179,7 @@ let BILL_PRICE = 6000;
 const billSlab = n => n <= 50 ? 0 : n <= 150 ? 1 : 2;
 function renderPlans(users){
   const inr = n => "₹" + Number(n).toLocaleString("en-IN"), sl = billSlab(users);
-  $("bSlab").textContent = "Prices for your team size: " + (sl === 2 ? "above 150" : sl ? "51–150" : "up to 50") + " callers (you have " + users + "). Never more than ₹9,999 a month.";
+  $("bSlab").textContent = "Prices for your team size: " + (sl === 2 ? "above 150" : sl ? "51–150" : "up to 50") + " callers (you have " + users + "). Never more than ₹5,999 a month.";
   document.querySelectorAll("[data-cyc]").forEach(b => b.classList.toggle("on", b.dataset.cyc === BILL_CYC));
   $("bPlans").innerHTML = PLANS.map(pl => { const m = pl.p[sl], on = pl.k === BILL_PLAN;
     const price = m == null ? "Custom" : inr(BILL_CYC === "y" ? m * 10 : m);

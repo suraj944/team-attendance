@@ -653,7 +653,7 @@ function api(action, p) {
      RAZORPAY_KEY_ID      rzp_test_... or rzp_live_...
      RAZORPAY_KEY_SECRET  the matching secret (never sent to the browser)
    Prices are worked out here, not taken from the browser, so nobody can change what they pay. */
-const PAY_PLANS = { basic: [2999, 4999, 5999], pro: [4999, 7499, 7999], premium: [6999, 9999, 9999] };
+const PAY_PLANS = { basic: [1999, 2999, 3499], pro: [2999, 4499, 4999], premium: [3999, 5999, 5999] };
 const PAY_NAMES = { basic: 'Basic', pro: 'Pro', premium: 'Premium' };
 const PAY_COLS = ['Paid On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'Order ID', 'Payment ID', 'Paid By'];
 function payKeys_() {
