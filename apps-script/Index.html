@@ -1577,6 +1577,8 @@
   .bzp > button{margin-top:auto !important;height:36px !important;border-radius:10px !important;font-size:12.5px !important;font-weight:600 !important;width:100% !important}
   .bzp > button.bzpcur{background:#141414 !important;color:#fff !important;border:0 !important;opacity:1 !important;cursor:default}
   @media (max-width:900px){ .bzpg{grid-template-columns:1fr} .bzpp b{font-size:22px} }
+
+  #bPayBtn.paidok{background:#e8f3ec !important;color:#1e7a3c !important;border:1px solid #cfe6d7 !important;opacity:1 !important;cursor:default}
 </style>
 </head>
 <body class="auth">
@@ -2064,7 +2066,7 @@
   <section id="a_billing" class="hidden">
     <div class="toolbar bacts">
       <button type="button" class="ghost" data-bprev="Invoices download">Download invoices</button>
-      <button type="button" data-bprev="Pay now">Pay now</button>
+      <button type="button" id="bPayBtn">Pay now</button>
     </div>
     <div class="bzgrid">
       <div class="bzcard bzkey"><span class="bzl">Current plan</span><b class="bzbig" id="bPlanN">Pro plan</b><p><span id="bRate"></span> <span id="bPer"></span></p><span class="bztag">Active</span></div>
@@ -2077,8 +2079,8 @@
       <div class="bzpg" id="bPlans"></div></div>
     <div class="bzrow">
       <div class="bzcard bzpay"><div class="bzh"><b>Payment method</b></div>
-        <div class="bzpm"><span class="bzpmi">₹</span><div><b>UPI / card</b><small>No payment method added yet</small></div></div>
-        <button type="button" class="ghost small" data-bprev="Add payment method">Add payment method</button></div>
+        <div class="bzpm"><span class="bzpmi">₹</span><div><b>UPI, card or netbanking</b><small id="bPmTxt">Paid securely through Razorpay</small></div></div>
+        <button type="button" class="ghost small" id="bPayBtn2">Pay now</button></div>
       <div class="bzcard bzdet"><div class="bzh"><b>Billing details</b></div>
         <dl class="bzdl"><dt>Billed to</dt><dd id="bTo">Admin</dd><dt>GSTIN</dt><dd>Not added</dd><dt>Invoices sent to</dt><dd>Not added</dd></dl>
         <button type="button" class="ghost small" data-bprev="Edit billing details">Edit details</button></div>
@@ -2086,7 +2088,7 @@
     <div class="tblcard btbl"><div class="sechead"><b>Invoices</b><small>Your last 6 months</small></div><div class="tablewrap"><table>
       <thead><tr><th>Month</th><th>Invoice no.</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead>
       <tbody id="bBody"></tbody></table></div></div>
-    <p class="bznote">Preview. Nothing here charges money yet.</p>
+    <p class="bznote" id="bNote">Payments are handled by Razorpay. We never see your card or UPI PIN.</p>
   </section>
   <section id="a_profile" class="hidden">
     <div class="pfwrap">
@@ -3133,12 +3135,54 @@ document.addEventListener("click", e => {
     BILL_PLAN = pl.k; store.set("att_plan", BILL_PLAN); renderBilling(); toast("Plan set to " + pl.n + " (preview — no payment taken)");
   }
 });
+/* ---------- Razorpay checkout ---------- */
+let PAYCFG = null, PAYBUSY = false;
+async function payCfg(force){
+  if (PAYCFG && !force) return PAYCFG;
+  try { PAYCFG = await call("payConfig"); } catch(e){ PAYCFG = { enabled: false, payments: [], err: e.message }; }
+  return PAYCFG;
+}
+function loadRzp(){ return window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://checkout.razorpay.com/v1/checkout.js"; sc.onload = ok; sc.onerror = () => no(new Error("Could not open the payment window. Check your internet and try again.")); document.head.appendChild(sc); }); }
+async function rzpPay(){
+  if (PAYBUSY) return;
+  const cfg = await payCfg();
+  if (!cfg.enabled){ toast("Online payment is not switched on yet. Please contact us to pay."); return; }
+  if (!BILL_PRICE){ toast("Ask us for a quote first"); return; }
+  PAYBUSY = true; $("bPayBtn").textContent = "Opening…";
+  try{
+    await loadRzp();
+    const o = await call("payOrder", { plan: BILL_PLAN, cycle: BILL_CYC });
+    const rz = new Razorpay({
+      key: o.keyId, order_id: o.orderId, amount: o.amount, currency: "INR",
+      name: "Team Attendance", description: o.plan + " plan · " + (o.cycle === "y" ? "12 months" : "1 month"),
+      prefill: { name: o.name || "", contact: o.phone ? "+91" + o.phone : "" },
+      theme: { color: "#141414" },
+      modal: { ondismiss: () => { PAYBUSY = false; renderBilling(); } },
+      handler: async r => {
+        try{
+          const v = await call("payVerify", { orderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature });
+          PAYCFG.payments = v.payments; toast("Payment received — thank you!");
+        }catch(e){ toast(e.message); }
+        PAYBUSY = false; renderBilling();
+      }
+    });
+    rz.on("payment.failed", r => toast("Payment failed: " + ((r.error && r.error.description) || "please try again")));
+    rz.open();
+  }catch(e){ PAYBUSY = false; renderBilling(); if (e.message !== "SESSION_EXPIRED") toast(e.message); }
+}
+$("bPayBtn").onclick = rzpPay; $("bPayBtn2").onclick = rzpPay;
 function renderBilling(){
   const inr = n => "₹" + Number(n).toLocaleString("en-IN");
   const users = (A && A.users ? A.users : []).filter(u => u.role === "caller" && u.active === "yes").length;
   const now = new Date(), due = new Date(now.getFullYear(), now.getMonth() + 1, 5);
   const days = Math.round((due - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
   const P = renderPlans(users), yr = BILL_CYC === "y";
+  const cfg = PAYCFG, pays = (cfg && cfg.payments) || [], thisM = new Date().getFullYear() + "-" + ("0" + (new Date().getMonth() + 1)).slice(-2);
+  const mIdx = m => { const a = String(m || "").split("-"); return (+a[0]) * 12 + (+a[1]) - 1; };
+  const paidNow = pays.find(x => x.month === thisM || (x.cycle === "Yearly" && mIdx(thisM) - mIdx(x.month) >= 0 && mIdx(thisM) - mIdx(x.month) < 12));
+  if (!PAYBUSY){ $("bPayBtn").textContent = paidNow ? "Paid ✓" : "Pay now"; $("bPayBtn").disabled = !!paidNow; $("bPayBtn").classList.toggle("paidok", !!paidNow); }
+  $("bNote").textContent = cfg && cfg.enabled ? (cfg.test ? "Test mode — no real money is taken. " : "") + "Payments are handled by Razorpay. We never see your card or UPI PIN." : "Online payment will be switched on soon.";
+  if (!cfg) payCfg().then(() => { if (!$("a_billing").classList.contains("hidden")) renderBilling(); });
   $("bPlanN").textContent = P.pl.n + " plan";
   $("bRate").textContent = P.m == null ? "Custom price" : inr(BILL_PRICE);
   $("bPer").textContent = P.m == null ? "" : yr ? "a year · billed yearly" : "a month";
@@ -3156,6 +3200,11 @@ function renderBilling(){
     const cur = i === 0;
     rows.push("<tr><td>" + MONTHS[d.getMonth()] + " " + d.getFullYear() + "</td><td>TA-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + "</td><td class='num'>" + (cur ? (BILL_PRICE ? inr(BILL_PRICE) : "—") : inr(6000)) +
       "</td><td><span class='pill " + (cur ? "out" : "done") + "'>" + (cur ? "Due" : "Paid") + "</span></td><td class='num'><button type='button' class='small ghost' data-bprev='Invoice download'>Download</button></td></tr>");
+  }
+  { rows.length = 0;
+    pays.forEach(x => { const d = new Date(x.month + "-01");
+      rows.push("<tr><td>" + (isNaN(d) ? esc(x.month) : MONTHS[d.getMonth()] + " " + d.getFullYear()) + (x.cycle === "Yearly" ? " <small>(year)</small>" : "") + "</td><td>" + esc(x.paymentId) + "</td><td class='num'>" + inr(x.amount) + "</td><td><span class='pill done'>Paid</span></td><td class='num'><small>" + esc(x.plan) + " · " + esc(x.paidOn) + "</small></td></tr>"); });
+    if (!paidNow) rows.unshift("<tr><td>" + MONTHS[now.getMonth()] + " " + now.getFullYear() + "</td><td>—</td><td class='num'>" + (BILL_PRICE ? inr(BILL_PRICE) : "—") + "</td><td><span class='pill out'>Due</span></td><td></td></tr>");
   }
   $("bBody").innerHTML = rows.join("");
 }

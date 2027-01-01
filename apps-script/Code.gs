@@ -646,7 +646,77 @@ function api(action, p) {
   }
 }
 
+
+/* ================= Razorpay payments =================
+   Keys live only in Script properties (Apps Script → Project Settings → Script properties):
+     RAZORPAY_KEY_ID      rzp_test_... or rzp_live_...
+     RAZORPAY_KEY_SECRET  the matching secret (never sent to the browser)
+   Prices are worked out here, not taken from the browser, so nobody can change what they pay. */
+const PAY_PLANS = { basic: [2999, 4999, 5999], pro: [4999, 7499, 7999], premium: [6999, 9999, 9999] };
+const PAY_NAMES = { basic: 'Basic', pro: 'Pro', premium: 'Premium' };
+const PAY_COLS = ['Paid On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'Order ID', 'Payment ID', 'Paid By'];
+function payKeys_() {
+  const pr = PropertiesService.getScriptProperties();
+  return { id: String(pr.getProperty('RAZORPAY_KEY_ID') || '').trim(), secret: String(pr.getProperty('RAZORPAY_KEY_SECRET') || '').trim() };
+}
+function paySheet_() {
+  const ss = ss_(); let s = ss.getSheetByName('Payments');
+  if (!s) { s = ss.insertSheet('Payments'); s.getRange(1, 1, 1, PAY_COLS.length).setValues([PAY_COLS]); s.setFrozenRows(1); }
+  return s;
+}
+function payPrice_(plan, cycle) {
+  const prices = PAY_PLANS[plan]; if (!prices) throw new Error('Please pick a plan.');
+  const n = users_().filter(function (u) { return u.role === 'caller' && u.active === 'yes'; }).length;
+  const band = n <= 50 ? 0 : n <= 150 ? 1 : 2;
+  return { callers: n, amount: prices[band] * (cycle === 'y' ? 10 : 1) };
+}
+function payList_() {
+  const s = paySheet_();
+  return s.getDataRange().getDisplayValues().slice(1).filter(function (r) { return r[7]; }).map(function (r) {
+    return { paidOn: r[0], month: r[1], plan: r[2], cycle: r[3], callers: r[4], amount: r[5], orderId: r[6], paymentId: r[7] };
+  }).reverse().slice(0, 24);
+}
+
 const API = {
+
+  /* ---------- Razorpay ---------- */
+  payConfig: function (p) {
+    auth_(p.token, true);
+    const k = payKeys_();
+    return { enabled: !!(k.id && k.secret), keyId: k.id, test: /^rzp_test_/.test(k.id), payments: payList_() };
+  },
+  payOrder: function (p) {
+    const me = auth_(p.token, true), k = payKeys_();
+    if (!k.id || !k.secret) throw new Error('Online payment is not set up yet.');
+    const plan = String(p.plan || ''), cycle = p.cycle === 'y' ? 'y' : 'm', pr = payPrice_(plan, cycle);
+    const month = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+    const res = UrlFetchApp.fetch('https://api.razorpay.com/v1/orders', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Basic ' + Utilities.base64Encode(k.id + ':' + k.secret) },
+      payload: JSON.stringify({ amount: pr.amount * 100, currency: 'INR', receipt: 'TA-' + month.replace('-', '') + '-' + Date.now().toString(36),
+        notes: { plan: plan, cycle: cycle, callers: String(pr.callers), month: month, by: me.username } })
+    });
+    const o = JSON.parse(res.getContentText() || '{}');
+    if (res.getResponseCode() >= 300 || !o.id) throw new Error('Could not start the payment: ' + ((o.error && o.error.description) || ('code ' + res.getResponseCode())));
+    return { orderId: o.id, amount: o.amount, keyId: k.id, plan: PAY_NAMES[plan], cycle: cycle, name: me.name, phone: me.phone || '' };
+  },
+  payVerify: function (p) {
+    const me = auth_(p.token, true), k = payKeys_();
+    const oid = String(p.orderId || ''), pid = String(p.paymentId || ''), sig = String(p.signature || '');
+    if (!oid || !pid || !sig) throw new Error('Payment details are missing.');
+    const raw = Utilities.computeHmacSha256Signature(oid + '|' + pid, k.secret);
+    const hex = raw.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
+    if (hex !== sig) throw new Error('We could not confirm this payment. If money was taken, contact us with payment ID ' + pid + '.');
+    // fetch the order back from Razorpay so the recorded amount and plan are the real ones
+    const res = UrlFetchApp.fetch('https://api.razorpay.com/v1/orders/' + encodeURIComponent(oid), {
+      muteHttpExceptions: true, headers: { Authorization: 'Basic ' + Utilities.base64Encode(k.id + ':' + k.secret) } });
+    const o = JSON.parse(res.getContentText() || '{}'), n = o.notes || {};
+    const s = paySheet_();
+    const seen = s.getDataRange().getDisplayValues().some(function (r) { return r[7] === pid; });
+    if (!seen) s.appendRow([Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + (n.month || ''), PAY_NAMES[n.plan] || n.plan || '',
+      n.cycle === 'y' ? 'Yearly' : 'Monthly', n.callers || '', (Number(o.amount) || 0) / 100, oid, pid, me.name]);
+    return { payments: payList_() };
+  },
   login: function (p) {
     const u = findUser_(p.username);
     if (!u || !String(u.password || '') || String(u.password) !== String(p.password || '').trim())
