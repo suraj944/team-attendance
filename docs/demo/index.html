@@ -22,6 +22,7 @@
     getRange(r, c, nr, nc){ const self = this; return {
       setValues(vals){ vals.forEach((row, i) => row.forEach((x, j) => { if (x instanceof Date) x = x.toISOString().slice(0,10); const R = r - 1 + i; while (self.d().length <= R) self.d().push([]); self.d()[R][c - 1 + j] = strip(x); })); save(); return this; },
       setFontWeight(){ return this; },
+      insertCheckboxes(){ return this; },
       clearContent(){ for (let i=0;i<nr;i++){ const R=self.d()[r-1+i]; if(R) for(let j=0;j<nc;j++) R[c-1+j]=''; } while(self.d().length&&self.d()[self.d().length-1].every(v=>v==='')) self.d().pop(); save(); return this; },
       setValue(x){ return this.setValues([[x]]); },
       setFormula(x){ return this.setValues([[x]]); },
@@ -724,6 +725,25 @@ function api(action, p) {
    Prices are worked out here, not taken from the browser, so nobody can change what they pay. */
 const PAY_PLANS = { basic: [1999, 2999, 3499], pro: [2999, 4499, 4999], premium: [3999, 5999, 5999] };
 const PAY_NAMES = { basic: 'Basic', pro: 'Pro', premium: 'Premium' };
+const PAY_UPI = 'spanipatra79@okhdfcbank';   // UPI ID shown to clients
+const UPI_COLS = ['Submitted On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'UTR', 'Submitted By', 'Confirmed'];
+function upiSheet_() {
+  const ss = ss_(); let s = ss.getSheetByName('UPI Payments');
+  if (!s) {
+    s = ss.insertSheet('UPI Payments'); s.getRange(1, 1, 1, UPI_COLS.length).setValues([UPI_COLS]); s.setFrozenRows(1);
+    s.getRange(1, 1, 1, UPI_COLS.length).setFontWeight('bold');
+    s.getRange(2, 9, 999, 1).insertCheckboxes();
+    s.getRange(1, 11).setValue('Tick "Confirmed" after you see the money in your bank. Only confirmed rows count as paid.');
+  }
+  return s;
+}
+function upiRows_() {
+  return upiSheet_().getDataRange().getValues().slice(1).filter(function (r) { return r[6]; }).map(function (r) {
+    const m = r[1] instanceof Date ? Utilities.formatDate(r[1], TZ, 'yyyy-MM') : String(r[1]).replace(/^'/, '');
+    return { paidOn: r[0] instanceof Date ? Utilities.formatDate(r[0], TZ, 'dd-MMM-yyyy HH:mm') : String(r[0]), month: m, plan: String(r[2]), cycle: String(r[3]),
+      callers: String(r[4]), amount: String(r[5]), utr: String(r[6]), confirmed: r[8] === true };
+  });
+}
 const PAY_COLS = ['Paid On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'Order ID', 'Payment ID', 'Paid By'];
 function payKeys_() {
   const pr = PropertiesService.getScriptProperties();
@@ -740,14 +760,14 @@ function payPrice_(plan, cycle) {
   const band = n <= 50 ? 0 : n <= 150 ? 1 : 2;
   return { callers: n, amount: prices[band] * (cycle === 'y' ? 10 : 1) };
 }
-/* Service pause: once online payment is switched on (keys added), the bill for a month is due on the 5th.
+/* Service pause: once the lock is switched on (Script property PAY_LOCK = on), the bill for a month is due on the 5th.
    From the 6th, if that month is not paid (or covered by a yearly payment), everything except signing in
-   and paying is paused — for the admin, branch managers and callers. With no keys, nothing is ever paused. */
+   and paying is paused — for the admin, branch managers and callers. Without PAY_LOCK, nothing is ever paused. */
 const PAY_DUE_DAY = 5;
-const PAY_OPEN = ['login', 'me', 'adminData', 'payConfig', 'payOrder', 'payVerify'];
+const PAY_OPEN = ['login', 'me', 'adminData', 'payConfig', 'payOrder', 'payVerify', 'payUpi'];
 function pauseInfo_() {
-  const k = payKeys_();
-  if (!k.id || !k.secret) return null;
+  // The lock is switched on by adding Script property PAY_LOCK = on (Apps Script → Project Settings).
+  if (String(PropertiesService.getScriptProperties().getProperty('PAY_LOCK') || '').toLowerCase() !== 'on') return null;
   const c = CacheService.getScriptCache(), hit = c.get('pause_v1');
   if (hit) return hit === '0' ? null : JSON.parse(hit);
   const now = new Date(), thisM = Utilities.formatDate(now, TZ, 'yyyy-MM'), day = Number(Utilities.formatDate(now, TZ, 'd'));
@@ -764,7 +784,9 @@ function payList_() {
   const s = paySheet_();
   return s.getDataRange().getDisplayValues().slice(1).filter(function (r) { return r[7]; }).map(function (r) {
     return { paidOn: r[0], month: r[1], plan: r[2], cycle: r[3], callers: r[4], amount: r[5], orderId: r[6], paymentId: r[7] };
-  }).reverse().slice(0, 24);
+  }).concat(upiRows_().filter(function (u) { return u.confirmed; }).map(function (u) {
+    return { paidOn: u.paidOn, month: u.month, plan: u.plan, cycle: u.cycle, callers: u.callers, amount: u.amount, orderId: '', paymentId: 'UPI ' + u.utr };
+  })).reverse().slice(0, 24);
 }
 
 const API = {
@@ -773,7 +795,9 @@ const API = {
   payConfig: function (p) {
     auth_(p.token, true);
     const k = payKeys_();
-    return { enabled: !!(k.id && k.secret), keyId: k.id, test: /^rzp_test_/.test(k.id), payments: payList_() };
+    const thisM = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+    const pend = upiRows_().filter(function (u) { return !u.confirmed && u.month === thisM; }).pop() || null;
+    return { enabled: !!(k.id && k.secret), keyId: k.id, test: /^rzp_test_/.test(k.id), payments: payList_(), upi: PAY_UPI, upiPending: pend };
   },
   payOrder: function (p) {
     const me = auth_(p.token, true), k = payKeys_();
@@ -789,6 +813,18 @@ const API = {
     const o = JSON.parse(res.getContentText() || '{}');
     if (res.getResponseCode() >= 300 || !o.id) throw new Error('Could not start the payment: ' + ((o.error && o.error.description) || ('code ' + res.getResponseCode())));
     return { orderId: o.id, amount: o.amount, keyId: k.id, plan: PAY_NAMES[plan], cycle: cycle, name: me.name, phone: me.phone || '' };
+  },
+  payUpi: function (p) {
+    const me = auth_(p.token, true), utr = String(p.utr || '').replace(/\D/g, '');
+    if (!/^\d{12}$/.test(utr)) throw new Error('Enter the 12-digit UTR from your UPI app.');
+    if (upiRows_().some(function (u) { return u.utr === utr; })) throw new Error('This UTR has already been sent.');
+    const plan = String(p.plan || ''), cycle = p.cycle === 'y' ? 'y' : 'm', pr = payPrice_(plan, cycle);
+    const s = upiSheet_(), row = s.getLastRow() + 1;
+    s.getRange(row, 1, 1, 9).setValues([[Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + Utilities.formatDate(new Date(), TZ, 'yyyy-MM'),
+      PAY_NAMES[plan], cycle === 'y' ? 'Yearly' : 'Monthly', pr.callers, pr.amount, "'" + utr, me.name, false]]);
+    s.getRange(row, 9).insertCheckboxes();
+    try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {}
+    return { ok: true };
   },
   payVerify: function (p) {
     const me = auth_(p.token, true), k = payKeys_();
@@ -3089,6 +3125,36 @@ const API = {
   #userModal .idrow button:hover{background:#f4f4f2 !important}
   #userModal .idrow #uReset{border-radius:10px !important}
   #userModal input.datefield,.modal input.datefield{padding-left:38px !important;background-position:12px center !important;background-size:17px 17px !important}
+
+  /* ---- UPI pay modal ---- */
+  .paymodal{max-width:380px !important;width:100%;padding:18px 18px 14px !important;border-radius:20px !important}
+  .pmhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .pmhead h2{margin:0;font-size:18px}.pmhead p{margin:2px 0 0;font-size:12.5px;color:#6b6b6b}
+  .pmx{width:32px !important;height:32px !important;min-width:32px;padding:0 !important;border-radius:10px !important;border:0 !important;background:#f3f3f1 !important;color:#141414 !important;font-size:20px !important;box-shadow:none !important;margin:0 !important}
+  .pmamt{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px;padding:10px 14px;background:#141414;color:#fff;border-radius:14px}
+  .pmamt span{font-size:12px;color:#bdbdbd}.pmamt b{font-size:24px;letter-spacing:-.02em}
+  .pmqr{display:flex;flex-direction:column;align-items:center;gap:6px}
+  #pmQr{width:190px;height:190px;display:grid;place-items:center;border:1px solid #ececea;border-radius:14px;padding:6px;background:#fff}
+  #pmQr svg{width:100%;height:100%}
+  .pmqr p{margin:0;font-size:11.5px;color:#6b6b6b;text-align:center}
+  .pmload{font-size:12px;color:#6b6b6b;text-align:center;padding:10px}
+  .pmapp{display:none;margin:10px 0 0;height:40px;border-radius:12px;background:#141414;color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;align-items:center;justify-content:center}
+  .pmid{display:flex;align-items:center;gap:8px;margin:10px 0;padding:8px 10px 8px 12px;border:1px solid #ececea;border-radius:12px}
+  .pmid span{font-size:11.5px;color:#6b6b6b}.pmid b{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pmid button{height:30px !important;padding:0 12px !important;width:auto !important;margin:0 !important}
+  .pmform{display:flex;flex-direction:column;gap:6px}
+  .pmform label{font-size:12px;color:#3a3a3a;margin:0}
+  .pmform input{height:40px !important;font-size:14px !important;letter-spacing:.05em}
+  .pmform button{height:40px !important;border-radius:12px !important;font-weight:600 !important;width:100% !important;margin:4px 0 0 !important}
+  .pmnote{margin:8px 0 0;font-size:11px;color:#8a8a86;text-align:center}
+  .paymodal .pmhead h2{margin:0 !important;padding:0 !important;text-align:left}
+  .paymodal .pmhead p{margin:2px 0 0 !important;font-size:12.5px !important;text-align:left}
+  .paymodal .pmnote{font-size:11px !important;line-height:1.45 !important;color:#8a8a86 !important;margin:10px 0 0 !important}
+  .paymodal .pmqr p{font-size:11.5px !important;line-height:1.4 !important;margin:0 !important}
+  .pmor{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:#8a8a86;font-size:11.5px}.pmor::before,.pmor::after{content:"";flex:1;height:1px;background:#ececea}
+  .paymodal .pmcard{width:100% !important;height:40px !important;border-radius:12px !important;margin:0 !important;font-weight:600 !important}
+  .paymodal .pmcard[disabled]{opacity:.55;cursor:not-allowed}
+  @media (max-width:900px), (pointer:coarse){ .pmapp{display:flex} }
 </style>
 </head>
 <body class="auth">
@@ -3591,7 +3657,7 @@ const API = {
       <div class="bzpg" id="bPlans"></div></div>
     <div class="bzrow">
       <div class="bzcard bzpay"><div class="bzh"><b>Payment method</b></div>
-        <div class="bzpm"><span class="bzpmi">₹</span><div><b>UPI, card or netbanking</b><small id="bPmTxt">Paid securely through Razorpay</small></div></div>
+        <div class="bzpm"><span class="bzpmi">₹</span><div><b>UPI or card</b><small id="bPmTxt">Scan a QR with any UPI app, or pay by card</small></div></div>
         <button type="button" class="ghost small" id="bPayBtn2">Pay now</button></div>
       <div class="bzcard bzdet"><div class="bzh"><b>Billing details</b></div>
         <dl class="bzdl"><dt>Billed to</dt><dd id="bTo">Admin</dd><dt>GSTIN</dt><dd>Not added</dd><dt>Invoices sent to</dt><dd>Not added</dd></dl>
@@ -3701,6 +3767,23 @@ const API = {
   </div>
 </div>
 
+<div class="modal-bg hidden" id="upiModal">
+  <div class="modal paymodal" role="dialog" aria-labelledby="pmTitle">
+    <div class="pmhead"><div><h2 id="pmTitle">Pay by UPI</h2><p id="pmFor"></p></div><button type="button" class="pmx" id="pmClose" aria-label="Close">×</button></div>
+    <div class="pmamt"><span>Amount</span><b id="pmAmt">₹0</b></div>
+    <div class="pmqr"><div id="pmQr" aria-label="UPI QR code"></div><p>Scan with any UPI app — GPay, PhonePe, Paytm or your bank app</p></div>
+    <a class="pmapp" id="pmApp" href="#">Open UPI app</a>
+    <div class="pmid"><span>UPI ID</span><b id="pmUpi"></b><button type="button" class="ghost small" id="pmCopy">Copy</button></div>
+    <form id="pmForm" class="pmform" autocomplete="off">
+      <label for="pmUtr">After paying, enter the 12-digit UTR / transaction ID</label>
+      <input id="pmUtr" inputmode="numeric" maxlength="12" placeholder="e.g. 401234567890">
+      <button type="submit" id="pmDone">I've paid</button>
+    </form>
+    <div class="pmor"><span>or</span></div>
+    <button type="button" class="ghost pmcard" id="pmCard">Pay by debit or credit card</button>
+    <p class="pmnote" id="pmNote">UPI payments are confirmed within 24 hours. The UPI app may show the account holder's name.</p>
+  </div>
+</div>
 <div class="modal-bg hidden" id="userModal">
   <div class="modal">
     <h2 id="uTitle">Add caller</h2>
@@ -4672,7 +4755,7 @@ document.addEventListener("click", e => {
   if (x && !x.disabled){
     const pl = PLANS.find(p => p.k === x.dataset.plan);
     if (x.textContent.indexOf("quote") > -1){ toast("We'll contact you with a custom price"); return; }
-    BILL_PLAN = pl.k; store.set("att_plan", BILL_PLAN); renderBilling(); toast("Plan set to " + pl.n + " (preview — no payment taken)");
+    BILL_PLAN = pl.k; store.set("att_plan", BILL_PLAN); renderBilling(); toast("Plan set to " + pl.n);
   }
 });
 /* ---------- Razorpay checkout ---------- */
@@ -4711,7 +4794,43 @@ async function rzpPay(){
     rz.open();
   }catch(e){ PAYBUSY = false; renderBilling(); if (e.message !== "SESSION_EXPIRED") toast(e.message); }
 }
-$("bPayBtn").onclick = rzpPay; $("bPayBtn2").onclick = rzpPay; $("bPauseBtn").onclick = rzpPay;
+
+/* ---------- UPI payment (manual check) ---------- */
+const PAY_NAME = "Team Attendance";
+const payKey = () => { const d = new Date(); return d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2); };
+function loadQR(){ return window.qrcode ? Promise.resolve(window.qrcode) : new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"; sc.onload = () => ok(window.qrcode); sc.onerror = no; document.head.appendChild(sc); }); }
+async function openPay(){
+  if (!BILL_PRICE){ toast("Ask us for a quote first"); return; }
+  const cfg = await payCfg(); const PAY_UPI = cfg.upi || "";
+  if (!PAY_UPI && cfg.enabled){ rzpPay(); return; }
+  if (!PAY_UPI){ toast("Online payment is not switched on yet. Please contact us to pay."); return; }
+  $("pmCard").disabled = !cfg.enabled; $("pmCard").textContent = cfg.enabled ? "Pay by debit or credit card" : "Card payment — coming soon";
+  const inr = n => "₹" + Number(n).toLocaleString("en-IN"), k = payKey(), amt = BILL_PRICE;
+  const pl = PLANS.find(x => x.k === BILL_PLAN), note = "TA-" + k + " " + pl.n + (BILL_CYC === "y" ? " yearly" : "");
+  const link = "upi://pay?pa=" + encodeURIComponent(PAY_UPI) + "&pn=" + encodeURIComponent(PAY_NAME) + "&am=" + amt + ".00&cu=INR&tn=" + encodeURIComponent(note);
+  $("pmAmt").textContent = inr(amt); $("pmUpi").textContent = PAY_UPI; $("pmApp").href = link;
+  $("pmFor").textContent = pl.n + " plan · " + (BILL_CYC === "y" ? "12 months" : MONTHS[new Date().getMonth()] + " " + new Date().getFullYear());
+  $("pmUtr").value = ""; $("pmQr").innerHTML = '<span class="pmload">Loading QR…</span>';
+  $("upiModal").classList.remove("hidden");
+  try{ const qr = (await loadQR())(0, "M"); qr.addData(link); qr.make(); $("pmQr").innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
+  catch(e){ $("pmQr").innerHTML = '<span class="pmload">QR could not load — use the UPI ID below</span>'; }
+}
+$("bPayBtn").onclick = openPay;
+$("pmClose").onclick = () => $("upiModal").classList.add("hidden");
+$("upiModal").addEventListener("click", e => { if (e.target.id === "upiModal") $("upiModal").classList.add("hidden"); });
+$("pmCopy").onclick = () => { const id = $("pmUpi").textContent; try{ navigator.clipboard.writeText(id); toast("UPI ID copied"); } catch(e){ toast(id); } };
+$("pmUtr").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 12); });
+$("pmForm").onsubmit = async e => {
+  e.preventDefault(); const u = v("pmUtr").trim();
+  if (!/^\d{12}$/.test(u)){ toast("Enter the 12-digit UTR from your UPI app"); $("pmUtr").focus(); return; }
+  $("pmDone").disabled = true; $("pmDone").textContent = "Sending…";
+  try{
+    await call("payUpi", { utr: u, plan: BILL_PLAN, cycle: BILL_CYC });
+    await payCfg(true);
+    $("upiModal").classList.add("hidden"); toast("Thanks! We'll confirm your payment within 24 hours"); renderBilling();
+  }catch(err){ if (err.message !== "SESSION_EXPIRED") toast(err.message); }
+  $("pmDone").disabled = false; $("pmDone").textContent = "I've paid";
+};
 function renderBilling(){
   const inr = n => "₹" + Number(n).toLocaleString("en-IN");
   const users = (A && A.users ? A.users : []).filter(u => u.role === "caller" && u.active === "yes").length;
@@ -4721,8 +4840,9 @@ function renderBilling(){
   const cfg = PAYCFG, pays = (cfg && cfg.payments) || [], thisM = new Date().getFullYear() + "-" + ("0" + (new Date().getMonth() + 1)).slice(-2);
   const mIdx = m => { const a = String(m || "").split("-"); return (+a[0]) * 12 + (+a[1]) - 1; };
   const paidNow = pays.find(x => x.month === thisM || (x.cycle === "Yearly" && mIdx(thisM) - mIdx(x.month) >= 0 && mIdx(thisM) - mIdx(x.month) < 12));
-  if (!PAYBUSY){ $("bPayBtn").textContent = paidNow ? "Paid ✓" : "Pay now"; $("bPayBtn").disabled = !!paidNow; $("bPayBtn").classList.toggle("paidok", !!paidNow); }
-  $("bNote").textContent = cfg && cfg.enabled ? (cfg.test ? "Test mode — no real money is taken. " : "") + "Payments are handled by Razorpay. We never see your card or UPI PIN." : "Online payment will be switched on soon.";
+  const upiWait = !paidNow && cfg && cfg.upiPending;
+  if (!PAYBUSY){ $("bPayBtn").textContent = paidNow ? "Paid ✓" : upiWait ? "Payment sent" : "Pay now"; $("bPayBtn").disabled = !!(paidNow || upiWait); $("bPayBtn").classList.toggle("paidok", !!(paidNow || upiWait)); }
+  $("bNote").textContent = !cfg ? "" : cfg.enabled ? (cfg.test ? "Test mode — no real money is taken. " : "") + "Pay by UPI or card. Card payments are handled by Razorpay." : cfg.upi ? "Pay by UPI. UPI payments are confirmed within 24 hours." : "Online payment will be switched on soon.";
   if (!cfg) payCfg().then(() => { if (!$("a_billing").classList.contains("hidden")) renderBilling(); });
   $("bPlanN").textContent = P.pl.n + " plan";
   $("bRate").textContent = P.m == null ? "Custom price" : inr(BILL_PRICE);
@@ -4745,7 +4865,7 @@ function renderBilling(){
   { rows.length = 0;
     pays.forEach(x => { const d = new Date(x.month + "-01");
       rows.push("<tr><td>" + (isNaN(d) ? esc(x.month) : MONTHS[d.getMonth()] + " " + d.getFullYear()) + (x.cycle === "Yearly" ? " <small>(year)</small>" : "") + "</td><td>" + esc(x.paymentId) + "</td><td class='num'>" + inr(x.amount) + "</td><td><span class='pill done'>Paid</span></td><td class='num'><small>" + esc(x.plan) + " · " + esc(x.paidOn) + "</small></td></tr>"); });
-    if (!paidNow) rows.unshift("<tr><td>" + MONTHS[now.getMonth()] + " " + now.getFullYear() + "</td><td>—</td><td class='num'>" + (BILL_PRICE ? inr(BILL_PRICE) : "—") + "</td><td><span class='pill out'>Due</span></td><td></td></tr>");
+    if (!paidNow) rows.unshift("<tr><td>" + MONTHS[now.getMonth()] + " " + now.getFullYear() + "</td><td>" + (upiWait ? "UPI " + esc(cfg.upiPending.utr) : "—") + "</td><td class='num'>" + (upiWait ? inr(cfg.upiPending.amount) : BILL_PRICE ? inr(BILL_PRICE) : "—") + "</td><td><span class='pill " + (upiWait ? "warn" : "out") + "'>" + (upiWait ? "Checking" : "Due") + "</span></td><td></td></tr>");
   }
   $("bBody").innerHTML = rows.join("");
 }

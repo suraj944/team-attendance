@@ -655,6 +655,25 @@ function api(action, p) {
    Prices are worked out here, not taken from the browser, so nobody can change what they pay. */
 const PAY_PLANS = { basic: [1999, 2999, 3499], pro: [2999, 4499, 4999], premium: [3999, 5999, 5999] };
 const PAY_NAMES = { basic: 'Basic', pro: 'Pro', premium: 'Premium' };
+const PAY_UPI = 'spanipatra79@okhdfcbank';   // UPI ID shown to clients
+const UPI_COLS = ['Submitted On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'UTR', 'Submitted By', 'Confirmed'];
+function upiSheet_() {
+  const ss = ss_(); let s = ss.getSheetByName('UPI Payments');
+  if (!s) {
+    s = ss.insertSheet('UPI Payments'); s.getRange(1, 1, 1, UPI_COLS.length).setValues([UPI_COLS]); s.setFrozenRows(1);
+    s.getRange(1, 1, 1, UPI_COLS.length).setFontWeight('bold');
+    s.getRange(2, 9, 999, 1).insertCheckboxes();
+    s.getRange(1, 11).setValue('Tick "Confirmed" after you see the money in your bank. Only confirmed rows count as paid.');
+  }
+  return s;
+}
+function upiRows_() {
+  return upiSheet_().getDataRange().getValues().slice(1).filter(function (r) { return r[6]; }).map(function (r) {
+    const m = r[1] instanceof Date ? Utilities.formatDate(r[1], TZ, 'yyyy-MM') : String(r[1]).replace(/^'/, '');
+    return { paidOn: r[0] instanceof Date ? Utilities.formatDate(r[0], TZ, 'dd-MMM-yyyy HH:mm') : String(r[0]), month: m, plan: String(r[2]), cycle: String(r[3]),
+      callers: String(r[4]), amount: String(r[5]), utr: String(r[6]), confirmed: r[8] === true };
+  });
+}
 const PAY_COLS = ['Paid On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'Order ID', 'Payment ID', 'Paid By'];
 function payKeys_() {
   const pr = PropertiesService.getScriptProperties();
@@ -671,14 +690,14 @@ function payPrice_(plan, cycle) {
   const band = n <= 50 ? 0 : n <= 150 ? 1 : 2;
   return { callers: n, amount: prices[band] * (cycle === 'y' ? 10 : 1) };
 }
-/* Service pause: once online payment is switched on (keys added), the bill for a month is due on the 5th.
+/* Service pause: once the lock is switched on (Script property PAY_LOCK = on), the bill for a month is due on the 5th.
    From the 6th, if that month is not paid (or covered by a yearly payment), everything except signing in
-   and paying is paused — for the admin, branch managers and callers. With no keys, nothing is ever paused. */
+   and paying is paused — for the admin, branch managers and callers. Without PAY_LOCK, nothing is ever paused. */
 const PAY_DUE_DAY = 5;
-const PAY_OPEN = ['login', 'me', 'adminData', 'payConfig', 'payOrder', 'payVerify'];
+const PAY_OPEN = ['login', 'me', 'adminData', 'payConfig', 'payOrder', 'payVerify', 'payUpi'];
 function pauseInfo_() {
-  const k = payKeys_();
-  if (!k.id || !k.secret) return null;
+  // The lock is switched on by adding Script property PAY_LOCK = on (Apps Script → Project Settings).
+  if (String(PropertiesService.getScriptProperties().getProperty('PAY_LOCK') || '').toLowerCase() !== 'on') return null;
   const c = CacheService.getScriptCache(), hit = c.get('pause_v1');
   if (hit) return hit === '0' ? null : JSON.parse(hit);
   const now = new Date(), thisM = Utilities.formatDate(now, TZ, 'yyyy-MM'), day = Number(Utilities.formatDate(now, TZ, 'd'));
@@ -695,7 +714,9 @@ function payList_() {
   const s = paySheet_();
   return s.getDataRange().getDisplayValues().slice(1).filter(function (r) { return r[7]; }).map(function (r) {
     return { paidOn: r[0], month: r[1], plan: r[2], cycle: r[3], callers: r[4], amount: r[5], orderId: r[6], paymentId: r[7] };
-  }).reverse().slice(0, 24);
+  }).concat(upiRows_().filter(function (u) { return u.confirmed; }).map(function (u) {
+    return { paidOn: u.paidOn, month: u.month, plan: u.plan, cycle: u.cycle, callers: u.callers, amount: u.amount, orderId: '', paymentId: 'UPI ' + u.utr };
+  })).reverse().slice(0, 24);
 }
 
 const API = {
@@ -704,7 +725,9 @@ const API = {
   payConfig: function (p) {
     auth_(p.token, true);
     const k = payKeys_();
-    return { enabled: !!(k.id && k.secret), keyId: k.id, test: /^rzp_test_/.test(k.id), payments: payList_() };
+    const thisM = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
+    const pend = upiRows_().filter(function (u) { return !u.confirmed && u.month === thisM; }).pop() || null;
+    return { enabled: !!(k.id && k.secret), keyId: k.id, test: /^rzp_test_/.test(k.id), payments: payList_(), upi: PAY_UPI, upiPending: pend };
   },
   payOrder: function (p) {
     const me = auth_(p.token, true), k = payKeys_();
@@ -720,6 +743,18 @@ const API = {
     const o = JSON.parse(res.getContentText() || '{}');
     if (res.getResponseCode() >= 300 || !o.id) throw new Error('Could not start the payment: ' + ((o.error && o.error.description) || ('code ' + res.getResponseCode())));
     return { orderId: o.id, amount: o.amount, keyId: k.id, plan: PAY_NAMES[plan], cycle: cycle, name: me.name, phone: me.phone || '' };
+  },
+  payUpi: function (p) {
+    const me = auth_(p.token, true), utr = String(p.utr || '').replace(/\D/g, '');
+    if (!/^\d{12}$/.test(utr)) throw new Error('Enter the 12-digit UTR from your UPI app.');
+    if (upiRows_().some(function (u) { return u.utr === utr; })) throw new Error('This UTR has already been sent.');
+    const plan = String(p.plan || ''), cycle = p.cycle === 'y' ? 'y' : 'm', pr = payPrice_(plan, cycle);
+    const s = upiSheet_(), row = s.getLastRow() + 1;
+    s.getRange(row, 1, 1, 9).setValues([[Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + Utilities.formatDate(new Date(), TZ, 'yyyy-MM'),
+      PAY_NAMES[plan], cycle === 'y' ? 'Yearly' : 'Monthly', pr.callers, pr.amount, "'" + utr, me.name, false]]);
+    s.getRange(row, 9).insertCheckboxes();
+    try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {}
+    return { ok: true };
   },
   payVerify: function (p) {
     const me = auth_(p.token, true), k = payKeys_();
