@@ -6239,14 +6239,19 @@ function taToggle(on){
   $("taPanel").setAttribute("aria-hidden", String(!on));
   $("taFab").setAttribute("aria-expanded", String(on));
   $("taNudge").classList.add("hidden");
-  if (on){ TA.seen = TA.count; $("taBadge").classList.add("hidden"); if (!$("taBody").children.length) taWelcome(); setTimeout(() => $("taQ").focus(), 250); }
+  if (on){ TA.seen = TA.count; try{ store.set("att_ta_seen", (R && R.date || "") + "|" + TA.count); }catch(e){} $("taBadge").classList.add("hidden"); if (!$("taBody").children.length) taWelcome(); setTimeout(() => $("taQ").focus(), 250); }
 }
 function taRefreshBadge(){
   if (!R || !R.isToday || R.isOff) { $("taBadge").classList.add("hidden"); return; }
-  const n = R.rows.filter(r => !r.login).length;
+  // Only count callers who are really missing: after the late time, and not on a day when nobody has come
+  // (a holiday). Once you open the assistant, the same number stays hidden for the rest of the day.
+  const lp = String(A.lateAfter || "10:00").split(":"), lateMin = Number(lp[0]) * 60 + Number(lp[1]);
+  const anyIn = R.rows.some(r => r.login), pastLate = (R.serverMinutes || 0) >= lateMin;
+  const n = anyIn && pastLate ? R.rows.filter(r => !r.login).length : 0;
   TA.count = n;
+  if (TA.seen === undefined){ const sv = String(store.get("att_ta_seen") || "").split("|"); TA.seen = sv[0] === R.date ? Number(sv[1]) : -1; }
   $("taBadge").textContent = n; $("taBadge").classList.toggle("hidden", !n || TA.seen === n);
-  if (n && !TA.nudged && !TA.open){ TA.nudged = true; $("taNudgeTxt").textContent = n + " caller" + (n > 1 ? "s" : "") + " not logged in today";
+  if (n && TA.seen !== n && !TA.nudged && !TA.open){ TA.nudged = true; $("taNudgeTxt").textContent = n + " caller" + (n > 1 ? "s" : "") + " not logged in today";
     $("taNudge").classList.remove("hidden"); setTimeout(() => $("taNudge").classList.add("hidden"), 9000); }
 }
 $("taFab").onclick = () => taToggle(!TA.open);
