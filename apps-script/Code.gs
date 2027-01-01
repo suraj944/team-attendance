@@ -445,7 +445,7 @@ function users_() {
     const blist = String((role === 'branch' && o['Branches']) ? o['Branches'] : (o['Branch'] || ''))
       .split(',').map(function (s) { return s.trim(); }).filter(String);
     return { username: String(o['Employee ID'] || '').trim().toLowerCase(), name: name,
-             first: o['First Name'], last: o['Last Name'], phone: o['Phone'] || '',
+             first: o['First Name'], last: o['Last Name'], phone: String(o['Phone'] || '').replace(/^'+/, ''),
              branch: role === 'branch' ? (blist[0] || '') : o['Branch'], joining: o['Joining Date'],
              role: role,
              branches: role === 'branch' ? blist : [],
@@ -640,6 +640,7 @@ function api(action, p) {
   try {
     const fn = API[action];
     if (!fn) throw new Error('Unknown action');
+    if (PAY_OPEN.indexOf(action) < 0 && pauseInfo_()) throw new Error('SERVICE_PAUSED');
     return JSON.parse(JSON.stringify({ ok: true, data: fn(p) }));
   } catch (e) {
     return { ok: false, error: e.message || String(e) };
@@ -669,6 +670,26 @@ function payPrice_(plan, cycle) {
   const n = users_().filter(function (u) { return u.role === 'caller' && u.active === 'yes'; }).length;
   const band = n <= 50 ? 0 : n <= 150 ? 1 : 2;
   return { callers: n, amount: prices[band] * (cycle === 'y' ? 10 : 1) };
+}
+/* Service pause: once online payment is switched on (keys added), the bill for a month is due on the 5th.
+   From the 6th, if that month is not paid (or covered by a yearly payment), everything except signing in
+   and paying is paused — for the admin, branch managers and callers. With no keys, nothing is ever paused. */
+const PAY_DUE_DAY = 5;
+const PAY_OPEN = ['login', 'me', 'adminData', 'payConfig', 'payOrder', 'payVerify'];
+function pauseInfo_() {
+  const k = payKeys_();
+  if (!k.id || !k.secret) return null;
+  const c = CacheService.getScriptCache(), hit = c.get('pause_v1');
+  if (hit) return hit === '0' ? null : JSON.parse(hit);
+  const now = new Date(), thisM = Utilities.formatDate(now, TZ, 'yyyy-MM'), day = Number(Utilities.formatDate(now, TZ, 'd'));
+  const idx = function (m) { const a = String(m || '').replace(/^'/, '').split('-'); return Number(a[0]) * 12 + Number(a[1]) - 1; };
+  const paid = payList_().some(function (x) {
+    const d = idx(thisM) - idx(x.month);
+    return x.month.replace(/^'/, '') === thisM || (x.cycle === 'Yearly' && d >= 0 && d < 12);
+  });
+  const out = (paid || day <= PAY_DUE_DAY) ? null : { month: Utilities.formatDate(now, TZ, 'MMMM yyyy'), due: PAY_DUE_DAY + ' ' + Utilities.formatDate(now, TZ, 'MMM') };
+  c.put('pause_v1', out ? JSON.stringify(out) : '0', 60);
+  return out;
 }
 function payList_() {
   const s = paySheet_();
@@ -715,6 +736,7 @@ const API = {
     const seen = s.getDataRange().getDisplayValues().some(function (r) { return r[7] === pid; });
     if (!seen) s.appendRow([Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + (n.month || ''), PAY_NAMES[n.plan] || n.plan || '',
       n.cycle === 'y' ? 'Yearly' : 'Monthly', n.callers || '', (Number(o.amount) || 0) / 100, oid, pid, me.name]);
+    try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {}
     return { payments: payList_() };
   },
   login: function (p) {
@@ -724,10 +746,11 @@ const API = {
     if (u.active !== 'yes') throw new Error('Your account is inactive. Please contact admin.');
     const st = stateFor_(u);
     st.token = newToken_(u.username);
+    st.paused = pauseInfo_();
     return st;
   },
 
-  me: function (p) { return stateFor_(auth_(p.token)); },
+  me: function (p) { const st = stateFor_(auth_(p.token)); st.paused = pauseInfo_(); return st; },
 
   post: function (p) {
     const lock = LockService.getScriptLock();
@@ -1112,7 +1135,7 @@ const API = {
     const phone = String(p.phone || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
     if (phone && phone.length !== 10) throw new Error('Phone number should be 10 digits. Leave it blank if you do not want to add it.');
     const upd = { 'First Name': first, 'Last Name': last, 'Full Name': [first, last].filter(String).join(' '),
-                  'Phone': phone ? "'" + phone : '' };
+                  'Phone': phone };
     const npw = String(p.newPassword || '').trim();
     if (npw) {
       if (String(me.password) !== String(p.currentPassword || '').trim()) throw new Error('Current password is not correct.');

@@ -1602,6 +1602,23 @@
   html.themefade,html.themefade body{transition:filter .35s ease}
   @media (max-width:900px){ .livechip{display:none !important} .themebtn{width:34px !important;height:34px !important;min-width:34px} }
   @media (prefers-reduced-motion: reduce){ .dyin{animation:none} .livechip i{animation:none} }
+
+  /* ---- service paused ---- */
+  body.paused .side [data-atab]:not([data-atab="billing"]){opacity:.38;pointer-events:none}
+  body.paused #taBot,body.paused #liveChip,body.paused #navSearch{display:none !important}
+  .pausebar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 10px;padding:14px 16px;border-radius:16px;background:#fdecea;border:1px solid #f6c9c5;color:#8a1c14}
+  .pausebar b{display:block;font-size:14px}.pausebar span{font-size:12.5px}
+  .pausebar button{flex:0 0 auto;height:38px !important;padding:0 18px !important;border-radius:11px !important;background:#c5221f !important;color:#fff !important;border:0 !important;font-weight:600 !important;width:auto !important;margin:0 !important}
+  .pausedview{position:fixed;inset:0;z-index:400;background:rgba(236,236,234,.96);display:grid;place-items:center;padding:20px}
+  .pvcard{max-width:380px;width:100%;background:#fff;border:1px solid #e6e6e3;border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.12)}
+  .pvic{width:62px;height:62px;border-radius:18px;background:#141414;color:#fff;display:grid;place-items:center;margin:0 auto 14px}
+  .pvcard h2{margin:0 0 8px;font-size:20px}.pvcard p{margin:0 0 18px;font-size:13.5px;color:#5c5c5c;line-height:1.5}
+  .pvcard button{height:40px !important;padding:0 20px !important;width:auto !important}
+  @media (max-width:600px){ .pausebar{flex-direction:column;align-items:stretch} .pausebar button{width:100% !important} }
+
+  input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+  input:-webkit-autofill{animation-name:onAutoFill;animation-duration:.001s}
+  @keyframes onAutoFill{from{opacity:1}to{opacity:1}}
 </style>
 </head>
 <body class="auth">
@@ -1888,7 +1905,7 @@
       </button>
       <div class="search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16201e" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="navSearch" placeholder="Search a caller by name, phone or Login ID…">
+        <input id="navSearch" type="search" name="ta-find" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Search a caller by name, phone or Login ID…">
       </div>
       <div class="spacer"></div>
       <span class="who"><span class="pre">Signed in as </span><b id="adminName"></b></span>
@@ -1975,7 +1992,7 @@
 
       <div class="sechead"><h2>Employee attendance</h2>
         <div class="tools">
-          <input id="pSearch" placeholder="Search name">
+          <input id="pSearch" type="search" name="ta-find-emp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Search name">
           <select id="pSort">
             <option value="attPct">Lowest attendance first</option>
             <option value="name">Name A–Z</option>
@@ -2037,7 +2054,7 @@
     </div>
     <div class="ccharts" id="cCharts" aria-label="Team at a glance"></div>
     <div class="cfilter">
-      <label class="csearch"><span class="vhide">Search</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a86" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cSearch" placeholder="Search name, phone or Login ID"></label>
+      <label class="csearch"><span class="vhide">Search</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a86" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cSearch" type="search" name="ta-find-caller" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Search name, phone or Login ID"></label>
       <div class="chipset" id="cChips" role="group" aria-label="Show"><button type="button" class="on" data-cf="all">All</button><button type="button" data-cf="yes">Active</button><button type="button" data-cf="no">Inactive</button></div>
       <label class="cbr"><span class="vhide">Branch</span><select id="cBranch"></select></label>
     </div>
@@ -2092,6 +2109,7 @@
 
   <!-- My profile -->
   <section id="a_billing" class="hidden">
+    <div class="pausebar hidden" id="bPauseBar"><div><b>Service paused</b><span id="bPauseTxt"></span></div><button type="button" id="bPauseBtn">Pay now</button></div>
     <div class="toolbar bacts">
       <button type="button" class="ghost" data-bprev="Invoices download">Download invoices</button>
       <button type="button" id="bPayBtn">Pay now</button>
@@ -2485,9 +2503,17 @@
       <button type="button" class="tahb tamin" id="taMin" aria-label="Minimise">–</button></header>
     <div class="tabody" id="taBody"></div>
     <div class="tachips hidden" id="taChips"></div>
-    <form class="tain" id="taForm" autocomplete="off"><input id="taQ" placeholder="Ask about today, callers or branches" aria-label="Ask TA Assistant"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></form>
+    <form class="tain" id="taForm" autocomplete="off"><input id="taQ" type="text" name="ta-ask" autocomplete="off" placeholder="Ask about today, callers or branches" aria-label="Ask TA Assistant"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></form>
     <p class="tafoot">Answers come from your attendance data. Check important numbers.</p>
   </section>
+</div>
+<div class="pausedview hidden" id="pausedView" role="alertdialog" aria-labelledby="pvT">
+  <div class="pvcard">
+    <div class="pvic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></div>
+    <h2 id="pvT">Service paused</h2>
+    <p id="pvMsg"></p>
+    <button type="button" class="ghost" data-signout>Sign out</button>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -2599,9 +2625,26 @@ let token = tabStore.get("att_token");
 const API_URL = "https://script.google.com/macros/s/AKfycbxfXepAIDKrn9HnV0vjmKcffBUxQ8c5HZRXIoceMOjmSBBO7cMf2V7teI2y1y9RHsy2/exec";
 const HOSTED = !!(window.google && window.google.script && window.google.script.run);
 
+let PAUSED = null;
+function setPaused(info, st){
+  PAUSED = info || PAUSED || { month: "this month", due: "the 5th" };
+  document.body.classList.add("paused");
+  const owner = st ? (st.isAdmin && st.isOwner !== false) : (A && A.isOwner !== false && document.body.classList.contains("adminShell"));
+  const msg = "The payment for " + PAUSED.month + " was due on " + PAUSED.due + ". ";
+  if (owner){
+    $("pausedView").classList.add("hidden");
+    $("bPauseTxt").textContent = msg + "Pay now to switch everything back on for your whole team.";
+    $("bPauseBar").classList.remove("hidden");
+    const bt = document.querySelector('.side [data-atab="billing"]'); if (bt && $("a_billing").classList.contains("hidden")) bt.click();
+  } else {
+    $("pvMsg").textContent = msg + (st && !st.isAdmin ? "Logins and logouts are paused until your admin renews. Please tell your admin." : "Only the main admin can renew. Please ask them to pay from the Billing page.");
+    $("pausedView").classList.remove("hidden");
+  }
+}
 function handle(r, resolve, reject){
   if (r && r.ok) return resolve(r.data);
   const err = (r && r.error) || "No response from server";
+  if (err === "SERVICE_PAUSED"){ setPaused(); return reject(new Error("SESSION_EXPIRED")); }  // quiet: the paused screen explains it
   if (err === "SESSION_EXPIRED"){
     const wasIn = $("signInView").classList.contains("hidden");
     signOut();
@@ -2701,10 +2744,13 @@ function signOut(){
 }
 function show(st){
   setAuth(false);
+  if (!st.paused){ PAUSED = null; document.body.classList.remove("paused"); $("pausedView").classList.add("hidden"); $("bPauseBar").classList.add("hidden"); }
   $("signInView").classList.add("hidden");
   document.body.classList.toggle("adminShell", !!st.isAdmin);
   if (st.isAdmin){ $("callerView").classList.add("hidden"); $("adminView").classList.remove("hidden"); startAdmin(st); }
   else { $("adminView").classList.add("hidden"); $("callerView").classList.remove("hidden"); startCaller(st); }
+  if (st.paused) setPaused(st.paused, st);
+  if (window.wipeSearch) window.wipeSearch();
 }
 
 /* =====================================================
@@ -3082,7 +3128,7 @@ let R = null;          // report
 
 function startAdmin(st){
   $("adminName").textContent = st.user.name;
-  loadAdmin().then(() => { $("rDate").value = A.today; loadReport(); });
+  loadAdmin().then(() => { $("rDate").value = A.today; if (st.paused) setPaused(st.paused, st); else loadReport(); });
 }
 async function loadAdmin(){
   busy(true);
@@ -3190,6 +3236,7 @@ async function rzpPay(){
         try{
           const v = await call("payVerify", { orderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature });
           PAYCFG.payments = v.payments; toast("Payment received — thank you!");
+          if (PAUSED){ toast("Payment received — switching everything back on…"); setTimeout(() => location.reload(), 1200); }
         }catch(e){ toast(e.message); }
         PAYBUSY = false; renderBilling();
       }
@@ -3198,7 +3245,7 @@ async function rzpPay(){
     rz.open();
   }catch(e){ PAYBUSY = false; renderBilling(); if (e.message !== "SESSION_EXPIRED") toast(e.message); }
 }
-$("bPayBtn").onclick = rzpPay; $("bPayBtn2").onclick = rzpPay;
+$("bPayBtn").onclick = rzpPay; $("bPayBtn2").onclick = rzpPay; $("bPauseBtn").onclick = rzpPay;
 function renderBilling(){
   const inr = n => "₹" + Number(n).toLocaleString("en-IN");
   const users = (A && A.users ? A.users : []).filter(u => u.role === "caller" && u.active === "yes").length;
@@ -3897,7 +3944,7 @@ function renderCallers(){
   const rank = u => u.role === "admin" ? 0 : u.role === "branch" ? 1 : 2;
   list.sort((x, y) => rank(x) - rank(y));
   $("cBody").innerHTML = list.length ? list.map(u =>
-    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td><span class=\"nmc\"><span class=\"ini\">"+esc(String(u.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())+"</span><span class=\"nm2\"><b>"+esc(u.name)+(u.role!=="caller" ? " "+roleTag(u.role) : "")+"</b><small>"+esc(u.username)+"</small></span></span></td><td>"+esc(u.phone ? "+91 " + String(u.phone).replace(/^\+?91/, "").replace(/(\d{5})(\d{5})/, "$1 $2") : "—")+
+    '<tr'+(u.role!=="caller"?' class="staffrow"':'')+"><td><span class=\"nmc\"><span class=\"ini\">"+esc(String(u.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())+"</span><span class=\"nm2\"><b>"+esc(u.name)+(u.role!=="caller" ? " "+roleTag(u.role) : "")+"</b><small>"+esc(u.username)+"</small></span></span></td><td>"+esc(u.phone ? "+91 " + String(u.phone).replace(/^'+/, "").replace(/^\+?91/, "").replace(/(\d{5})(\d{5})/, "$1 $2") : "—")+
     "</td><td>"+esc(branchText(u))+"</td><td>"+esc(u.sm||"—")+"</td><td>"+esc(niceDate(u.joining)||"—")+
     '</td><td><span class="pill '+(u.active==="yes"?"done":"out")+'">'+
     (u.active==="yes"?"Active":"Inactive")+'</span></td><td><div class="acts">'+
@@ -4672,6 +4719,18 @@ setInterval(liveTick, 60000);
 setInterval(liveStamp, 15000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && LIVE_AT && Date.now() - LIVE_AT > 55000) liveTick(); });
 
+
+/* Browsers sometimes drop the saved Login ID into the first empty box after sign-in. Search boxes
+   start empty on every load, and anything typed there by autofill (not by a person) is cleared. */
+(function(){
+  const ids = ["navSearch", "pSearch", "cSearch", "taQ"];
+  const wipe = () => ids.forEach(id => { const el = $(id); if (el && el.value && !el.dataset.typed){ el.value = ""; el.dispatchEvent(new Event("input")); } });
+  ids.forEach(id => { const el = $(id); if (!el) return; el.addEventListener("keydown", () => { el.dataset.typed = "1"; });
+    el.addEventListener("paste", () => { el.dataset.typed = "1"; }); el.addEventListener("animationstart", e => { if (e.animationName === "onAutoFill") setTimeout(wipe, 0); }); });
+  window.wipeSearch = () => [60, 500, 1500, 3000, 6000].forEach(t => setTimeout(wipe, t));
+  window.wipeSearch();
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".side [data-atab]")) setTimeout(wipe, 50); });
+})();
 /* ================= TA Assistant ================= */
 const TA = { open: false, nudged: false };
 const TA_Q = [
