@@ -706,16 +706,60 @@ function nextInvoiceNo_() {
 function inr_(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
 function invoiceNo_(month, ref) { return 'TA-' + String(month).replace(/\D/g, '') + '-' + String(ref).replace(/\W/g, '').slice(-6).toUpperCase(); }
 function invoiceHtml_(x) {
-  const row = function (a, b) { return '<tr><td style="padding:6px 0;color:#666">' + a + '</td><td style="padding:6px 0;text-align:right;font-weight:600">' + b + '</td></tr>'; };
-  return '<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #e5e5e5;border-radius:14px;padding:22px">' +
-    '<div style="display:flex;justify-content:space-between"><b style="font-size:18px">' + bizName_() + '</b><span style="color:#666">Invoice</span></div>' +
-    '<p style="color:#666;margin:4px 0 16px">Invoice no. ' + x.no + '</p>' +
-    '<table style="width:100%;border-collapse:collapse;font-size:14px">' + row('Billed to', x.to) + row('Plan', x.plan + ' (' + x.cycle + ')') + row('For', x.period) +
-    row('Paid by', x.method) + row('Reference', x.ref) + row('Paid on', x.paidOn) + '</table>' +
-    '<div style="margin-top:14px;padding:12px 14px;background:#141414;color:#fff;border-radius:10px;display:flex;justify-content:space-between"><span>Total paid</span><b>' + inr_(x.amount) + '</b></div>' +
-    '<p style="color:#999;font-size:12px;margin-top:14px">Thank you for your payment.</p></div>';
+  return mailWith_(MAIL_GREEN, { icon: '✅', kicker: 'PAYMENT CONFIRMED · INVOICE ' + x.no, title: 'Thank you, your payment is confirmed',
+    body: 'Hi ' + String(x.to || '').replace(/</g, '&lt;') + ', here is your invoice from <b>' + bizName_().replace(/</g, '&lt;') + '</b>. Keep this email for your records.',
+    rows: [['Invoice no.', x.no], ['Billed to', x.to], ['Plan', x.plan + ' (' + x.cycle + ')'], ['For', x.period], ['Paid by', x.method], ['Reference', x.ref], ['Paid on', x.paidOn]],
+    amountLabel: 'Total paid', amount: inr_(x.amount), button: { text: 'Open Billing', url: 'https://suraj944.github.io/team-attendance/', color: '#141414' },
+    footer: 'Invoice' });
 }
-function mailSafe_(to, subject, html) { try { if (to) MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, name: 'Team Attendance' }); } catch (e) { console.log('mail failed: ' + e); } }
+function mailSafe_(to, subject, html) { try { if (to) MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, name: 'Team Attendance', replyTo: PAY_NOTIFY }); } catch (e) { console.log('mail failed: ' + e); } }
+/* One email layout for every mail (design B): colour strip, icon + title, text, optional timeline, rows, amount, button, footer. */
+function mailB_(o) {
+  const F = 'font-family:Arial,Helvetica,sans-serif;', c = o.color || '#f59e0b', soft = o.soft || '#fef3c7', dark = o.dark || '#b45309';
+  const esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  let h = '<table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:28px 0"><tr><td align="center">' +
+    '<table width="520" cellpadding="0" cellspacing="0" style="max-width:520px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e5e8">' +
+    '<tr><td style="height:6px;background:' + c + ';font-size:0;line-height:0">&nbsp;</td></tr>' +
+    '<tr><td style="padding:26px 28px 6px;' + F + '"><table cellpadding="0" cellspacing="0"><tr>' +
+    '<td style="width:46px;height:46px;background:' + soft + ';border-radius:12px;text-align:center;font-size:22px">' + (o.icon || '🔔') + '</td>' +
+    '<td style="padding-left:14px"><div style="font-size:12px;color:' + dark + ';font-weight:bold;letter-spacing:.5px">' + esc(o.kicker) + '</div>' +
+    '<div style="font-size:20px;font-weight:bold;color:#141414">' + esc(o.title) + '</div></td></tr></table></td></tr>' +
+    '<tr><td style="padding:14px 28px 6px;' + F + 'font-size:14px;color:#3a3a3a;line-height:1.6">' + (o.body || '') + '</td></tr>';
+  if (o.timeline) {
+    const t = o.timeline, cell = function (i, d, label, red, edge) {
+      const on = t.at === i, col = red ? '#b91c1c' : '#92400e';
+      return '<td width="33%" style="padding:12px;text-align:center;background:' + (on ? '#fffbeb' : '#ffffff') + ';border:1px solid #fde68a;' + edge + '">' +
+        '<div style="font-size:11px;color:' + col + '">' + d + '</div><div style="font-size:12px;font-weight:bold;color:' + (red ? '#b91c1c' : '#141414') + ';margin-top:3px">' + label + (on ? ' ●' : '') + '</div></td>';
+    };
+    h += '<tr><td style="padding:10px 28px 4px"><table width="100%" cellpadding="0" cellspacing="0" style="' + F + 'border-collapse:separate"><tr>' +
+      cell(0, t.d1, 'Reminder', false, 'border-radius:10px 0 0 10px;') + cell(1, t.d2, 'Due date', false, 'border-left:0;border-right:0;') +
+      cell(2, t.d3, 'Pause', true, 'border-radius:0 10px 10px 0;') + '</tr></table></td></tr>';
+  }
+  if (o.rows && o.rows.length) {
+    h += '<tr><td style="padding:12px 28px 0;' + F + '"><table width="100%" cellpadding="0" cellspacing="0">' + o.rows.map(function (r) {
+      return '<tr><td style="padding:9px 0;color:#6b6b6b;font-size:13px;border-bottom:1px solid #eeeeee">' + esc(r[0]) + '</td>' +
+        '<td align="right" style="padding:9px 0;font-size:13px;color:#141414;font-weight:bold;border-bottom:1px solid #eeeeee">' + esc(r[1]) + '</td></tr>';
+    }).join('') + '</table></td></tr>';
+  }
+  h += '<tr><td style="padding:18px 28px 24px;' + F + '">';
+  if (o.amount != null) h += '<table width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:13px;color:#6b6b6b">' + esc(o.amountLabel || 'Amount due') + '</td>' +
+    '<td align="right" style="font-size:26px;font-weight:bold;color:#141414">' + esc(o.amount) + '</td></tr></table>';
+  if (o.button && o.button.url) h += '<div style="margin-top:18px"><a href="' + o.button.url + '" style="display:inline-block;background:' + (o.button.color || c) +
+    ';color:#ffffff;' + F + 'font-size:14px;font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:10px">' + esc(o.button.text) + '</a></div>';
+  if (o.note) h += '<div style="margin-top:12px;font-size:12px;color:#8a8a8a;line-height:1.6">' + o.note + '</div>';
+  const ph = String(PropertiesService.getScriptProperties().getProperty('SUPPORT_PHONE') || '').trim();
+  h += '</td></tr><tr><td style="padding:16px 28px;border-top:1px solid #eeeeee;' + F + '">' +
+    '<div style="font-size:12px;font-weight:bold;color:#141414">Customer support</div>' +
+    '<div style="font-size:12px;color:#6b6b6b;line-height:1.7;margin-top:3px">Need help? Reply to this email or write to ' +
+    '<a href="mailto:' + PAY_NOTIFY + '" style="color:#141414">' + PAY_NOTIFY + '</a>' +
+    (ph ? '<br>Call / WhatsApp: <a href="tel:' + ph.replace(/[^\d+]/g, '') + '" style="color:#141414">' + esc(ph) + '</a>' : '') + '</div></td></tr>' +
+    '<tr><td style="padding:14px 28px;background:#fafafa;border-top:1px solid #eeeeee;' + F + 'font-size:11px;color:#9a9a9a;line-height:1.6">' +
+    esc(bizName_()) + ' · ' + esc(o.footer || 'Automatic email') + '</td></tr></table></td></tr></table>';
+  return h;
+}
+const MAIL_GREEN = { color: '#16a34a', soft: '#dcfce7', dark: '#15803d' }, MAIL_RED = { color: '#dc2626', soft: '#fee2e2', dark: '#b91c1c' },
+      MAIL_BLUE = { color: '#2563eb', soft: '#dbeafe', dark: '#1d4ed8' };
+function mailWith_(base, o) { Object.keys(base).forEach(function (k) { if (o[k] == null) o[k] = base[k]; }); return mailB_(o); }
 function upiSheet_() {
   const ss = ss_(); let s = ss.getSheetByName('UPI Payments');
   if (!s) {
@@ -793,27 +837,45 @@ function pauseInfo_() {
 function allowPaymentEmails() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'billingReminders') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('billingReminders').timeBased().everyDays(1).atHour(9).inTimezone(TZ).create();
-  MailApp.sendEmail(PAY_NOTIFY, 'Team Attendance — payment emails are on',
-    'You will get an email for every payment, with its UTR and a Confirm button. Bill reminders go out on the 2nd and the 5th at 9 AM.');
+  mailSafe_(PAY_NOTIFY, 'Team Attendance — payment emails are on', mailWith_(MAIL_GREEN, { icon: '✅', kicker: 'ALL SET', title: 'Payment emails are on',
+    body: 'You will get an email for every payment, with its UTR and a Confirm button. Bill reminders go out on the 2nd and the 5th at 9 AM.', footer: 'Setup' }));
 }
 /* Daily: remind the account admins before and on the due date if this month is not paid. */
-function billingReminders() {
-  const day = Number(Utilities.formatDate(new Date(), TZ, 'd'));
+function billingReminders() { sendReminders_(Number(Utilities.formatDate(new Date(), TZ, 'd')), null); }
+/* Sends the bill reminder for this day (2 = 3 days left, 5 = due today, 6 = paused). onlyTo: send just to this address (a sample). */
+function sendReminders_(day, onlyTo) {
   if ([2, 5, 6].indexOf(day) < 0) return;
-  const st = paidState_(); if (st.paid || st.yearly) return;
   const lock = String(PropertiesService.getScriptProperties().getProperty('PAY_LOCK') || '').toLowerCase() === 'on';
-  if (day === 6 && !lock) return;
-  const month = Utilities.formatDate(new Date(), TZ, 'MMMM yyyy'), due = PAY_DUE_DAY + ' ' + Utilities.formatDate(new Date(), TZ, 'MMM');
-  const msg = day === 2 ? 'Your Team Attendance bill for ' + month + ' is due on ' + due + '.' :
-              day === 5 ? 'Your Team Attendance bill for ' + month + ' is due today.' + (lock ? ' Please pay today to avoid a pause from tomorrow.' : '') :
-              'Your Team Attendance service is paused because the bill for ' + month + ' was not paid. Pay now to switch it back on.';
-  const link = 'https://suraj944.github.io/team-attendance/';
-  users_().filter(function (u) { return u.role === 'admin'; }).forEach(function (u) {
-    mailSafe_(emailOf_(u.username), day === 6 ? 'Service paused — payment needed' : 'Bill reminder — ' + month,
-      '<div style="font-family:Arial,sans-serif;font-size:14px"><p>Hi ' + (u.name || '') + ',</p><p>' + msg + '</p>' +
-      '<p><a href="' + link + '" style="background:#141414;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Open Billing</a></p></div>');
+  if (!onlyTo) { const st = paidState_(); if (st.paid || st.yearly) return; if (day === 6 && !lock) return; }
+  const now = new Date(), mon = Utilities.formatDate(now, TZ, 'MMM'), month = Utilities.formatDate(now, TZ, 'MMMM yyyy');
+  // what they are likely to pay: their last plan at today's team size, else "choose a plan"
+  let planName = '', amount = null;
+  try {
+    const last = payList_().filter(function (x) { return x.plan && x.plan !== 'TEST'; })[0];
+    const key = last && Object.keys(PAY_NAMES).filter(function (k) { return PAY_NAMES[k] === last.plan; })[0];
+    if (key) { const n = users_().filter(function (u) { return u.role === 'caller' && u.active === 'yes'; }).length;
+      planName = PAY_NAMES[key] + ' · Monthly'; amount = PAY_PLANS[key][n <= 50 ? 0 : n <= 150 ? 1 : 2]; }
+  } catch (e) {}
+  const link = 'https://suraj944.github.io/team-attendance/', due = PAY_DUE_DAY + ' ' + mon;
+  const k = day === 2 ? { icon: '⏰', kicker: 'PAYMENT REMINDER', title: (PAY_DUE_DAY - day) + ' days left to pay', at: 0, subj: '⏰ ' + (PAY_DUE_DAY - day) + ' days left — Team Attendance bill' } :
+            day === 5 ? { icon: '📅', kicker: 'DUE TODAY', title: 'Your bill is due today', at: 1, subj: '📅 Due today — Team Attendance bill' } :
+                        { icon: '⛔', kicker: 'SERVICE PAUSED', title: 'Your service is paused', at: 2, subj: '⛔ Service paused — payment needed' };
+  const rows = [['Billing month', month], ['Due date', due + ' ' + Utilities.formatDate(now, TZ, 'yyyy')]]; if (planName) rows.unshift(['Plan', planName]);
+  const list = onlyTo ? [{ name: 'Suraj', email: onlyTo }] : users_().filter(function (u) { return u.role === 'admin'; }).map(function (u) { return { name: u.name, email: emailOf_(u.username) }; });
+  list.forEach(function (u) {
+    const nm = String(u.name || '').replace(/</g, '&lt;');
+    const body = day === 2 ? 'Hi ' + nm + ', your bill for <b>' + month + '</b> is due on <b>' + due + '</b>.' + (lock || onlyTo ? ' If it isn\'t paid by then, the service pauses from ' + (PAY_DUE_DAY + 1) + ' ' + mon + '.' : '') :
+                 day === 5 ? 'Hi ' + nm + ', your bill for <b>' + month + '</b> is due <b>today</b>.' + (lock || onlyTo ? ' Please pay today so the service keeps running tomorrow.' : '') :
+                 'Hi ' + nm + ', your bill for <b>' + month + '</b> was not paid, so the service is paused. Pay now and it switches back on straight away.';
+    const base = day === 6 ? MAIL_RED : {};
+    mailSafe_(u.email, k.subj, mailWith_(base, { icon: k.icon, kicker: k.kicker, title: k.title, body: body,
+      timeline: { at: k.at, d1: '2 ' + mon, d2: PAY_DUE_DAY + ' ' + mon, d3: (PAY_DUE_DAY + 1) + ' ' + mon }, rows: rows,
+      amount: amount != null ? inr_(amount) : null, button: { text: amount != null ? 'Pay ' + inr_(amount) + ' now' : 'Open Billing', url: link },
+      note: 'UPI, QR or card, all on the Billing page. Already paid? You can ignore this email.', footer: 'Automatic bill reminder' }));
   });
 }
+/* Run from the editor to see the reminder emails: sends the "3 days left" sample to you. */
+function sendSampleReminder() { sendReminders_(2, PAY_NOTIFY); }
 function payList_() {
   const s = paySheet_();
   return s.getDataRange().getDisplayValues().slice(1).filter(function (r) { return r[7]; }).map(function (r) {
@@ -863,15 +925,14 @@ const API = {
     const amt = test ? 1 : pr.amount, planName = test ? 'TEST' : PAY_NAMES[plan];
     let link = '';
     try { link = ScriptApp.getService().getUrl() + '?confirm=' + utr + '&k=' + paySign_(utr); } catch (e) {}
-    mailSafe_(PAY_NOTIFY, 'New UPI payment ' + inr_(amt) + ' — UTR ' + utr,
-      '<div style="font-family:Arial,sans-serif;font-size:14px"><p><b>' + me.name + '</b> says they paid <b>' + inr_(amt) + '</b> by UPI.</p>' +
-      '<p>Plan: ' + planName + ' (' + (cycle === 'y' ? 'Yearly' : 'Monthly') + ')<br>UTR: <b>' + utr + '</b><br>Receipt email: ' + (email || '—') + '</p>' +
-      '<p>Check your bank app for this UTR. If the money is there, confirm it:</p>' +
-      '<p><a href="' + link + '" style="background:#141414;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Confirm payment</a></p>' +
-      '<p style="color:#888;font-size:12px">Or tick "Confirmed" on the UPI Payments sheet.</p></div>');
-    mailSafe_(email, 'We received your payment details — ' + inr_(amt),
-      '<div style="font-family:Arial,sans-serif;font-size:14px"><p>Thanks! We received your UPI payment details for <b>' + inr_(amt) + '</b> (UTR ' + utr + ').</p>' +
-      '<p>We are checking it now. You will get your invoice by email as soon as it is confirmed.</p><p>— Team Attendance</p></div>');
+    const cyc = cycle === 'y' ? 'Yearly' : 'Monthly';
+    mailSafe_(PAY_NOTIFY, (test ? '[TEST] ' : '') + 'New UPI payment ' + inr_(amt) + ' — UTR ' + utr, mailWith_(MAIL_BLUE, { icon: '💰', kicker: test ? 'TEST PAYMENT' : 'NEW UPI PAYMENT',
+      title: me.name + ' paid ' + inr_(amt), body: 'Open your bank app and look for this UTR. If the money is there, tap <b>Confirm payment</b>. The invoice then goes to the buyer and to you.',
+      rows: [['UTR', utr], ['Plan', planName + ' (' + cyc + ')'], ['Paid by', me.name], ['Receipt email', email || '—']], amountLabel: 'Amount', amount: inr_(amt),
+      button: { text: 'Confirm payment', url: link, color: '#16a34a' }, note: 'Or tick "Confirmed" on the UPI Payments sheet.', footer: 'Payment alert' }));
+    mailSafe_(email, 'We received your payment details — ' + inr_(amt), mailWith_(MAIL_BLUE, { icon: '⏳', kicker: 'PAYMENT RECEIVED · CHECKING',
+      title: 'Thanks! We are checking your payment', body: 'Hi ' + String(me.name).replace(/</g, '&lt;') + ', we got your UPI payment details. We check it with the bank and then email your invoice. Nothing else to do.',
+      rows: [['UTR', utr], ['Plan', planName + ' (' + cyc + ')']], amountLabel: 'Amount', amount: inr_(amt), footer: 'Payment receipt' }));
     try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {}
     return { ok: true };
   },
