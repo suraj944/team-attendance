@@ -1639,6 +1639,12 @@
   .pmform input{height:40px !important;font-size:14px !important;letter-spacing:.05em}
   .pmform button{height:40px !important;border-radius:12px !important;font-weight:600 !important;width:100% !important;margin:4px 0 0 !important}
   .pmnote{margin:8px 0 0;font-size:11px;color:#8a8a86;text-align:center}
+  .paymodal .pmagree{display:flex !important;align-items:flex-start;gap:7px;margin:10px 0 8px !important;font-size:11px !important;line-height:1.45;color:#6b6b68 !important;font-weight:400 !important;cursor:pointer;text-align:left}
+  .paymodal .pmagree input{width:14px !important;height:14px !important;margin:1px 0 0 !important;flex:none;accent-color:#141414}
+  .paymodal .pmagree a{color:#141414;text-decoration:underline}
+  .paymodal .pmrules{font-size:11px;line-height:1.5;color:#5a5a57;background:#f6f6f4;border-radius:10px;padding:9px 11px;margin:0 0 9px;text-align:left}
+  .paymodal .pmrules ul{margin:5px 0 0;padding-left:16px}
+  .paymodal .pmrules.hidden{display:none}
   .paymodal .pmhead h2{margin:0 !important;padding:0 !important;text-align:left}
   .paymodal .pmhead p{margin:2px 0 0 !important;font-size:12.5px !important;text-align:left}
   .paymodal .pmnote{font-size:11px !important;line-height:1.45 !important;color:#8a8a86 !important;margin:10px 0 0 !important}
@@ -2270,6 +2276,16 @@
     <form id="pmForm" class="pmform" autocomplete="off">
       <label for="pmUtr">After paying, enter the 12-digit UTR / transaction ID</label>
       <input id="pmUtr" inputmode="numeric" maxlength="12" placeholder="e.g. 401234567890">
+      <label class="pmagree"><input type="checkbox" id="pmAgree"> <span>I agree to the <a href="#" id="pmRulesLink">payment rules</a>. All payments are final and non-refundable.</span></label>
+      <div class="pmrules hidden" id="pmRules">
+        <b>Payment rules</b>
+        <ul><li>All payments are final. There are no refunds, full or partial, for any reason, including a change of mind or not using the service.</li>
+        <li>Please check your plan, team size and amount before you pay.</li>
+        <li>The bill for each month is due on the 5th. If it is not paid, the service may pause from the 6th until it is paid.</li>
+        <li>An upgrade in the middle of the month costs only the difference for the days left.</li>
+        <li>Plans and prices may change; any change applies from the next bill.</li>
+        <li>Questions? Write to surajsingh511921@gmail.com.</li></ul>
+      </div>
       <button type="submit" id="pmDone">I've paid</button>
     </form>
     <div class="pmor"><span>or</span></div>
@@ -3307,13 +3323,14 @@ async function openPay(){
   $("pmFor").textContent = TEST ? "₹1 TEST payment — does not count as paid" : pl.n + " plan · " + (BILL_CYC === "y" ? "12 months" : MONTHS[new Date().getMonth()] + " " + new Date().getFullYear());
   const em = (A && A.me && A.me.email) || "";
   $("pmMail").innerHTML = em ? "Receipt and invoice will be emailed to <b>" + esc(em) + "</b>" : "Add your email in <b>My profile</b> to get the invoice by email.";
-  $("pmUtr").value = ""; $("pmQr").innerHTML = '<span class="pmload">Loading QR…</span>';
+  $("pmUtr").value = ""; $("pmAgree").checked = false; $("pmRules").classList.add("hidden"); $("pmQr").innerHTML = '<span class="pmload">Loading QR…</span>';
   $("upiModal").classList.remove("hidden");
   try{ const qr = (await loadQR())(0, "M"); qr.addData(link); qr.make(); $("pmQr").innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
   catch(e){ $("pmQr").innerHTML = '<span class="pmload">QR could not load — use the UPI ID below</span>'; }
 }
 $("bPayBtn").onclick = openPay; $("bPayBtn2").onclick = openPay; $("bPauseBtn").onclick = openPay;
-$("pmCard").onclick = () => { $("upiModal").classList.add("hidden"); rzpPay(); };
+$("pmCard").onclick = () => { if (!$("pmAgree").checked){ toast("Please tick the box to agree to the payment rules"); $("pmAgree").focus(); return; } $("upiModal").classList.add("hidden"); rzpPay(); };
+$("pmRulesLink").onclick = e => { e.preventDefault(); $("pmRules").classList.toggle("hidden"); };
 $("pmClose").onclick = () => $("upiModal").classList.add("hidden");
 $("upiModal").addEventListener("click", e => { if (e.target.id === "upiModal") $("upiModal").classList.add("hidden"); });
 $("pmCopy").onclick = () => { const id = $("pmUpi").textContent; try{ navigator.clipboard.writeText(id); toast("UPI ID copied"); } catch(e){ toast(id); } };
@@ -3321,9 +3338,10 @@ $("pmUtr").addEventListener("input", e => { e.target.value = e.target.value.repl
 $("pmForm").onsubmit = async e => {
   e.preventDefault(); const u = v("pmUtr").trim();
   if (!/^\d{12}$/.test(u)){ toast("Enter the 12-digit UTR from your UPI app"); $("pmUtr").focus(); return; }
+  if (!$("pmAgree").checked){ toast("Please tick the box to agree to the payment rules"); $("pmAgree").focus(); return; }
   $("pmDone").disabled = true; $("pmDone").textContent = "Sending…";
   try{
-    await call("payUpi", { utr: u, plan: BILL_PLAN, cycle: BILL_CYC, test: /[?&]paytest=1/.test(location.search) });
+    await call("payUpi", { utr: u, plan: BILL_PLAN, cycle: BILL_CYC, test: /[?&]paytest=1/.test(location.search), agree: true });
     await payCfg(true);
     $("upiModal").classList.add("hidden"); toast("Thanks! We'll confirm your payment within 24 hours"); renderBilling();
   }catch(err){ if (err.message !== "SESSION_EXPIRED") toast(err.message); }

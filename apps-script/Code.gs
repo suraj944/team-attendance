@@ -914,6 +914,7 @@ const API = {
     const me = auth_(p.token, true), utr = String(p.utr || '').replace(/\D/g, '');
     if (!/^\d{12}$/.test(utr)) throw new Error('Enter the 12-digit UTR from your UPI app.');
     if (upiRows_().some(function (u) { return u.utr === utr; })) throw new Error('This UTR has already been sent.');
+    if (p.agree !== true) throw new Error('Please tick the box to agree to the payment rules.');
     const plan = String(p.plan || ''), cycle = p.cycle === 'y' ? 'y' : 'm';
     const test = p.test === true && me.role === 'admin';
     const pr = test ? { callers: '', amount: 1 } : payPrice_(plan, cycle);   // ₹1 test payment: recorded, but never counts as paid
