@@ -4815,7 +4815,8 @@ async function openPay(){
   try{ const qr = (await loadQR())(0, "M"); qr.addData(link); qr.make(); $("pmQr").innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
   catch(e){ $("pmQr").innerHTML = '<span class="pmload">QR could not load — use the UPI ID below</span>'; }
 }
-$("bPayBtn").onclick = openPay;
+$("bPayBtn").onclick = openPay; $("bPayBtn2").onclick = openPay; $("bPauseBtn").onclick = openPay;
+$("pmCard").onclick = () => { $("upiModal").classList.add("hidden"); rzpPay(); };
 $("pmClose").onclick = () => $("upiModal").classList.add("hidden");
 $("upiModal").addEventListener("click", e => { if (e.target.id === "upiModal") $("upiModal").classList.add("hidden"); });
 $("pmCopy").onclick = () => { const id = $("pmUpi").textContent; try{ navigator.clipboard.writeText(id); toast("UPI ID copied"); } catch(e){ toast(id); } };
