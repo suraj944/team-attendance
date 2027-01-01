@@ -2135,7 +2135,7 @@
   <section id="a_billing" class="hidden">
     <div class="pausebar hidden" id="bPauseBar"><div><b>Service paused</b><span id="bPauseTxt"></span></div><button type="button" id="bPauseBtn">Pay now</button></div>
     <div class="toolbar bacts">
-      <button type="button" class="ghost" data-bprev="Invoices download">Download invoices</button>
+      <button type="button" class="ghost" id="bDlInv">Download invoices</button>
       <button type="button" id="bPayBtn">Pay now</button>
     </div>
     <div class="bzgrid">
@@ -3339,17 +3339,22 @@ function renderBilling(){
   const mIdx = m => { const a = String(m || "").split("-"); return (+a[0]) * 12 + (+a[1]) - 1; };
   const paidNow = pays.find(x => x.month === thisM || (x.cycle === "Yearly" && mIdx(thisM) - mIdx(x.month) >= 0 && mIdx(thisM) - mIdx(x.month) < 12));
   const upiWait = !paidNow && cfg && cfg.upiPending;
-  if (!PAYBUSY){ $("bPayBtn").textContent = paidNow ? "Paid ✓" : upiWait ? "Payment sent" : "Pay now"; $("bPayBtn").disabled = !!(paidNow || upiWait); $("bPayBtn").classList.toggle("paidok", !!(paidNow || upiWait)); }
+  // upgrade in the middle of a paid month: only the difference for the days left
+  let upgrade = 0;
+  if (paidNow && cfg && cfg.state && !cfg.state.yearly && BILL_CYC === "m" && P.m != null && P.m > cfg.state.paid)
+    upgrade = Math.ceil((P.m - cfg.state.paid) * cfg.state.daysLeft / cfg.state.days);
+  if (!PAYBUSY){ const done = (paidNow && !upgrade) || upiWait; $("bPayBtn").textContent = upgrade ? "Pay difference" : paidNow ? "Paid ✓" : upiWait ? "Payment sent" : "Pay now"; $("bPayBtn").disabled = !!done; $("bPayBtn").classList.toggle("paidok", !!done); }
   $("bNote").textContent = !cfg ? "" : cfg.enabled ? (cfg.test ? "Test mode — no real money is taken. " : "") + "Pay by UPI or card. Card payments are handled by Razorpay." : cfg.upi ? "Pay by UPI. UPI payments are confirmed within 24 hours." : "Online payment will be switched on soon.";
   if (!cfg) payCfg().then(() => { if (!$("a_billing").classList.contains("hidden")) renderBilling(); });
   $("bPlanN").textContent = P.pl.n + " plan";
-  $("bRate").textContent = P.m == null ? "Custom price" : inr(BILL_PRICE);
+  $("bRate").textContent = P.m == null ? "Custom price" : inr(P.m * (yr ? 10 : 1));
   $("bPer").textContent = P.m == null ? "" : yr ? "a year · billed yearly" : "a month";
   $("bUsers").textContent = users;
   $("bAmtL").textContent = yr ? "This year's bill" : "This month's bill";
   $("bLimit").textContent = P.sl === 2 ? "In the above-150 callers band" : (P.sl ? "In the 51–150 callers band" : "In the up-to-50 callers band");
   $("bAmt").textContent = P.m == null ? "—" : inr(BILL_PRICE);
   $("bCalc").textContent = P.m == null ? "We'll send you a quote" : yr ? "Paid once for 12 months" : P.pl.n + " plan, every month";
+  if (upgrade){ BILL_PRICE = upgrade; $("bAmt").textContent = inr(upgrade); $("bCalc").textContent = "Difference for the " + cfg.state.daysLeft + " days left this month"; $("bAmtL").textContent = "Upgrade to " + P.pl.n; }
   $("bDue").textContent = due.getDate() + " " + MONTHS[due.getMonth()].slice(0, 3) + " " + due.getFullYear();
   $("bDueIn").textContent = "In " + days + " day" + (days === 1 ? "" : "s");
   $("bTo").textContent = (A && A.me && A.me.name) || "Admin";
@@ -3363,7 +3368,7 @@ function renderBilling(){
   }
   { rows.length = 0;
     pays.forEach(x => { const d = new Date(x.month + "-01");
-      rows.push("<tr><td>" + (isNaN(d) ? esc(x.month) : MONTHS[d.getMonth()] + " " + d.getFullYear()) + (x.cycle === "Yearly" ? " <small>(year)</small>" : "") + "</td><td>" + esc(x.paymentId) + "</td><td class='num'>" + inr(x.amount) + "</td><td><span class='pill done'>Paid</span></td><td class='num'><button type='button' class='small ghost' data-inv='" + pays.indexOf(x) + "'>Invoice</button></td></tr>"); });
+      rows.push("<tr><td>" + (isNaN(d) ? esc(x.month) : MONTHS[d.getMonth()] + " " + d.getFullYear()) + (x.cycle === "Yearly" ? " <small>(year)</small>" : "") + "</td><td>" + esc(x.paymentId) + "</td><td class='num'>" + inr(x.amount) + "</td><td><span class='pill done'>Paid</span></td><td class='num'><button type='button' class='small ghost' data-inv='" + pays.indexOf(x) + "'>" + (x.invoiceNo ? esc(x.invoiceNo) : "Invoice") + "</button></td></tr>"); });
     if (!paidNow) rows.unshift("<tr><td>" + MONTHS[now.getMonth()] + " " + now.getFullYear() + "</td><td>" + (upiWait ? "UPI " + esc(cfg.upiPending.utr) : "—") + "</td><td class='num'>" + (upiWait ? inr(cfg.upiPending.amount) : BILL_PRICE ? inr(BILL_PRICE) : "—") + "</td><td><span class='pill " + (upiWait ? "warn" : "out") + "'>" + (upiWait ? "Checking" : "Due") + "</span></td><td></td></tr>");
   }
   $("bBody").innerHTML = rows.join("");
@@ -4816,11 +4821,12 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function invoiceWin(x){
   const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN"), d = new Date(String(x.month) + "-01T00:00:00");
   const period = isNaN(d) ? x.month : (x.cycle === "Yearly" ? "12 months from " : "") + MONTHS[d.getMonth()] + " " + d.getFullYear();
-  const no = "TA-" + String(x.month).replace(/\D/g, "") + "-" + String(x.paymentId || "").replace(/\W/g, "").slice(-6).toUpperCase();
+  const no = x.invoiceNo || ("TA-" + String(x.month).replace(/\D/g, "") + "-" + String(x.paymentId || "").replace(/\W/g, "").slice(-6).toUpperCase());
+  const biz = (PAYCFG && PAYCFG.business) || "Team Attendance";
   const me = (A && A.me) || {};
   const row = (a, b) => "<tr><td>" + a + "</td><td>" + esc(String(b || "—")) + "</td></tr>";
   const html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Invoice " + no + "</title><style>body{font-family:Inter,Arial,sans-serif;background:#f4f4f2;margin:0;padding:30px;color:#141414}.c{max-width:560px;margin:auto;background:#fff;border:1px solid #e5e5e3;border-radius:16px;padding:28px}h1{font-size:20px;margin:0}.s{color:#777;margin:4px 0 20px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border-bottom:1px solid #f0f0ee}td:last-child{text-align:right;font-weight:600}.t{margin-top:16px;background:#141414;color:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;font-size:16px}.n{color:#999;font-size:12px;margin-top:16px}.p{margin-top:18px;text-align:center}button{height:40px;padding:0 20px;border-radius:10px;border:0;background:#141414;color:#fff;font-weight:600;cursor:pointer}@media print{body{background:#fff;padding:0}.p{display:none}.c{border:0}}</style></head><body><div class='c'>" +
-    "<div style='display:flex;justify-content:space-between;align-items:baseline'><h1>Team Attendance</h1><b>INVOICE</b></div><p class='s'>Invoice no. " + no + "</p><table>" +
+    "<div style='display:flex;justify-content:space-between;align-items:baseline'><h1>" + esc(biz) + "</h1><b>INVOICE</b></div><p class='s'>Invoice no. " + no + "</p><table>" +
     row("Billed to", me.name) + row("Email", me.email) + row("Plan", x.plan + " (" + x.cycle + ")") + row("For", period) +
     row("Paid by", /^UPI /.test(x.paymentId) ? "UPI" : "Razorpay") + row("Reference", x.paymentId) + row("Paid on", x.paidOn) +
     "</table><div class='t'><span>Total paid</span><b>" + inr(x.amount) + "</b></div><p class='n'>Thank you for your payment.</p><div class='p'><button onclick='print()'>Download / Print</button></div></div></body></html>";
@@ -4832,6 +4838,16 @@ document.addEventListener("click", e => {
   const x = ((PAYCFG && PAYCFG.payments) || [])[+b.dataset.inv]; if (x) invoiceWin(x);
 });
 $("bEditMail").onclick = () => { const t = document.querySelector('.side [data-atab="profile"]'); if (t) t.click(); setTimeout(() => $("pfEmail") && $("pfEmail").focus(), 300); };
+
+$("bDlInv").onclick = async () => {
+  const pays = (PAYCFG && PAYCFG.payments) || [];
+  if (!pays.length){ toast("No paid invoices yet"); return; }
+  try{ const XLSX = await loadXLSX(), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Invoice No.", "For month", "Plan", "Cycle", "Amount (₹)", "Paid by", "Reference", "Paid on"]]
+      .concat(pays.map(x => [x.invoiceNo || "", x.month, x.plan, x.cycle, Number(x.amount) || 0, /^UPI /.test(x.paymentId) ? "UPI" : "Razorpay", x.paymentId, x.paidOn]))), "Invoices");
+    XLSX.writeFile(wb, "Team_Attendance_invoices.xlsx");
+  }catch(e){ toast("Download failed"); }
+};
 /* ================= TA Assistant ================= */
 const TA = { open: false, nudged: false };
 const TA_Q = [
