@@ -3297,11 +3297,12 @@ async function openPay(){
   if (!PAY_UPI && cfg.enabled){ rzpPay(); return; }
   if (!PAY_UPI){ toast("Online payment is not switched on yet. Please contact us to pay."); return; }
   $("pmCard").disabled = !cfg.enabled; $("pmCard").textContent = cfg.enabled ? "Pay by debit or credit card" : "Card payment — coming soon";
-  const inr = n => "₹" + Number(n).toLocaleString("en-IN"), k = payKey(), amt = BILL_PRICE;
-  const pl = PLANS.find(x => x.k === BILL_PLAN), note = "TA-" + k + " " + pl.n + (BILL_CYC === "y" ? " yearly" : "");
+  const TEST = /[?&]paytest=1/.test(location.search);   // owner-only ₹1 test: add ?paytest=1 to the address
+  const inr = n => "₹" + Number(n).toLocaleString("en-IN"), k = payKey(), amt = TEST ? 1 : BILL_PRICE;
+  const pl = PLANS.find(x => x.k === BILL_PLAN), note = TEST ? "TA TEST " + k : "TA-" + k + " " + pl.n + (BILL_CYC === "y" ? " yearly" : "");
   const link = "upi://pay?pa=" + encodeURIComponent(PAY_UPI) + "&pn=" + encodeURIComponent(PAY_NAME) + "&am=" + amt + ".00&cu=INR&tn=" + encodeURIComponent(note);
   $("pmAmt").textContent = inr(amt); $("pmUpi").textContent = PAY_UPI; $("pmApp").href = link;
-  $("pmFor").textContent = pl.n + " plan · " + (BILL_CYC === "y" ? "12 months" : MONTHS[new Date().getMonth()] + " " + new Date().getFullYear());
+  $("pmFor").textContent = TEST ? "₹1 TEST payment — does not count as paid" : pl.n + " plan · " + (BILL_CYC === "y" ? "12 months" : MONTHS[new Date().getMonth()] + " " + new Date().getFullYear());
   $("pmUtr").value = ""; $("pmQr").innerHTML = '<span class="pmload">Loading QR…</span>';
   $("upiModal").classList.remove("hidden");
   try{ const qr = (await loadQR())(0, "M"); qr.addData(link); qr.make(); $("pmQr").innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
@@ -3318,7 +3319,7 @@ $("pmForm").onsubmit = async e => {
   if (!/^\d{12}$/.test(u)){ toast("Enter the 12-digit UTR from your UPI app"); $("pmUtr").focus(); return; }
   $("pmDone").disabled = true; $("pmDone").textContent = "Sending…";
   try{
-    await call("payUpi", { utr: u, plan: BILL_PLAN, cycle: BILL_CYC });
+    await call("payUpi", { utr: u, plan: BILL_PLAN, cycle: BILL_CYC, test: /[?&]paytest=1/.test(location.search) });
     await payCfg(true);
     $("upiModal").classList.add("hidden"); toast("Thanks! We'll confirm your payment within 24 hours"); renderBilling();
   }catch(err){ if (err.message !== "SESSION_EXPIRED") toast(err.message); }

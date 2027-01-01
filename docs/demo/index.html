@@ -784,7 +784,7 @@ function payList_() {
   const s = paySheet_();
   return s.getDataRange().getDisplayValues().slice(1).filter(function (r) { return r[7]; }).map(function (r) {
     return { paidOn: r[0], month: r[1], plan: r[2], cycle: r[3], callers: r[4], amount: r[5], orderId: r[6], paymentId: r[7] };
-  }).concat(upiRows_().filter(function (u) { return u.confirmed; }).map(function (u) {
+  }).concat(upiRows_().filter(function (u) { return u.confirmed && u.plan !== 'TEST'; }).map(function (u) {
     return { paidOn: u.paidOn, month: u.month, plan: u.plan, cycle: u.cycle, callers: u.callers, amount: u.amount, orderId: '', paymentId: 'UPI ' + u.utr };
   })).reverse().slice(0, 24);
 }
@@ -796,7 +796,7 @@ const API = {
     auth_(p.token, true);
     const k = payKeys_();
     const thisM = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
-    const pend = upiRows_().filter(function (u) { return !u.confirmed && u.month === thisM; }).pop() || null;
+    const pend = upiRows_().filter(function (u) { return !u.confirmed && u.month === thisM && u.plan !== 'TEST'; }).pop() || null;
     return { enabled: !!(k.id && k.secret), keyId: k.id, test: /^rzp_test_/.test(k.id), payments: payList_(), upi: PAY_UPI, upiPending: pend };
   },
   payOrder: function (p) {
@@ -819,9 +819,10 @@ const API = {
     if (!/^\d{12}$/.test(utr)) throw new Error('Enter the 12-digit UTR from your UPI app.');
     if (upiRows_().some(function (u) { return u.utr === utr; })) throw new Error('This UTR has already been sent.');
     const plan = String(p.plan || ''), cycle = p.cycle === 'y' ? 'y' : 'm', pr = payPrice_(plan, cycle);
+    const test = p.test === true && me.role === 'admin';   // ₹1 test payment: recorded, but never counts as paid
     const s = upiSheet_(), row = s.getLastRow() + 1;
     s.getRange(row, 1, 1, 9).setValues([[Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + Utilities.formatDate(new Date(), TZ, 'yyyy-MM'),
-      PAY_NAMES[plan], cycle === 'y' ? 'Yearly' : 'Monthly', pr.callers, pr.amount, "'" + utr, me.name, false]]);
+      test ? 'TEST' : PAY_NAMES[plan], cycle === 'y' ? 'Yearly' : 'Monthly', pr.callers, test ? 1 : pr.amount, "'" + utr, me.name, false]]);
     s.getRange(row, 9).insertCheckboxes();
     try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {}
     return { ok: true };
@@ -4805,11 +4806,12 @@ async function openPay(){
   if (!PAY_UPI && cfg.enabled){ rzpPay(); return; }
   if (!PAY_UPI){ toast("Online payment is not switched on yet. Please contact us to pay."); return; }
   $("pmCard").disabled = !cfg.enabled; $("pmCard").textContent = cfg.enabled ? "Pay by debit or credit card" : "Card payment — coming soon";
-  const inr = n => "₹" + Number(n).toLocaleString("en-IN"), k = payKey(), amt = BILL_PRICE;
-  const pl = PLANS.find(x => x.k === BILL_PLAN), note = "TA-" + k + " " + pl.n + (BILL_CYC === "y" ? " yearly" : "");
+  const TEST = /[?&]paytest=1/.test(location.search);   // owner-only ₹1 test: add ?paytest=1 to the address
+  const inr = n => "₹" + Number(n).toLocaleString("en-IN"), k = payKey(), amt = TEST ? 1 : BILL_PRICE;
+  const pl = PLANS.find(x => x.k === BILL_PLAN), note = TEST ? "TA TEST " + k : "TA-" + k + " " + pl.n + (BILL_CYC === "y" ? " yearly" : "");
   const link = "upi://pay?pa=" + encodeURIComponent(PAY_UPI) + "&pn=" + encodeURIComponent(PAY_NAME) + "&am=" + amt + ".00&cu=INR&tn=" + encodeURIComponent(note);
   $("pmAmt").textContent = inr(amt); $("pmUpi").textContent = PAY_UPI; $("pmApp").href = link;
-  $("pmFor").textContent = pl.n + " plan · " + (BILL_CYC === "y" ? "12 months" : MONTHS[new Date().getMonth()] + " " + new Date().getFullYear());
+  $("pmFor").textContent = TEST ? "₹1 TEST payment — does not count as paid" : pl.n + " plan · " + (BILL_CYC === "y" ? "12 months" : MONTHS[new Date().getMonth()] + " " + new Date().getFullYear());
   $("pmUtr").value = ""; $("pmQr").innerHTML = '<span class="pmload">Loading QR…</span>';
   $("upiModal").classList.remove("hidden");
   try{ const qr = (await loadQR())(0, "M"); qr.addData(link); qr.make(); $("pmQr").innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
@@ -4826,7 +4828,7 @@ $("pmForm").onsubmit = async e => {
   if (!/^\d{12}$/.test(u)){ toast("Enter the 12-digit UTR from your UPI app"); $("pmUtr").focus(); return; }
   $("pmDone").disabled = true; $("pmDone").textContent = "Sending…";
   try{
-    await call("payUpi", { utr: u, plan: BILL_PLAN, cycle: BILL_CYC });
+    await call("payUpi", { utr: u, plan: BILL_PLAN, cycle: BILL_CYC, test: /[?&]paytest=1/.test(location.search) });
     await payCfg(true);
     $("upiModal").classList.add("hidden"); toast("Thanks! We'll confirm your payment within 24 hours"); renderBilling();
   }catch(err){ if (err.message !== "SESSION_EXPIRED") toast(err.message); }

@@ -714,7 +714,7 @@ function payList_() {
   const s = paySheet_();
   return s.getDataRange().getDisplayValues().slice(1).filter(function (r) { return r[7]; }).map(function (r) {
     return { paidOn: r[0], month: r[1], plan: r[2], cycle: r[3], callers: r[4], amount: r[5], orderId: r[6], paymentId: r[7] };
-  }).concat(upiRows_().filter(function (u) { return u.confirmed; }).map(function (u) {
+  }).concat(upiRows_().filter(function (u) { return u.confirmed && u.plan !== 'TEST'; }).map(function (u) {
     return { paidOn: u.paidOn, month: u.month, plan: u.plan, cycle: u.cycle, callers: u.callers, amount: u.amount, orderId: '', paymentId: 'UPI ' + u.utr };
   })).reverse().slice(0, 24);
 }
@@ -726,7 +726,7 @@ const API = {
     auth_(p.token, true);
     const k = payKeys_();
     const thisM = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
-    const pend = upiRows_().filter(function (u) { return !u.confirmed && u.month === thisM; }).pop() || null;
+    const pend = upiRows_().filter(function (u) { return !u.confirmed && u.month === thisM && u.plan !== 'TEST'; }).pop() || null;
     return { enabled: !!(k.id && k.secret), keyId: k.id, test: /^rzp_test_/.test(k.id), payments: payList_(), upi: PAY_UPI, upiPending: pend };
   },
   payOrder: function (p) {
@@ -749,9 +749,10 @@ const API = {
     if (!/^\d{12}$/.test(utr)) throw new Error('Enter the 12-digit UTR from your UPI app.');
     if (upiRows_().some(function (u) { return u.utr === utr; })) throw new Error('This UTR has already been sent.');
     const plan = String(p.plan || ''), cycle = p.cycle === 'y' ? 'y' : 'm', pr = payPrice_(plan, cycle);
+    const test = p.test === true && me.role === 'admin';   // ₹1 test payment: recorded, but never counts as paid
     const s = upiSheet_(), row = s.getLastRow() + 1;
     s.getRange(row, 1, 1, 9).setValues([[Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + Utilities.formatDate(new Date(), TZ, 'yyyy-MM'),
-      PAY_NAMES[plan], cycle === 'y' ? 'Yearly' : 'Monthly', pr.callers, pr.amount, "'" + utr, me.name, false]]);
+      test ? 'TEST' : PAY_NAMES[plan], cycle === 'y' ? 'Yearly' : 'Monthly', pr.callers, test ? 1 : pr.amount, "'" + utr, me.name, false]]);
     s.getRange(row, 9).insertCheckboxes();
     try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {}
     return { ok: true };
