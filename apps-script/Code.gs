@@ -838,15 +838,15 @@ function allowPaymentEmails() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'billingReminders') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('billingReminders').timeBased().everyDays(1).atHour(9).inTimezone(TZ).create();
   mailSafe_(PAY_NOTIFY, 'Team Attendance — payment emails are on', mailWith_(MAIL_GREEN, { icon: '✅', kicker: 'ALL SET', title: 'Payment emails are on',
-    body: 'You will get an email for every payment, with its UTR and a Confirm button. Bill reminders go out on the 2nd and the 5th at 9 AM.', footer: 'Setup' }));
+    body: 'You will get an email for every payment, with its UTR and a Confirm button. Bill reminders go out on the 3rd (2 days before) and the 5th (due date) at 9 AM. The service pauses on the 6th if the lock is on.', footer: 'Setup' }));
 }
 /* Daily: remind the account admins before and on the due date if this month is not paid. */
 function billingReminders() { sendReminders_(Number(Utilities.formatDate(new Date(), TZ, 'd')), null); }
-/* Sends the bill reminder for this day (2 = 3 days left, 5 = due today, 6 = paused). onlyTo: send just to this address (a sample). */
+/* Sends the bill reminder for this day (3rd = 2 days left, 5th = due today, 6th = paused). onlyTo: send just to this address (a sample). */
 function sendReminders_(day, onlyTo) {
-  if ([2, 5, 6].indexOf(day) < 0) return;
+  if ([PAY_DUE_DAY - 2, PAY_DUE_DAY, PAY_DUE_DAY + 1].indexOf(day) < 0) return;
   const lock = String(PropertiesService.getScriptProperties().getProperty('PAY_LOCK') || '').toLowerCase() === 'on';
-  if (!onlyTo) { const st = paidState_(); if (st.paid || st.yearly) return; if (day === 6 && !lock) return; }
+  if (!onlyTo) { const st = paidState_(); if (st.paid || st.yearly) return; if (day === PAY_DUE_DAY + 1 && !lock) return; }
   const now = new Date(), mon = Utilities.formatDate(now, TZ, 'MMM'), month = Utilities.formatDate(now, TZ, 'MMMM yyyy');
   // what they are likely to pay: their last plan at today's team size, else "choose a plan"
   let planName = '', amount = null;
@@ -857,25 +857,25 @@ function sendReminders_(day, onlyTo) {
       planName = PAY_NAMES[key] + ' · Monthly'; amount = PAY_PLANS[key][n <= 50 ? 0 : n <= 150 ? 1 : 2]; }
   } catch (e) {}
   const link = 'https://suraj944.github.io/team-attendance/', due = PAY_DUE_DAY + ' ' + mon;
-  const k = day === 2 ? { icon: '⏰', kicker: 'PAYMENT REMINDER', title: (PAY_DUE_DAY - day) + ' days left to pay', at: 0, subj: '⏰ ' + (PAY_DUE_DAY - day) + ' days left — Team Attendance bill' } :
-            day === 5 ? { icon: '📅', kicker: 'DUE TODAY', title: 'Your bill is due today', at: 1, subj: '📅 Due today — Team Attendance bill' } :
+  const k = day === PAY_DUE_DAY - 2 ? { icon: '⏰', kicker: 'PAYMENT REMINDER', title: (PAY_DUE_DAY - day) + ' days left to pay', at: 0, subj: '⏰ ' + (PAY_DUE_DAY - day) + ' days left — Team Attendance bill' } :
+            day === PAY_DUE_DAY ? { icon: '📅', kicker: 'DUE TODAY', title: 'Your bill is due today', at: 1, subj: '📅 Due today — Team Attendance bill' } :
                         { icon: '⛔', kicker: 'SERVICE PAUSED', title: 'Your service is paused', at: 2, subj: '⛔ Service paused — payment needed' };
   const rows = [['Billing month', month], ['Due date', due + ' ' + Utilities.formatDate(now, TZ, 'yyyy')]]; if (planName) rows.unshift(['Plan', planName]);
   const list = onlyTo ? [{ name: 'Suraj', email: onlyTo }] : users_().filter(function (u) { return u.role === 'admin'; }).map(function (u) { return { name: u.name, email: emailOf_(u.username) }; });
   list.forEach(function (u) {
     const nm = String(u.name || '').replace(/</g, '&lt;');
-    const body = day === 2 ? 'Hi ' + nm + ', your bill for <b>' + month + '</b> is due on <b>' + due + '</b>.' + (lock || onlyTo ? ' If it isn\'t paid by then, the service pauses from ' + (PAY_DUE_DAY + 1) + ' ' + mon + '.' : '') :
-                 day === 5 ? 'Hi ' + nm + ', your bill for <b>' + month + '</b> is due <b>today</b>.' + (lock || onlyTo ? ' Please pay today so the service keeps running tomorrow.' : '') :
+    const body = day === PAY_DUE_DAY - 2 ? 'Hi ' + nm + ', your bill for <b>' + month + '</b> is due on <b>' + due + '</b>.' + (lock || onlyTo ? ' If it isn\'t paid by then, the service pauses from ' + (PAY_DUE_DAY + 1) + ' ' + mon + '.' : '') :
+                 day === PAY_DUE_DAY ? 'Hi ' + nm + ', your bill for <b>' + month + '</b> is due <b>today</b>.' + (lock || onlyTo ? ' Please pay today so the service keeps running tomorrow.' : '') :
                  'Hi ' + nm + ', your bill for <b>' + month + '</b> was not paid, so the service is paused. Pay now and it switches back on straight away.';
-    const base = day === 6 ? MAIL_RED : {};
+    const base = day === PAY_DUE_DAY + 1 ? MAIL_RED : {};
     mailSafe_(u.email, k.subj, mailWith_(base, { icon: k.icon, kicker: k.kicker, title: k.title, body: body,
-      timeline: { at: k.at, d1: '2 ' + mon, d2: PAY_DUE_DAY + ' ' + mon, d3: (PAY_DUE_DAY + 1) + ' ' + mon }, rows: rows,
+      timeline: { at: k.at, d1: (PAY_DUE_DAY - 2) + ' ' + mon, d2: PAY_DUE_DAY + ' ' + mon, d3: (PAY_DUE_DAY + 1) + ' ' + mon }, rows: rows,
       amount: amount != null ? inr_(amount) : null, button: { text: amount != null ? 'Pay ' + inr_(amount) + ' now' : 'Open Billing', url: link },
       note: 'UPI, QR or card, all on the Billing page. Already paid? You can ignore this email.', footer: 'Automatic bill reminder' }));
   });
 }
 /* Run from the editor to see the reminder emails: sends the "3 days left" sample to you. */
-function sendSampleReminder() { sendReminders_(2, PAY_NOTIFY); }
+function sendSampleReminder() { sendReminders_(PAY_DUE_DAY - 2, PAY_NOTIFY); }
 function payList_() {
   const s = paySheet_();
   return s.getDataRange().getDisplayValues().slice(1).filter(function (r) { return r[7]; }).map(function (r) {
