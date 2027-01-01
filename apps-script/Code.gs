@@ -48,7 +48,35 @@ const NUM_COLS = ['Total Calls', 'Connect Calls', 'Connect %', 'Lead of the Day'
 const SUMMARY_ROWS = 300;     // employee rows prepared in "Employee Summary"
 
 /* ================= Web page ================= */
+function upiConfirm_(utr) {
+  const s = upiSheet_(), v = s.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][6]).replace(/^'/, '') !== String(utr)) continue;
+    const already = v[i][8] === true;
+    if (!already) { s.getRange(i + 1, 9).setValue(true); try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {} }
+    const month = v[i][1] instanceof Date ? Utilities.formatDate(v[i][1], TZ, 'yyyy-MM') : String(v[i][1]).replace(/^'/, '');
+    const d = new Date(month + '-01T00:00:00');
+    const x = { no: invoiceNo_(month, utr), to: String(v[i][7]), plan: String(v[i][2]), cycle: String(v[i][3]), amount: v[i][5],
+      period: String(v[i][3]) === 'Yearly' ? '12 months from ' + Utilities.formatDate(d, TZ, 'MMM yyyy') : Utilities.formatDate(d, TZ, 'MMMM yyyy'),
+      method: 'UPI', ref: 'UTR ' + utr, paidOn: Utilities.formatDate(new Date(), TZ, 'dd MMM yyyy') };
+    if (!already) {
+      const html = invoiceHtml_(x);
+      mailSafe_(String(v[i][9] || ''), 'Payment confirmed — invoice ' + x.no, html);
+      mailSafe_(PAY_NOTIFY, 'Confirmed: ' + inr_(x.amount) + ' from ' + x.to + ' (' + x.no + ')', html);
+    }
+    return { ok: true, already: already, inv: x };
+  }
+  return { ok: false };
+}
 function doGet(e) {
+  const q = (e && e.parameter) || {};
+  if (q.confirm) {
+    const utr = String(q.confirm).replace(/\D/g, '');
+    let msg;
+    if (!utr || q.k !== paySign_(utr)) msg = 'This confirm link is not valid.';
+    else { const r = upiConfirm_(utr); msg = !r.ok ? 'No payment with UTR ' + utr + ' was found.' : r.already ? 'Payment ' + utr + ' was already confirmed.' : 'Payment confirmed (UTR ' + utr + '). The invoice has been emailed.'; }
+    return HtmlService.createHtmlOutput('<div style="font-family:Arial,sans-serif;max-width:420px;margin:60px auto;text-align:center"><h2>Team Attendance</h2><p style="font-size:16px">' + msg + '</p></div>').setTitle('Payment');
+  }
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Team Attendance')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
@@ -656,7 +684,27 @@ function api(action, p) {
 const PAY_PLANS = { basic: [1999, 2999, 3499], pro: [2999, 4499, 4999], premium: [3999, 5999, 5999] };
 const PAY_NAMES = { basic: 'Basic', pro: 'Pro', premium: 'Premium' };
 const PAY_UPI = 'spanipatra79@okhdfcbank';   // UPI ID shown to clients
-const UPI_COLS = ['Submitted On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'UTR', 'Submitted By', 'Confirmed'];
+const UPI_COLS = ['Submitted On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'UTR', 'Submitted By', 'Confirmed', 'Email'];
+const PAY_NOTIFY = 'surajsingh511921@gmail.com';   // every payment is emailed here
+function paySign_(utr) {
+  const pr = PropertiesService.getScriptProperties();
+  let k = pr.getProperty('PAY_SIGN'); if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); pr.setProperty('PAY_SIGN', k); }
+  return Utilities.computeHmacSha256Signature(String(utr), k).map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('').slice(0, 32);
+}
+function emailOf_(username) { return String(PropertiesService.getScriptProperties().getProperty('EMAIL_' + String(username).toLowerCase()) || ''); }
+function inr_(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+function invoiceNo_(month, ref) { return 'TA-' + String(month).replace(/\D/g, '') + '-' + String(ref).replace(/\W/g, '').slice(-6).toUpperCase(); }
+function invoiceHtml_(x) {
+  const row = function (a, b) { return '<tr><td style="padding:6px 0;color:#666">' + a + '</td><td style="padding:6px 0;text-align:right;font-weight:600">' + b + '</td></tr>'; };
+  return '<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #e5e5e5;border-radius:14px;padding:22px">' +
+    '<div style="display:flex;justify-content:space-between"><b style="font-size:18px">Team Attendance</b><span style="color:#666">Invoice</span></div>' +
+    '<p style="color:#666;margin:4px 0 16px">Invoice no. ' + x.no + '</p>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:14px">' + row('Billed to', x.to) + row('Plan', x.plan + ' (' + x.cycle + ')') + row('For', x.period) +
+    row('Paid by', x.method) + row('Reference', x.ref) + row('Paid on', x.paidOn) + '</table>' +
+    '<div style="margin-top:14px;padding:12px 14px;background:#141414;color:#fff;border-radius:10px;display:flex;justify-content:space-between"><span>Total paid</span><b>' + inr_(x.amount) + '</b></div>' +
+    '<p style="color:#999;font-size:12px;margin-top:14px">Thank you for your payment.</p></div>';
+}
+function mailSafe_(to, subject, html) { try { if (to) MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, name: 'Team Attendance' }); } catch (e) { console.log('mail failed: ' + e); } }
 function upiSheet_() {
   const ss = ss_(); let s = ss.getSheetByName('UPI Payments');
   if (!s) {
@@ -671,7 +719,7 @@ function upiRows_() {
   return upiSheet_().getDataRange().getValues().slice(1).filter(function (r) { return r[6]; }).map(function (r) {
     const m = r[1] instanceof Date ? Utilities.formatDate(r[1], TZ, 'yyyy-MM') : String(r[1]).replace(/^'/, '');
     return { paidOn: r[0] instanceof Date ? Utilities.formatDate(r[0], TZ, 'dd-MMM-yyyy HH:mm') : String(r[0]), month: m, plan: String(r[2]), cycle: String(r[3]),
-      callers: String(r[4]), amount: String(r[5]), utr: String(r[6]), confirmed: r[8] === true };
+      callers: String(r[4]), amount: String(r[5]), utr: String(r[6]), by: String(r[7]), confirmed: r[8] === true, email: String(r[9] || '') };
   });
 }
 const PAY_COLS = ['Paid On', 'For Month', 'Plan', 'Cycle', 'Callers', 'Amount', 'Order ID', 'Payment ID', 'Paid By'];
@@ -710,6 +758,8 @@ function pauseInfo_() {
   c.put('pause_v1', out ? JSON.stringify(out) : '0', 60);
   return out;
 }
+/* Run this once from the editor (select it, press Run) to allow the script to send payment emails. */
+function allowPaymentEmails() { MailApp.sendEmail(PAY_NOTIFY, 'Team Attendance — payment emails are on', 'You will get an email for every payment, with its UTR and a Confirm button.'); }
 function payList_() {
   const s = paySheet_();
   return s.getDataRange().getDisplayValues().slice(1).filter(function (r) { return r[7]; }).map(function (r) {
@@ -751,9 +801,22 @@ const API = {
     const plan = String(p.plan || ''), cycle = p.cycle === 'y' ? 'y' : 'm', pr = payPrice_(plan, cycle);
     const test = p.test === true && me.role === 'admin';   // ₹1 test payment: recorded, but never counts as paid
     const s = upiSheet_(), row = s.getLastRow() + 1;
-    s.getRange(row, 1, 1, 9).setValues([[Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + Utilities.formatDate(new Date(), TZ, 'yyyy-MM'),
-      test ? 'TEST' : PAY_NAMES[plan], cycle === 'y' ? 'Yearly' : 'Monthly', pr.callers, test ? 1 : pr.amount, "'" + utr, me.name, false]]);
+    const email = String(p.email || emailOf_(me.username) || '').trim().toLowerCase();
+    s.getRange(row, 1, 1, 10).setValues([[Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + Utilities.formatDate(new Date(), TZ, 'yyyy-MM'),
+      test ? 'TEST' : PAY_NAMES[plan], cycle === 'y' ? 'Yearly' : 'Monthly', pr.callers, test ? 1 : pr.amount, "'" + utr, me.name, false, email]]);
     s.getRange(row, 9).insertCheckboxes();
+    const amt = test ? 1 : pr.amount, planName = test ? 'TEST' : PAY_NAMES[plan];
+    let link = '';
+    try { link = ScriptApp.getService().getUrl() + '?confirm=' + utr + '&k=' + paySign_(utr); } catch (e) {}
+    mailSafe_(PAY_NOTIFY, 'New UPI payment ' + inr_(amt) + ' — UTR ' + utr,
+      '<div style="font-family:Arial,sans-serif;font-size:14px"><p><b>' + me.name + '</b> says they paid <b>' + inr_(amt) + '</b> by UPI.</p>' +
+      '<p>Plan: ' + planName + ' (' + (cycle === 'y' ? 'Yearly' : 'Monthly') + ')<br>UTR: <b>' + utr + '</b><br>Receipt email: ' + (email || '—') + '</p>' +
+      '<p>Check your bank app for this UTR. If the money is there, confirm it:</p>' +
+      '<p><a href="' + link + '" style="background:#141414;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Confirm payment</a></p>' +
+      '<p style="color:#888;font-size:12px">Or tick "Confirmed" on the UPI Payments sheet.</p></div>');
+    mailSafe_(email, 'We received your payment details — ' + inr_(amt),
+      '<div style="font-family:Arial,sans-serif;font-size:14px"><p>Thanks! We received your UPI payment details for <b>' + inr_(amt) + '</b> (UTR ' + utr + ').</p>' +
+      '<p>We are checking it now. You will get your invoice by email as soon as it is confirmed.</p><p>— Team Attendance</p></div>');
     try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {}
     return { ok: true };
   },
@@ -773,6 +836,12 @@ const API = {
     if (!seen) s.appendRow([Utilities.formatDate(new Date(), TZ, 'dd-MMM-yyyy HH:mm'), "'" + (n.month || ''), PAY_NAMES[n.plan] || n.plan || '',
       n.cycle === 'y' ? 'Yearly' : 'Monthly', n.callers || '', (Number(o.amount) || 0) / 100, oid, pid, me.name]);
     try { CacheService.getScriptCache().remove('pause_v1'); } catch (e) {}
+    if (!seen) {
+      const inv = invoiceHtml_({ no: invoiceNo_(n.month || '', pid), to: me.name, plan: PAY_NAMES[n.plan] || n.plan || '', cycle: n.cycle === 'y' ? 'Yearly' : 'Monthly',
+        period: n.month || '', method: 'Razorpay', ref: pid, paidOn: Utilities.formatDate(new Date(), TZ, 'dd MMM yyyy'), amount: (Number(o.amount) || 0) / 100 });
+      mailSafe_(PAY_NOTIFY, 'New payment ' + inr_((Number(o.amount) || 0) / 100) + ' from ' + me.name, inv);
+      mailSafe_(emailOf_(me.username), 'Payment received — Team Attendance invoice', inv);
+    }
     return { payments: payList_() };
   },
   login: function (p) {
@@ -933,7 +1002,7 @@ const API = {
     const mine = function (u) { return sc.all || (u.role === 'caller' && inScope_(sc, u.branch)) || u.username === me.username; };
     return {
       isOwner: sc.all, scope: sc.branches,
-      me: publicUser_(me),
+      me: Object.assign(publicUser_(me), { email: emailOf_(me.username) }),
       users: users_().filter(mine).map(publicUser_),
       branches: sc.all ? list_('Branches') : sc.branches,
       allBranches: list_('Branches'),
@@ -1172,6 +1241,9 @@ const API = {
     if (phone && phone.length !== 10) throw new Error('Phone number should be 10 digits. Leave it blank if you do not want to add it.');
     const upd = { 'First Name': first, 'Last Name': last, 'Full Name': [first, last].filter(String).join(' '),
                   'Phone': phone };
+    const email = String(p.email || '').trim().toLowerCase();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address, or leave it blank.');
+    PropertiesService.getScriptProperties().setProperty('EMAIL_' + String(me.username).toLowerCase(), email);
     const npw = String(p.newPassword || '').trim();
     if (npw) {
       if (String(me.password) !== String(p.currentPassword || '').trim()) throw new Error('Current password is not correct.');
@@ -1182,7 +1254,7 @@ const API = {
     }
     updateObj_('Employees', me.row, Object.assign({}, me.raw, upd));
     const out = API.adminData(p);
-    out.me = publicUser_(findUser_(me.username));
+    out.me = Object.assign(publicUser_(findUser_(me.username)), { email: emailOf_(me.username) });
     return out;
   },
 

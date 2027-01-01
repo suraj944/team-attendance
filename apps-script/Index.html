@@ -2152,8 +2152,8 @@
         <div class="bzpm"><span class="bzpmi">₹</span><div><b>UPI or card</b><small id="bPmTxt">Scan a QR with any UPI app, or pay by card</small></div></div>
         <button type="button" class="ghost small" id="bPayBtn2">Pay now</button></div>
       <div class="bzcard bzdet"><div class="bzh"><b>Billing details</b></div>
-        <dl class="bzdl"><dt>Billed to</dt><dd id="bTo">Admin</dd><dt>GSTIN</dt><dd>Not added</dd><dt>Invoices sent to</dt><dd>Not added</dd></dl>
-        <button type="button" class="ghost small" data-bprev="Edit billing details">Edit details</button></div>
+        <dl class="bzdl"><dt>Billed to</dt><dd id="bTo">Admin</dd><dt>GSTIN</dt><dd>Not added</dd><dt>Invoices sent to</dt><dd id="bMailTo">Not added</dd></dl>
+        <button type="button" class="ghost small" id="bEditMail">Edit in My profile</button></div>
     </div>
     <div class="tblcard btbl"><div class="sechead"><b>Invoices</b><small>Your last 6 months</small></div><div class="tablewrap"><table>
       <thead><tr><th>Month</th><th>Invoice no.</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead>
@@ -2171,6 +2171,7 @@
           <div><label for="pfFirst">First name</label><input id="pfFirst" maxlength="40" autocomplete="given-name"></div>
           <div><label for="pfLast">Last name <i>(optional)</i></label><input id="pfLast" maxlength="40" autocomplete="family-name"></div>
           <div><label for="pfPhone">Mobile number <i>(optional)</i></label><input id="pfPhone" inputmode="numeric" maxlength="14" placeholder="10-digit number" autocomplete="tel"></div>
+          <div><label for="pfEmail">Email <i>(for payment receipts and invoices)</i></label><input id="pfEmail" type="email" maxlength="80" placeholder="you@example.com" autocomplete="email"></div>
           <div><label for="pfId">Login ID</label><input id="pfId" readonly class="ro"></div>
         </div>
       </div>
@@ -2274,6 +2275,7 @@
     <div class="pmor"><span>or</span></div>
     <button type="button" class="ghost pmcard" id="pmCard">Pay by debit or credit card</button>
     <p class="pmnote" id="pmNote">UPI payments are confirmed within 24 hours. The UPI app may show the account holder's name.</p>
+    <p class="pmnote" id="pmMail"></p>
   </div>
 </div>
 <div class="modal-bg hidden" id="userModal">
@@ -3303,6 +3305,8 @@ async function openPay(){
   const link = "upi://pay?pa=" + encodeURIComponent(PAY_UPI) + "&pn=" + encodeURIComponent(PAY_NAME) + "&am=" + amt + ".00&cu=INR&tn=" + encodeURIComponent(note);
   $("pmAmt").textContent = inr(amt); $("pmUpi").textContent = PAY_UPI; $("pmApp").href = link;
   $("pmFor").textContent = TEST ? "₹1 TEST payment — does not count as paid" : pl.n + " plan · " + (BILL_CYC === "y" ? "12 months" : MONTHS[new Date().getMonth()] + " " + new Date().getFullYear());
+  const em = (A && A.me && A.me.email) || "";
+  $("pmMail").innerHTML = em ? "Receipt and invoice will be emailed to <b>" + esc(em) + "</b>" : "Add your email in <b>My profile</b> to get the invoice by email.";
   $("pmUtr").value = ""; $("pmQr").innerHTML = '<span class="pmload">Loading QR…</span>';
   $("upiModal").classList.remove("hidden");
   try{ const qr = (await loadQR())(0, "M"); qr.addData(link); qr.make(); $("pmQr").innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
@@ -3349,6 +3353,7 @@ function renderBilling(){
   $("bDue").textContent = due.getDate() + " " + MONTHS[due.getMonth()].slice(0, 3) + " " + due.getFullYear();
   $("bDueIn").textContent = "In " + days + " day" + (days === 1 ? "" : "s");
   $("bTo").textContent = (A && A.me && A.me.name) || "Admin";
+  const em = (A && A.me && A.me.email) || ""; $("bMailTo").textContent = em || "Not added — add it in My profile";
   const rows = [];
   for (let i = 0; i < 6; i++){
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -3358,7 +3363,7 @@ function renderBilling(){
   }
   { rows.length = 0;
     pays.forEach(x => { const d = new Date(x.month + "-01");
-      rows.push("<tr><td>" + (isNaN(d) ? esc(x.month) : MONTHS[d.getMonth()] + " " + d.getFullYear()) + (x.cycle === "Yearly" ? " <small>(year)</small>" : "") + "</td><td>" + esc(x.paymentId) + "</td><td class='num'>" + inr(x.amount) + "</td><td><span class='pill done'>Paid</span></td><td class='num'><small>" + esc(x.plan) + " · " + esc(x.paidOn) + "</small></td></tr>"); });
+      rows.push("<tr><td>" + (isNaN(d) ? esc(x.month) : MONTHS[d.getMonth()] + " " + d.getFullYear()) + (x.cycle === "Yearly" ? " <small>(year)</small>" : "") + "</td><td>" + esc(x.paymentId) + "</td><td class='num'>" + inr(x.amount) + "</td><td><span class='pill done'>Paid</span></td><td class='num'><button type='button' class='small ghost' data-inv='" + pays.indexOf(x) + "'>Invoice</button></td></tr>"); });
     if (!paidNow) rows.unshift("<tr><td>" + MONTHS[now.getMonth()] + " " + now.getFullYear() + "</td><td>" + (upiWait ? "UPI " + esc(cfg.upiPending.utr) : "—") + "</td><td class='num'>" + (upiWait ? inr(cfg.upiPending.amount) : BILL_PRICE ? inr(BILL_PRICE) : "—") + "</td><td><span class='pill " + (upiWait ? "warn" : "out") + "'>" + (upiWait ? "Checking" : "Due") + "</span></td><td></td></tr>");
   }
   $("bBody").innerHTML = rows.join("");
@@ -4682,6 +4687,7 @@ function fillProfile(){
   $("pfFirst").value = u.first || (u.name || "").split(" ")[0] || "";
   $("pfLast").value = u.last || "";
   $("pfPhone").value = String(u.phone || "").replace(/^'/, "");
+  $("pfEmail").value = u.email || "";
   $("pfId").value = u.username || "";
   $("pfCur").value = $("pfNew").value = "";
   $("pfName").textContent = u.name || "Admin";
@@ -4698,7 +4704,7 @@ $("pfSave").onclick = async () => {
   if ($("pfNew").value.trim() && !$("pfCur").value.trim()) { $("pfErr").textContent = "Enter your current password to set a new one."; return; }
   busy(true);
   try{
-    A = await call("saveProfile", { first: v("pfFirst"), last: v("pfLast"), phone: v("pfPhone"),
+    A = await call("saveProfile", { first: v("pfFirst"), last: v("pfLast"), phone: v("pfPhone"), email: v("pfEmail"),
                                     currentPassword: $("pfCur").value, newPassword: $("pfNew").value });
     if (A.me) { A.user = A.me; $("adminName").textContent = A.me.name; $("navAv").textContent = A.me.name.trim().charAt(0).toUpperCase(); }
     renderAdmin(); fillProfile(); $("pfState").classList.remove("dirty"); $("pfState").textContent = "Saved"; toast("Profile saved");
@@ -4805,6 +4811,27 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
   window.wipeSearch();
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".side [data-atab]")) setTimeout(wipe, 50); });
 })();
+
+/* invoice: open a printable invoice for a paid month */
+function invoiceWin(x){
+  const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN"), d = new Date(String(x.month) + "-01T00:00:00");
+  const period = isNaN(d) ? x.month : (x.cycle === "Yearly" ? "12 months from " : "") + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  const no = "TA-" + String(x.month).replace(/\D/g, "") + "-" + String(x.paymentId || "").replace(/\W/g, "").slice(-6).toUpperCase();
+  const me = (A && A.me) || {};
+  const row = (a, b) => "<tr><td>" + a + "</td><td>" + esc(String(b || "—")) + "</td></tr>";
+  const html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Invoice " + no + "</title><style>body{font-family:Inter,Arial,sans-serif;background:#f4f4f2;margin:0;padding:30px;color:#141414}.c{max-width:560px;margin:auto;background:#fff;border:1px solid #e5e5e3;border-radius:16px;padding:28px}h1{font-size:20px;margin:0}.s{color:#777;margin:4px 0 20px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border-bottom:1px solid #f0f0ee}td:last-child{text-align:right;font-weight:600}.t{margin-top:16px;background:#141414;color:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;font-size:16px}.n{color:#999;font-size:12px;margin-top:16px}.p{margin-top:18px;text-align:center}button{height:40px;padding:0 20px;border-radius:10px;border:0;background:#141414;color:#fff;font-weight:600;cursor:pointer}@media print{body{background:#fff;padding:0}.p{display:none}.c{border:0}}</style></head><body><div class='c'>" +
+    "<div style='display:flex;justify-content:space-between;align-items:baseline'><h1>Team Attendance</h1><b>INVOICE</b></div><p class='s'>Invoice no. " + no + "</p><table>" +
+    row("Billed to", me.name) + row("Email", me.email) + row("Plan", x.plan + " (" + x.cycle + ")") + row("For", period) +
+    row("Paid by", /^UPI /.test(x.paymentId) ? "UPI" : "Razorpay") + row("Reference", x.paymentId) + row("Paid on", x.paidOn) +
+    "</table><div class='t'><span>Total paid</span><b>" + inr(x.amount) + "</b></div><p class='n'>Thank you for your payment.</p><div class='p'><button onclick='print()'>Download / Print</button></div></div></body></html>";
+  const w = window.open("", "_blank"); if (!w){ toast("Allow pop-ups to open the invoice"); return; }
+  w.document.write(html); w.document.close();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-inv]"); if (!b) return;
+  const x = ((PAYCFG && PAYCFG.payments) || [])[+b.dataset.inv]; if (x) invoiceWin(x);
+});
+$("bEditMail").onclick = () => { const t = document.querySelector('.side [data-atab="profile"]'); if (t) t.click(); setTimeout(() => $("pfEmail") && $("pfEmail").focus(), 300); };
 /* ================= TA Assistant ================= */
 const TA = { open: false, nudged: false };
 const TA_Q = [
